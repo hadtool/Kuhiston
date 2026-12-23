@@ -20,7 +20,7 @@
     notice.id = "map-notice";
     notice.setAttribute("role", "status");
     notice.innerHTML = `<p>${esc(text)}</p><div class="actions">
-      ${retry ? `<button type="button" class="btn">${esc(T.reload)}</button>` : ""}<a class="btn ghost" href="/places/">${esc(T.places_list)}</a></div>`;
+      ${retry ? `<button type="button" class="btn">${esc(T.reload)}</button>` : ""}<a class="btn ghost" href="${Kuh.url("/places/")}">${esc(T.places_list)}</a></div>`;
     notice.querySelector("button")?.addEventListener("click", () => location.reload());
     page.append(notice);
     return notice;
@@ -109,7 +109,7 @@
   async function loadPlaces() {
     const query = state.point ? `?lat=${state.point.lat}&lng=${state.point.lng}` : "";
     try {
-      state.places = await Kuh.getJson(`/api/places/${query}`);
+      state.places = await Kuh.getJson(Kuh.url(`/api/places/${query}`));
     } catch (error) {
       console.error("loadPlaces:", error);
       const saved = savedRegions().flatMap((bundle) => bundle.places || []);
@@ -162,7 +162,7 @@
     const query = state.point ? `?lat=${state.point.lat}&lng=${state.point.lng}` : "";
     let place;
     try {
-      place = await Kuh.getJson(`/api/places/${id}/${query}`);
+      place = await Kuh.getJson(Kuh.url(`/api/places/${id}/${query}`));
     } catch {
       place = savedRegions().flatMap((b) => b.places || []).find((p) => p.id === id);
     }
@@ -193,10 +193,10 @@
       <dl class="panel__facts">${facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
       <div class="panel__actions">
         <button type="button" class="btn" id="place-nav">${icon("route")}${esc(T.nav_btn)}</button>
-        <a class="btn ochre" href="/plan/?must=${place.id}">${esc(T.to_plan)}</a>
+        <a class="btn ochre" href="${Kuh.url("/plan/")}?must=${place.id}">${esc(T.to_plan)}</a>
         <button type="button" class="btn ghost" data-fav="${place.id}">${icon("heart")}${esc(T.fav)}</button>
         <button type="button" class="btn ghost" data-visited="${place.id}">${icon("check")}${esc(T.been)}</button>
-        <a class="btn ghost" href="/booking/?place=${place.id}">${esc(T.book_btn)}</a>
+        <a class="btn ghost" href="${Kuh.url("/booking/")}?place=${place.id}">${esc(T.book_btn)}</a>
         <a class="btn ghost" href="${esc(place.url)}">${esc(T.more)}</a>
       </div>`);
     selectMarker(place.id);
@@ -301,31 +301,31 @@
   /* ---------- рядом ---------- */
   async function openNear() {
     const origin = state.point || map.getCenter();
-    const data = await request("near", `/api/route/simple/?lat=${origin.lat}&lng=${origin.lng}&limit=8`);
+    const data = await request("near", Kuh.url(`/api/route/simple/?lat=${origin.lat}&lng=${origin.lng}&limit=8`));
     if (!data) return;
     const ids = data.points.map((p) => p.id).join(",");
     panelBody.innerHTML = `<h2>${esc(T.near_title)}</h2>
       ${data.points.length ? `<ol class="list">${data.points.map((p, i) => `
         <li><button type="button" class="row" data-place="${p.id}"><span class="num">${i + 1}</span><span class="grow">${esc(p.name)}</span>
         <small>${number.format(p.distance_from_start_km)} ${esc(T.km)}</small></button></li>`).join("")}</ol>
-        <div class="panel__actions"><a class="btn ochre wide" href="/plan/?start=${origin.lat.toFixed(4)},${origin.lng.toFixed(4)}&must=${ids}">${icon("route")}${esc(T.plan_these)}</a></div>`
+        <div class="panel__actions"><a class="btn ochre wide" href="${Kuh.url("/plan/")}?start=${origin.lat.toFixed(4)},${origin.lng.toFixed(4)}&must=${ids}">${icon("route")}${esc(T.plan_these)}</a></div>`
       : `<p>${esc(T.no_places)}</p>`}`;
     if (data.points.length) fitTo([origin, ...data.points]);
   }
 
   /* ---------- готовые маршруты ---------- */
   async function openRoutes() {
-    const routes = await request("routes", "/api/routes/");
+    const routes = await request("routes", Kuh.url("/api/routes/"));
     if (!routes) return;
     panelBody.innerHTML = `<h2>${esc(T.routes_title)}</h2>
       ${routes.length ? `<ul class="list">${routes.map((r) => `
         <li><button type="button" class="row" data-route="${r.id}"><span class="grow">${esc(r.name)}</span>
         <small>${r.duration_days} ${esc(T.days)}</small></button></li>`).join("")}</ul>` : `<p>${esc(T.route_empty)}</p>`}
-      <div class="panel__actions"><a class="btn ochre wide" href="/plan/">${icon("route")}${esc(T.own_plan)}</a></div>`;
+      <div class="panel__actions"><a class="btn ochre wide" href="${Kuh.url("/plan/")}">${icon("route")}${esc(T.own_plan)}</a></div>`;
   }
 
   async function openRoute(id) {
-    const route = await request("routes", `/api/routes/${id}/`);
+    const route = await request("routes", Kuh.url(`/api/routes/${id}/`));
     if (!route) return;
     let n = 0;
     const stops = route.days.flatMap((d) => d.stops);
@@ -337,8 +337,8 @@
         <li><button type="button" class="row" data-place="${s.place_id}"><span class="num">${++n}</span><span class="grow">${esc(s.place_name)}</span>
         ${s.minutes ? `<small>${s.minutes} ${esc(T.min)}</small>` : ""}</button></li>`).join("")}</ol>`).join("")}
       <div class="panel__actions">
-        <a class="btn" href="/plan/?fixed=${stops.map((s) => s.place_id).join(",")}&days=${route.duration_days}&return=0&start=${stops[0] ? `${stops[0].lat},${stops[0].lng}` : ""}">${esc(T.edit_plan)}</a>
-        <a class="btn ghost" href="/api/routes/${route.id}/gpx/" download>${esc(T.gpx)}</a>
+        <a class="btn" href="${Kuh.url("/plan/")}?fixed=${stops.map((s) => s.place_id).join(",")}&days=${route.duration_days}&return=0&start=${stops[0] ? `${stops[0].lat},${stops[0].lng}` : ""}">${esc(T.edit_plan)}</a>
+        <a class="btn ghost" href="${Kuh.url("/api/")}routes/${route.id}/gpx/" download>${esc(T.gpx)}</a>
       </div>`;
     if (stops.length > 1) drawPath(stops.map((s, i) => ({ lat: s.lat, lng: s.lng, label: String(i + 1) })));
   }
@@ -351,7 +351,7 @@
       return;
     }
     const { point } = state;
-    const data = await request("nav", `/api/route/navigation/?start=${point.lat},${point.lng}&end=${place.lat},${place.lng}&profile=${state.navProfile}`);
+    const data = await request("nav", Kuh.url(`/api/route/navigation/?start=${point.lat},${point.lng}&end=${place.lat},${place.lng}&profile=${state.navProfile}`));
     if (!data) return;
     const hours = Math.floor(data.duration_min / 60);
     const time = [hours && `${hours} ${T.h}`, `${data.duration_min % 60} ${T.min}`].filter(Boolean).join(" ");
@@ -473,7 +473,7 @@
   /* Сохраняем данные, страницы мест и фото региона. Карту отдельно не выкачиваем:
      условия MapTiler это запрещают, но просмотренные участки остаются в кэше сами. */
   async function saveRegion(id) {
-    const bundle = await Kuh.getJson(`/api/offline/regions/${id}/`);
+    const bundle = await Kuh.getJson(Kuh.url(`/api/offline/regions/${id}/`));
     localStorage.setItem(OFFLINE + bundle.region.code, JSON.stringify(bundle));
     if (!("caches" in window)) return;
     const pages = await caches.open(PAGES_CACHE);
@@ -487,7 +487,7 @@
     for (const place of bundle.places) {
       await Promise.allSettled([
         put(pages, place.url),
-        put(data, `/api/places/${place.id}/`),
+        put(data, Kuh.url(`/api/places/${place.id}/`)),
         ...place.photos.map((photo) => put(data, new URL(photo.url, location.origin).pathname)),
       ]);
     }
@@ -500,8 +500,8 @@
     const pages = await caches.open(PAGES_CACHE);
     const data = await caches.open(DATA_CACHE);
     for (const place of bundle.places) {
-      await pages.delete(`/places/${place.id}/`);
-      await data.delete(`/api/places/${place.id}/`);
+      await pages.delete(Kuh.url(`/places/${place.id}/`));
+      await data.delete(Kuh.url(`/api/places/${place.id}/`));
       for (const photo of place.photos) await data.delete(new URL(photo.url, location.origin).pathname);
     }
   }
@@ -511,7 +511,7 @@
     const saved = savedRegions();
     let regions;
     try {
-      regions = await Kuh.getJson("/api/offline/regions/");
+      regions = await Kuh.getJson(Kuh.url("/api/offline/regions/"));
     } catch {
       regions = saved.map((b) => b.region);
     }

@@ -288,7 +288,7 @@
       // Сначала прямые линии, потом настоящие дороги: на медленной сети карта не пустует.
       try {
         const query = points.slice(0, 40).map((p) => `${p.lat},${p.lng}`).join(";");
-        const path = await Kuh.getJson(`/api/route/path/?points=${query}`);
+        const path = await Kuh.getJson(Kuh.url(`/api/route/path/?points=${query}`));
         if (own !== map || path.source !== "osrm") return;
         const lines = straight.map((line, i) => path.legs[i]?.coordinates ?? line);
         own.getSource("trip").setData({ type: "FeatureCollection", features: lines.map(feature) });

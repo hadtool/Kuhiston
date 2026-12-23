@@ -6,11 +6,12 @@ Service worker отдаётся из корня: его область дейс�
 
 import hashlib
 
+from django.conf import settings
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.templatetags.static import static
 from django.urls import reverse
-from django.utils.translation import get_language
+from django.utils.translation import get_language, override
 from django.views.decorators.cache import never_cache
 
 from . import brand
@@ -27,13 +28,21 @@ SHELL_ASSETS = [
 @never_cache
 def service_worker(request):
     assets = [static(path) for path in SHELL_ASSETS]
-    # SOS и план поездки должны открываться без сети, даже если турист ни разу туда не заходил.
-    pages = [reverse("offline"), reverse("sos"), reverse("passport"), reverse("trips:plan")]
+    # Офлайн-страница и SOS — сразу на всех языках. План и паспорт на своём языке
+    # сохраняет сама страница (app.js), чтобы не качать лишнее.
+    pages, offline_pages = [], {}
+    for code, _name in settings.LANGUAGES:
+        with override(code):
+            offline_pages[code] = reverse("offline")
+            pages += [offline_pages[code], reverse("sos")]
     # Имена файлов содержат хэш содержимого: изменилась статика — сменилась версия.
     version = hashlib.sha256("|".join(assets + pages).encode()).hexdigest()[:12]
     return render(
         request, "sw.js",
-        {"config": {"version": version, "assets": assets, "pages": pages, "offline": reverse("offline")}},
+        {"config": {
+            "version": version, "assets": assets, "pages": pages, "offline_pages": offline_pages,
+            "default_language": settings.LANGUAGE_CODE,
+        }},
         content_type="application/javascript",
     )
 
@@ -45,7 +54,7 @@ def manifest(request):
         "short_name": brand.APP_NAME,
         "description": brand.APP_TAGLINE.get(language, brand.APP_TAGLINE["en"]),
         "lang": language,
-        "start_url": reverse("home"),
+        "start_url": reverse("home") + "?source=app",
         "scope": "/",
         "display": "standalone",
         "background_color": "#fbf7ef",
@@ -66,9 +75,11 @@ def robots(request):
     lines = [
         "User-agent: *",
         "Disallow: /admin/",
-        "Disallow: /api/",
-        "Disallow: /booking/my/",
-        "Disallow: /booking/mine/",
+        # С любой языковой приставкой.
+        "Disallow: /*api/",
+        "Disallow: /*booking/my/",
+        "Disallow: /*booking/mine/",
+        "Disallow: /*users/",
         f"Sitemap: {request.build_absolute_uri(reverse('sitemap'))}",
     ]
     return HttpResponse("\n".join(lines) + "\n", content_type="text/plain")

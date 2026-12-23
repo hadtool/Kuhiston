@@ -173,6 +173,22 @@ class Place(models.Model):
     def get_absolute_url(self):
         return reverse("places:detail", args=[self.pk])
 
+    def json_ld(self, language, request):
+        """Разметка schema.org: по ней поисковики показывают фото, рейтинг и точку на карте."""
+        data = {
+            "@type": "TouristAttraction",
+            "name": self.get_name(language),
+            "description": self.get_description(language),
+            "url": request.build_absolute_uri(self.get_absolute_url()),
+            "geo": {"@type": "GeoCoordinates", "latitude": float(self.latitude), "longitude": float(self.longitude)},
+        }
+        if self.elevation_m is not None:
+            data["geo"]["elevation"] = self.elevation_m
+        photos = [request.build_absolute_uri(photo.image.url) for photo in self.photos.all()]
+        if photos:
+            data["image"] = photos
+        return data
+
     ALWAYS_OPEN = gettext_noop("Круглосуточно")
 
     def get_opening_hours(self):

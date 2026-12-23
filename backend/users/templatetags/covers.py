@@ -5,6 +5,7 @@
 всегда даёт один и тот же рисунок.
 """
 
+import json
 import random
 
 from django import template
@@ -76,3 +77,10 @@ def place_cover(place):
         '<circle cx="{}" cy="{}" r="17" fill="#fff" opacity=".75"/>{}</svg>',
         WIDTH, HEIGHT, place.pk, sky_top, sky_bottom, place.pk, sun_x, sun_y, mark_safe("".join(shapes)),
     )
+
+
+@register.simple_tag
+def json_ld(data):
+    """Разметка schema.org в <script>. «<» экранируем: описания пишут волонтёры."""
+    text = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
+    return format_html('<script type="application/ld+json">{}</script>', mark_safe(text))

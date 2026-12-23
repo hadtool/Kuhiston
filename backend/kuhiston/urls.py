@@ -1,6 +1,7 @@
 """Маршруты проекта."""
 
 from django.conf import settings
+from django.conf.urls.i18n import i18n_patterns
 from django.contrib import admin
 from django.contrib.sitemaps.views import sitemap
 from django.urls import include, path, re_path
@@ -12,16 +13,24 @@ from routes import api as routes_api
 
 from . import pwa
 
+# Не зависят от языка.
 urlpatterns = [
+    path('sw.js', pwa.service_worker, name='service_worker'),
+    path('robots.txt', pwa.robots, name='robots'),
+    path('sitemap.xml', sitemap, {'sitemaps': SITEMAPS}, name='sitemap'),
+    path('admin/', admin.site.urls),
+    path('i18n/', include('django.conf.urls.i18n')),
+]
+
+# Русский — без приставки, остальные языки: /en/…, /tg/…. Иначе поисковик видит
+# только одну версию сайта, а ссылка другу открывается не на том языке.
+urlpatterns += i18n_patterns(
     path('', views.home, name='home'),
     path('donate/', views.donate, name='donate'),
     path('sos/', views.sos, name='sos'),
     path('me/', views.passport, name='passport'),
-    path('sw.js', pwa.service_worker, name='service_worker'),
     path('manifest.webmanifest', pwa.manifest, name='manifest'),
     path('offline/', pwa.offline, name='offline'),
-    path('robots.txt', pwa.robots, name='robots'),
-    path('sitemap.xml', sitemap, {'sitemaps': SITEMAPS}, name='sitemap'),
     path('api/places/', api.PlaceListView.as_view(), name='api-places-list'),
     path('api/places/<int:pk>/', api.PlaceDetailView.as_view(), name='api-places-detail'),
     path('api/route/simple/', api.SimpleRouteView.as_view(), name='api-route-simple'),
@@ -34,13 +43,13 @@ urlpatterns = [
     path('api/offline/regions/', api.OfflineRegionsView.as_view(), name='api-offline-regions'),
     path('api/offline/regions/<int:pk>/', api.OfflineRegionBundleView.as_view(), name='api-offline-region-bundle'),
     path('api/categories/', api.CategoryListView.as_view(), name='api-categories'),
+    path('routes/', include('routes.urls')),
     path('booking/', include('booking.urls')),
     path('', include('places.urls')),
     path('', include('trips.urls')),
     path('users/', include('users.urls')),
-    path('admin/', admin.site.urls),
-    path('i18n/', include('django.conf.urls.i18n')),
-]
+    prefix_default_language=False,
+)
 
 # Фото мест. WhiteNoise раздаёт только статику, а отдельного хранилища у MVP нет,
 # поэтому в продакшене файлы тоже отдаёт Django (см. ISSUES.md про диск Render).

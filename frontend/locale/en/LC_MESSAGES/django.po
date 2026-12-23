@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kuhiston 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 03:35+0500\n"
+"POT-Creation-Date: 2026-12-24 03:42+0500\n"
 "PO-Revision-Date: 2026-09-14\n"
 "Last-Translator: Kuhiston team <noreply@kuhiston.local>\n"
 "Language-Team: English <noreply@kuhiston.local>\n"
@@ -791,6 +791,10 @@ msgstr "Plan a trip from saved places"
 msgid "Избранное и штампы хранятся только на этом устройстве."
 msgstr "Saved places and stamps are kept only on this device."
 
+#, python-format
+msgid "%(name)s: как добраться, погода, фото"
+msgstr "%(name)s: how to get there, weather, photos"
+
 msgid "На карте"
 msgstr "On the map"
 
@@ -913,6 +917,24 @@ msgstr "You only need an account for reviews and requests. The map, routes and s
 
 msgid "Уже есть аккаунт?"
 msgstr "Already have an account?"
+
+msgid "Все маршруты"
+msgstr "All routes"
+
+msgid "Дней"
+msgstr "Days"
+
+msgid "Дороги, время и правка под себя"
+msgstr "Roads, timing and your own edits"
+
+msgid "Готовые маршруты по дням"
+msgstr "Ready-made day-by-day routes"
+
+msgid "Проверенные маршруты по дням: места, высота, пропуска. Любой можно изменить под себя и скачать в навигатор."
+msgstr "Curated day-by-day routes with places, altitude and permits. Adapt any of them and download it to your navigation app."
+
+msgid "Маршрутов пока нет. Соберите свой в планировщике."
+msgstr "No routes yet. Build your own in the planner."
 
 msgid "Эта страница открывается и без интернета. Операторы обычно говорят по-таджикски и по-русски."
 msgstr "This page opens without internet too. Operators usually speak Tajik and Russian."

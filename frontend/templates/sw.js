@@ -3,7 +3,8 @@
 const VERSION = "{{ config.version|escapejs }}";
 const ASSETS = [{% for url in config.assets %}"{{ url|escapejs }}"{% if not forloop.last %}, {% endif %}{% endfor %}];
 const PAGES = [{% for url in config.pages %}"{{ url|escapejs }}"{% if not forloop.last %}, {% endif %}{% endfor %}];
-const OFFLINE_PAGE = "{{ config.offline|escapejs }}";
+const OFFLINE_PAGES = { {% for code, url in config.offline_pages.items %}{{ code }}: "{{ url|escapejs }}"{% if not forloop.last %}, {% endif %}{% endfor %} };
+const DEFAULT_LANGUAGE = "{{ config.default_language|escapejs }}";
 {% verbatim %}
 const SHELL = `kuh-shell-${VERSION}`;
 const PAGES_CACHE = "kuh-pages-v1";
@@ -14,17 +15,16 @@ const MAX_MAP_ENTRIES = 1500;
 const NETWORK_TIMEOUT = 5000;
 
 // Только общедоступные страницы: кабинеты, заявки и формы в кэш не попадают.
-const PUBLIC_PAGE = /^\/(places\/(\d+\/)?|plan\/|me\/|sos\/|offline\/)?$/;
-const PUBLIC_API = /^\/api\/(places\/(\d+\/(weather\/)?)?|categories\/|routes\/(\d+\/)?|offline\/regions\/)$/;
+const PUBLIC_PAGE = /^\/([a-z]{2}\/)?((places|routes)\/(\d+\/)?|plan\/|me\/|sos\/|offline\/)?$/;
+const PUBLIC_API = /^(\/[a-z]{2})?\/api\/(places\/(\d+\/(weather\/)?)?|categories\/|routes\/(\d+\/)?|offline\/regions\/)$/;
 
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
     const shell = await caches.open(SHELL);
     await shell.addAll(ASSETS);
     const pages = await caches.open(PAGES_CACHE);
-    // Куки нужны, чтобы страницы сохранились на языке пользователя.
     await Promise.all(PAGES.map(async (url) => {
-      const response = await fetch(url, { credentials: "same-origin", cache: "reload" });
+      const response = await fetch(url, { credentials: "omit", cache: "reload" });
       if (response.ok) await pages.put(url, response);
     }));
     await self.skipWaiting();
@@ -38,6 +38,11 @@ self.addEventListener("activate", (event) => {
     await self.clients.claim();
   })());
 });
+
+function offlinePage(pathname) {
+  const code = pathname.split("/")[1];
+  return caches.match(OFFLINE_PAGES[code] || OFFLINE_PAGES[DEFAULT_LANGUAGE]);
+}
 
 function withTimeout(promise) {
   return Promise.race([
@@ -114,9 +119,9 @@ self.addEventListener("fetch", (event) => {
   }
   if (request.mode === "navigate") {
     if (PUBLIC_PAGE.test(url.pathname)) {
-      event.respondWith(networkFirst(request, PAGES_CACHE, url.pathname).catch(() => caches.match(OFFLINE_PAGE)));
+      event.respondWith(networkFirst(request, PAGES_CACHE, url.pathname).catch(() => offlinePage(url.pathname)));
     } else {
-      event.respondWith(fetch(request).catch(() => caches.match(OFFLINE_PAGE)));
+      event.respondWith(fetch(request).catch(() => offlinePage(url.pathname)));
     }
     return;
   }

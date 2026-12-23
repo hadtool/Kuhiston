@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% load i18n static l10n localize covers %}
-{% block title %}{{ name }} — {{ brand_name }}{% endblock %}
+{% block title %}{% blocktrans %}{{ name }}: как добраться, погода, фото{% endblocktrans %} — {{ brand_name }}{% endblock %}
 {% block description %}{{ description|truncatechars:155 }}{% endblock %}
 {% block og %}<meta property="og:title" content="{{ name }}">
 <meta property="og:description" content="{{ description|truncatechars:155 }}">
@@ -86,5 +86,6 @@
 <div class="grid">{% for place in nearby %}{% include "places/_tile.html" %}{% endfor %}</div>
 {% endif %}
 {{ js_strings|json_script:"page-strings" }}
+{% json_ld json_ld %}
 {% endblock %}
 {% block scripts %}<script src="{% static 'js/place.js' %}"></script>{% endblock %}

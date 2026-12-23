@@ -7,6 +7,10 @@ window.Kuh = (() => {
   const VISITED = "kuh.visited.v1";
   const PAGES_CACHE = "kuh-pages-v1"; // то же имя, что в sw.js
 
+  // Приставка языка в адресах: "" для русского, "/en", "/tg".
+  const base = (document.documentElement.dataset.home || "/").replace(/\/$/, "");
+  const url = (path) => base + path;
+
   function readJson(id) {
     try {
       return JSON.parse(document.getElementById(id)?.textContent || "{}");
@@ -165,14 +169,14 @@ window.Kuh = (() => {
     // Сменился язык или был выход — обновляем страницы, которые нужны без сети.
     const language = document.documentElement.lang;
     if (localStorage.getItem("kuh.lang") !== language) {
-      Promise.all(["/sos/", "/me/", "/offline/", "/plan/"].map(async (url) => {
-        const response = await fetch(url);
-        if (response.ok) await (await caches.open(PAGES_CACHE)).put(url, response);
+      Promise.all(["/sos/", "/me/", "/offline/", "/plan/"].map(async (path) => {
+        const response = await fetch(url(path));
+        if (response.ok) await (await caches.open(PAGES_CACHE)).put(url(path), response);
       })).then(() => localStorage.setItem("kuh.lang", language)).catch(() => {});
     }
   }
 
   syncOnline();
   syncButtons();
-  return { favorites, visited, toast, copy, share, escapeHtml, icon, getJson, csrfToken, locate, readJson, syncButtons };
+  return { url, favorites, visited, toast, copy, share, escapeHtml, icon, getJson, csrfToken, locate, readJson, syncButtons };
 })();

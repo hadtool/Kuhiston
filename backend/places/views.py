@@ -6,10 +6,13 @@ from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import translate_url
 from django.utils import timezone
+from django.utils.cache import patch_vary_headers
 from django.utils.translation import gettext as _
 
 from booking.models import BookingObject
+from kuhiston.languages import suggested_language
 from kuhiston.moderation import check_place
 from kuhiston.seasons import SEASONS, is_good_month, season_labels, season_of_month
 
@@ -30,6 +33,10 @@ def home(request):
     Места подгружаются на фронтенде по API (задача «ближайшие места»).
     Здесь только категории для фильтра и API-ключ карты.
     """
+    if suggested := suggested_language(request):
+        response = redirect(translate_url(request.path, suggested))
+        patch_vary_headers(response, ["Accept-Language", "Cookie", "Referer"])
+        return response
     lang = _language(request)
     categories = [
         {
@@ -197,8 +204,14 @@ def place_detail(request, pk):
     for other in nearby:
         other.distance_km = round(place.distance_to(other))
     month = timezone.localdate().month
+    json_ld = {"@context": "https://schema.org", **place.json_ld(language, request)}
+    if place.reviews_count:
+        json_ld["aggregateRating"] = {
+            "@type": "AggregateRating", "ratingValue": round(place.average_rating, 1), "reviewCount": place.reviews_count,
+        }
     return render(request, "places/detail.html", {
         "place": place,
+        "json_ld": json_ld,
         "name": place.get_name(language),
         "description": place.get_description(language),
         "seasons": season_labels(place.recommended_seasons),

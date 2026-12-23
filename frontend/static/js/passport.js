@@ -37,19 +37,19 @@
     el("badges").innerHTML = BADGES.map(([name, test]) => `<li class="${test(visited) ? "earned" : ""}">${esc(name)}</li>`).join("");
 
     el("stamps").innerHTML = visited.length
-      ? visited.map((p) => `<a class="stamp" href="/places/${p.id}/" style="--stamp:${COLORS[p.category_code] || "#24365a"};--tilt:${(p.id * 37) % 17 - 8}deg">
+      ? visited.map((p) => `<a class="stamp" href="${Kuh.url("/places/")}${p.id}/" style="--stamp:${COLORS[p.category_code] || "#24365a"};--tilt:${(p.id * 37) % 17 - 8}deg">
           ${esc(p.name)}<small>${esc((visits[p.id] || "").split("-").reverse().join("."))}${p.elevation_m ? `<br>${p.elevation_m} ${esc(T.m)}` : ""}</small></a>`).join("")
       : `<p class="muted">${esc(T.empty_visited)}</p>`;
 
     el("favorites").innerHTML = wanted.length
-      ? wanted.map((p) => `<li><a href="/places/${p.id}/">${esc(p.name)}</a><span class="muted">${esc(p.category)}</span></li>`).join("")
+      ? wanted.map((p) => `<li><a href="${Kuh.url("/places/")}${p.id}/">${esc(p.name)}</a><span class="muted">${esc(p.category)}</span></li>`).join("")
       : `<li class="muted">${esc(T.empty_fav)}</li>`;
     const link = el("plan-favorites");
     link.hidden = !wanted.length;
     link.search = `?must=${wanted.map((p) => p.id).join(",")}`;
   }
 
-  Kuh.getJson("/api/places/").then((data) => {
+  Kuh.getJson(Kuh.url("/api/places/")).then((data) => {
     places = data;
     render();
     document.addEventListener("kuh:change", render);

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% load i18n l10n localize covers %}
+{% block title %}{{ name }} — {{ brand_name }}{% endblock %}
+{% block description %}{{ description|truncatechars:155 }}{% endblock %}
+{% block og %}<meta property="og:title" content="{{ name }}">
+<meta property="og:description" content="{{ description|truncatechars:155 }}">
+<meta property="og:type" content="article">{% if first.photos.all.0 %}
+<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ first.photos.all.0.image.url }}">{% endif %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'routes:list' %}">{% trans "Все маршруты" %}</a></p>
+<h1 class="page-title">{{ name }}</h1>
+<p class="lead">{{ description|linebreaksbr }}</p>
+<dl class="plan-totals">
+  <div><dt>{% trans "Дней" %}</dt><dd>{{ route.duration_days }}</dd></div>
+  <div><dt>{% trans "Мест" %}</dt><dd>{{ route.visible_stops }}</dd></div>
+  {% if top %}<div><dt>{% trans "Высшая точка" %}</dt><dd>{{ top }} {% trans "м" %}</dd></div>{% endif %}
+</dl>
+<div class="actions">
+  <a class="btn ochre" href="{% url 'trips:plan' %}?fixed={{ place_ids }}&amp;days={{ route.duration_days }}&amp;return=0&amp;start={{ first.latitude|unlocalize }},{{ first.longitude|unlocalize }}"><svg class="icon"><use href="#i-route"/></svg>{% trans "Дороги, время и правка под себя" %}</a>
+  <a class="btn ghost" href="{% url 'trips:route_gpx' route.pk %}" download>{% trans "Скачать GPX" %}</a>
+  <button class="btn ghost" type="button" data-share><svg class="icon"><use href="#i-share"/></svg>{% trans "Поделиться" %}</button>
+</div>
+{% if needs_permit %}<p class="notice">{% trans "Маршрут проходит по ГБАО (Памир): иностранцам нужен пропуск. Его оформляют вместе с электронной визой или в ОВИР — проверьте актуальные правила до поездки." %}</p>{% endif %}
+{% if needs_offroad %}<p class="notice">{% trans "К некоторым местам нужен внедорожник." %}</p>{% endif %}
+{% for day, stops in days %}
+<section class="day">
+  <div class="day__head"><h2>{% trans "День" %} {{ day }}</h2></div>
+  <div class="grid" style="margin-top:14px">
+    {% for stop in stops %}{% with place=stop.place %}<div>{% include "places/_tile.html" %}{% if stop.note %}<p class="muted">{{ stop.note }}</p>{% endif %}</div>{% endwith %}{% endfor %}
+  </div>
+</section>
+{% endfor %}
+{% json_ld json_ld %}
+{% endblock %}

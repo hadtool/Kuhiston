@@ -1,12 +1,18 @@
 {% load i18n static %}{% get_current_language as LANGUAGE_CODE %}
 <!DOCTYPE html>
-<html lang="{{ LANGUAGE_CODE }}">
+<html lang="{{ LANGUAGE_CODE }}" data-home="{{ home_url }}">
 <head>
 <meta charset="UTF-8">
 <title>{% block title %}{{ brand_name }}{% endblock %}</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="description" content="{% block description %}{{ brand_tagline }}{% endblock %}">
 <meta name="theme-color" content="#1a2740">
+<link rel="canonical" href="{% block canonical %}{{ canonical }}{% endblock %}">
+{% for code, url in alternates %}<link rel="alternate" hreflang="{{ code }}" href="{{ url }}">
+{% if code == "en" %}<link rel="alternate" hreflang="x-default" href="{{ url }}">
+{% endif %}{% endfor %}<meta property="og:url" content="{{ canonical }}">
+<meta property="og:locale" content="{{ LANGUAGE_CODE }}">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:site_name" content="{{ brand_name }}">
 {% block og %}<meta property="og:title" content="{{ brand_name }}">
 <meta property="og:description" content="{{ brand_tagline }}">
@@ -47,7 +53,7 @@
   </div>
   <form class="lang-form" action="{% url 'set_language' %}" method="post">
     {% csrf_token %}
-    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <input type="hidden" name="next" value="{{ switch_next }}">
     <label class="visually-hidden" for="lang-select">{% trans "Язык" %}</label>
     <select name="language" id="lang-select" onchange="this.form.submit()">
       {% get_available_languages as LANGUAGES %}
@@ -73,6 +79,7 @@
 {% block footer %}
 <footer class="site-footer">
   <nav aria-label="{% trans 'Ещё' %}">
+    <a href="{% url 'routes:list' %}">{% trans "Готовые маршруты" %}</a>
     <a href="{% url 'booking:object_list' %}">{% trans "Бронирование" %}</a>
     <a href="{% url 'sos' %}">{% trans "Экстренная помощь" %}</a>
     <a href="{% url 'donate' %}">{% trans "Поддержать" %}</a>

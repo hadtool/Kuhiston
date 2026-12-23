@@ -1,3 +1,4 @@
+import json
 import re
 from unittest import mock
 from urllib.error import HTTPError
@@ -7,6 +8,8 @@ from django.core.cache import cache
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 from django.utils import translation
+
+from routes.models import Route, RouteStop
 
 from . import routing, weather
 from .geo import haversine_km, parse_pair, parse_point
@@ -180,27 +183,89 @@ class PwaTests(TestCase):
         self.assertContains(self.client.get("/sitemap.xml"), place.get_absolute_url())
 
 
-class PagesInAllLanguagesTests(TestCase):
+class LanguageTestCase(TestCase):
+    def setUp(self):
+        self.addCleanup(translation.deactivate)  # язык запроса остаётся в потоке и сбил бы соседние тесты
+
+
+class PagesInAllLanguagesTests(LanguageTestCase):
     def test_public_pages(self):
         place = make_place(recommended_seasons=["spring"], elevation_m=3200, region="gbao", opening_hours="Круглосуточно")
-        urls = ["/", "/places/", place.get_absolute_url(), "/plan/", "/me/", "/sos/", "/offline/", "/donate/",
-                "/booking/", "/users/login/", "/users/signup/"]
+        urls = ["/", "/places/", f"/places/{place.pk}/", "/plan/", "/me/", "/sos/", "/offline/", "/donate/",
+                "/booking/", "/users/login/", "/users/signup/", "/routes/"]
         expected = {"ru": "весна", "en": "spring", "tg": "баҳор"}
         for language, season in expected.items():
-            self.client.cookies["django_language"] = language
+            prefix = "" if language == "ru" else f"/{language}"
             for url in urls:
                 with self.subTest(language=language, url=url):
-                    self.assertContains(self.client.get(url), f'<html lang="{language}"')
-            self.assertContains(self.client.get(place.get_absolute_url()), season)
+                    self.assertContains(self.client.get(prefix + url), f'<html lang="{language}"')
+            self.assertContains(self.client.get(prefix + f"/places/{place.pk}/"), season)
             hours = {"ru": "Круглосуточно", "en": "Open 24 hours", "tg": "Шабонарӯзӣ"}[language]
-            self.assertContains(self.client.get(place.get_absolute_url()), hours)
-            self.assertEqual(self.client.get(f"/api/places/{place.pk}/").json()["opening_hours"], hours)
+            self.assertContains(self.client.get(prefix + f"/places/{place.pk}/"), hours)
+            self.assertEqual(self.client.get(f"{prefix}/api/places/{place.pk}/").json()["opening_hours"], hours)
 
 
-class ErrorPageTests(TestCase):
+class LanguageAddressTests(LanguageTestCase):
+    def go(self, accept, **extra):
+        return self.client.get("/", headers={"accept-language": accept, **extra})
+
+    def test_first_visit_follows_the_browser(self):
+        for accept, target in [("de-DE,de;q=0.9,en;q=0.8", "/en/"), ("ja", "/en/"), ("tg,ru;q=0.5", "/tg/")]:
+            with self.subTest(accept):
+                self.assertRedirects(self.go(accept), target)
+        for accept in ("ru-RU,ru;q=0.9", "uz,en;q=0.5", "", "*"):
+            with self.subTest(accept):
+                self.assertEqual(self.go(accept).status_code, 200)
+
+    def test_choice_is_never_overridden(self):
+        self.assertEqual(self.go("en", referer="http://testserver/places/").status_code, 200)
+        self.client.post("/i18n/setlang/", {"language": "ru", "next": "/en/"})
+        self.assertEqual(self.go("en").status_code, 200)
+
+    def test_switch_keeps_the_page(self):
+        for current, language, target in [("", "en", "/en"), ("/en", "tg", "/tg"), ("/tg", "ru", "")]:
+            page = self.client.get(f"{current}/places/?q=x")
+            url = re.search(r'name="next" value="([^"]+)"', page.content.decode())[1]
+            response = self.client.post("/i18n/setlang/", {"language": language, "next": url})
+            self.assertRedirects(response, f"{target}/places/?q=x")
+
+    def test_versions_point_at_each_other(self):
+        for url in ("/plan/", "/tg/plan/"):
+            page = self.client.get(url)
+            for code, address in [("ru", "/plan/"), ("en", "/en/plan/"), ("tg", "/tg/plan/"), ("x-default", "/en/plan/")]:
+                self.assertContains(page, f'hreflang="{code}" href="http://testserver{address}"')
+            self.assertContains(page, f'<link rel="canonical" href="http://testserver{url}">')
+
+
+class RoutePageTests(LanguageTestCase):
+    def setUp(self):
+        super().setUp()
+        self.route = Route.objects.create(
+            name_ru="Памир", name_en="Pamir </script>", name_tg="Помир", duration_days=2, moderation_status="published",
+        )
+        for day, (name, extra) in enumerate([("Озеро", {}), ("Секрет", {"moderation_status": "pending"})], start=1):
+            RouteStop.objects.create(route=self.route, place=make_place(name, **extra), day=day)
+
+    def test_page_shows_only_published_places(self):
+        page = self.client.get(f"/en/routes/{self.route.pk}/")
+        self.assertContains(page, "Озеро en")
+        self.assertNotContains(page, "Секрет")
+        self.assertContains(self.client.get("/en/routes/"), "Pamir")
+        self.assertContains(self.client.get("/sitemap.xml"), f"/tg/routes/{self.route.pk}/")
+
+    def test_structured_data_cannot_break_out_of_the_script(self):
+        page = self.client.get(f"/en/routes/{self.route.pk}/").content.decode()
+        block = re.search(r'<script type="application/ld\+json">(.*?)</script>', page, re.S)[1]
+        self.assertEqual(json.loads(block)["name"], "Pamir </script>")
+
+    def test_unpublished_route_is_hidden(self):
+        Route.objects.update(moderation_status="pending")
+        self.assertEqual(self.client.get(f"/routes/{self.route.pk}/").status_code, 404)
+
+
+class ErrorPageTests(LanguageTestCase):
     def test_not_found_page_is_translated(self):
-        self.client.cookies["django_language"] = "en"
-        self.assertContains(self.client.get("/no-such-page/"), "Page not found", status_code=404)
+        self.assertContains(self.client.get("/en/no-such-page/"), "Page not found", status_code=404)
 
     def test_server_error_page_renders_without_context(self):
         from django.views.defaults import server_error

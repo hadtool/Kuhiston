@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.db import models
+from django.urls import reverse
 
 from places.models import Place, Region
 
@@ -48,6 +49,9 @@ class Route(models.Model):
 
     def get_description(self, lang):
         return getattr(self, f"description_{lang}", "") or self.description_ru
+
+    def get_absolute_url(self):
+        return reverse("routes:detail", args=[self.pk])
 
     @property
     def stops_count(self):
