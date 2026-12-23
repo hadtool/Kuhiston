@@ -1,8 +1,10 @@
 from datetime import timedelta
+from unittest import mock
 
+from django.core import mail
 from django.test import TestCase
 from django.urls import reverse
-from django.utils import timezone
+from django.utils import timezone, translation
 
 from kuhiston.testing import make_place
 from users.models import User
@@ -80,3 +82,82 @@ class BookingTests(TestCase):
             response = self.client.get(url, {"place": bad})
             self.assertEqual(response.status_code, 200)
             self.assertNotContains(response, "Дом")
+
+
+class OwnerListingTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user("host", password="x")
+        self.near = make_place("Рядом", 38.5, 68.8)
+        self.far = make_place("Далеко", 40.2, 69.6, region="khatlon")
+        self.url = reverse("booking:object_add")
+        self.data = {
+            "category": BookingCategory.objects.get(code="guest_house").pk, "name": "Дом у реки",
+            "description": "Две комнаты, ужин", "price_from": "150", "price_unit": "person_night",
+            "phone": "+992 900 00 00 00", "has_whatsapp": "on", "latitude": "38.51", "longitude": "68.81",
+        }
+
+    def add(self, **extra):
+        self.client.force_login(self.user)
+        return self.client.post(self.url, {**self.data, **extra})
+
+    def test_guest_sees_terms_and_must_log_in(self):
+        self.assertEqual(self.client.get(self.url).status_code, 200)
+        self.assertRedirects(self.client.post(self.url, self.data), f"{reverse('users:login')}?next={self.url}")
+
+    def test_listing_waits_for_moderation(self):
+        self.assertRedirects(self.add(), reverse("booking:my_panel"))
+        obj = BookingObject.objects.get()
+        self.assertEqual((obj.owner, obj.region, list(obj.places.all())), (self.user, self.near.region, [self.near]))
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.is_place_owner())
+        self.assertEqual(self.client.get(obj.get_absolute_url()).status_code, 404)
+        self.assertNotContains(self.client.get(reverse("booking:object_list")), "Дом у реки")
+        BookingObject.objects.update(moderation_status="published")
+        page = self.client.get(obj.get_absolute_url())
+        self.assertContains(page, "https://wa.me/992900000000")
+        self.assertContains(page, "150")
+
+    def test_name_in_another_language_is_shown_everywhere(self):
+        self.client.force_login(self.user)
+        self.client.post("/en" + self.url, {**self.data, "name": "River house"})
+        self.addCleanup(translation.deactivate)
+        obj = BookingObject.objects.get()
+        self.assertEqual([obj.get_name(code) for code in ("ru", "en", "tg")], ["River house"] * 3)
+
+    def test_price_change_stays_online_but_new_text_is_checked(self):
+        self.add()
+        obj = BookingObject.objects.get()
+        BookingObject.objects.update(moderation_status="published")
+        edit = reverse("booking:object_edit", args=[obj.pk])
+        self.client.post(edit, {**self.data, "price_from": "200"})
+        obj.refresh_from_db()
+        self.assertEqual((obj.price_from, obj.moderation_status), (200, "published"))
+        self.client.post(edit, {**self.data, "name": "Другое"})
+        obj.refresh_from_db()
+        self.assertEqual((obj.name_ru, obj.moderation_status), ("Другое", "pending"))
+
+    def test_bad_input_is_explained(self):
+        for extra in ({"latitude": "0", "longitude": "0"}, {"phone": "12"}, {"price_unit": ""}, {"price_from": "-5"}):
+            with self.subTest(extra):
+                self.assertEqual(self.add(**extra).status_code, 200)
+        self.assertFalse(BookingObject.objects.exists())
+
+    def test_strangers_cannot_edit_or_hide(self):
+        self.add()
+        obj = BookingObject.objects.get()
+        self.client.force_login(User.objects.create_user("other", password="x"))
+        self.assertEqual(self.client.get(reverse("booking:object_edit", args=[obj.pk])).status_code, 404)
+        self.assertEqual(self.client.post(reverse("booking:object_toggle", args=[obj.pk])).status_code, 404)
+
+    def test_owner_is_notified_and_mail_failure_does_not_lose_the_request(self):
+        self.add(email="host@example.com")
+        BookingObject.objects.update(moderation_status="published")
+        url = BookingObject.objects.get().get_absolute_url()
+        guest = {"tourist_name": "Гость", "tourist_contact": "+49 151 0000000"}
+        self.client.post(url, guest)
+        self.assertEqual(mail.outbox[0].to, ["host@example.com"])
+        self.assertIn("+49 151 0000000", mail.outbox[0].body)
+        with mock.patch("booking.notify.send_mail", side_effect=OSError), self.assertLogs("booking.notify", "ERROR"):
+            self.client.post(url, guest)
+        self.assertEqual(BookingRequest.objects.count(), 2)
+        self.assertContains(self.client.get(reverse("booking:my_panel")), "https://wa.me/491510000000")

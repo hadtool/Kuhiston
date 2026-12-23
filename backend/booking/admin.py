@@ -18,12 +18,13 @@ class BookingObjectAdmin(admin.ModelAdmin):
         "category",
         "region",
         "owner",
+        "moderation_status",
         "is_active",
         "is_promoted",
         "created_at",
     ]
-    list_filter = ["category", "region", "is_active", "is_promoted"]
-    list_editable = ["is_active", "is_promoted"]
+    list_filter = ["moderation_status", "category", "region", "is_active", "is_promoted"]
+    list_editable = ["moderation_status", "is_active", "is_promoted"]
     search_fields = ["name_ru", "name_en", "name_tg", "phone", "email"]
     autocomplete_fields = ["owner"]
     filter_horizontal = ["places"]
@@ -32,8 +33,9 @@ class BookingObjectAdmin(admin.ModelAdmin):
         ("Описание", {"fields": ("description_ru", "description_en", "description_tg")}),
         ("Классификация", {"fields": ("category", "region", "places")}),
         ("Координаты", {"fields": ("latitude", "longitude"), "classes": ("wide",)}),
-        ("Контакты", {"fields": ("phone", "email", "website")}),
-        ("Владелец и статус", {"fields": ("owner", "is_active", "is_promoted")}),
+        ("Контакты", {"fields": ("phone", "has_whatsapp", "email", "website")}),
+        ("Цена и фото", {"fields": ("price_from", "price_unit", "image")}),
+        ("Владелец и статус", {"fields": ("owner", "moderation_status", "is_active", "is_promoted")}),
     )
 
 

@@ -14,15 +14,22 @@
 <div class="grid">
   {% for obj in objects %}
   <a class="card" href="{% url 'booking:object_detail' obj.pk %}">
+    {% if obj.image %}<img class="card__photo" src="{{ obj.image.url }}" alt="" loading="lazy">{% endif %}
     <span class="badge">{{ obj.category|get_name:LANGUAGE_CODE }}</span>
     {% if obj.is_promoted %}<span class="badge promoted">★ {% trans "Продвинутое" %}</span>{% endif %}
     <h3>{{ obj|get_name:LANGUAGE_CODE }}</h3>
     <p>{{ obj|get_description:LANGUAGE_CODE|default:""|truncatechars:120 }}</p>
     <p>{{ obj.region|get_name:LANGUAGE_CODE }}</p>
+    {% include "booking/_price.html" %}
   </a>
   {% endfor %}
 </div>
 {% else %}
 <div class="plan-empty"><p>{% trans "Здесь пока нет предложений. Загляните позже или посмотрите всю страну." %}</p></div>
 {% endif %}
+<div class="card invite">
+  <h2>{% trans "Принимаете гостей, водите туры или возите туристов?" %}</h2>
+  <p>{% trans "Бесплатно и без комиссии: турист оставляет заявку, вы договариваетесь с ним напрямую." %}</p>
+  <a class="btn" href="{% url 'booking:object_add' %}">{% trans "Разместить объявление" %}</a>
+</div>
 {% endblock %}

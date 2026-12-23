@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kuhiston 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 03:42+0500\n"
+"POT-Creation-Date: 2026-12-24 03:48+0500\n"
 "PO-Revision-Date: 2026-09-14\n"
 "Last-Translator: Kuhiston team <noreply@kuhiston.local>\n"
 "Language-Team: English <noreply@kuhiston.local>\n"
@@ -14,6 +14,54 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Название"
+msgstr "Name"
+
+msgid "Описание"
+msgstr "Description"
+
+msgid "Что входит в цену, на каких языках говорите, как вас найти."
+msgstr "What the price includes, which languages you speak, how to find you."
+
+msgid "Что вы предлагаете"
+msgstr "What do you offer"
+
+msgid "Цена от, сомони"
+msgstr "Price from, somoni"
+
+msgid "За что цена"
+msgstr "Price is per"
+
+msgid "Телефон"
+msgstr "Phone"
+
+msgid "На этом номере есть WhatsApp"
+msgstr "This number is on WhatsApp"
+
+msgid "Email для уведомлений о заявках"
+msgstr "Email for booking request alerts"
+
+msgid "Сайт или страница в соцсети"
+msgstr "Website or social media page"
+
+msgid "Широта"
+msgstr "Latitude"
+
+msgid "Долгота"
+msgstr "Longitude"
+
+msgid "Фото"
+msgstr "Photo"
+
+msgid "Проверьте номер телефона."
+msgstr "Check the phone number."
+
+msgid "Укажите, за что эта цена."
+msgstr "Say what the price is per."
+
+msgid "Точка далеко от всех известных мест. Проверьте координаты."
+msgstr "This point is far from every known place. Check the coordinates."
 
 msgid "Имя"
 msgstr "Name"
@@ -42,6 +90,30 @@ msgstr "The check-in date has already passed."
 msgid "Дата выезда не может быть раньше даты заезда."
 msgstr "Check-out date cannot be earlier than the check-in date."
 
+msgid "на проверке"
+msgstr "under review"
+
+msgid "опубликовано"
+msgstr "published"
+
+msgid "отклонено"
+msgstr "rejected"
+
+msgid "с человека за ночь"
+msgstr "per person per night"
+
+msgid "за номер за ночь"
+msgstr "per room per night"
+
+msgid "за день"
+msgstr "per day"
+
+msgid "за поездку"
+msgstr "per trip"
+
+msgid "с человека"
+msgstr "per person"
+
 msgid "новая"
 msgstr "new"
 
@@ -54,11 +126,27 @@ msgstr "declined"
 msgid "отменена туристом"
 msgstr "cancelled by traveller"
 
+msgid "Ответить на заявку:"
+msgstr "Reply to the request:"
+
+#, python-format
+msgid "%s: новая заявка"
+msgstr "%s: new booking request"
+
 msgid "Заявка отправлена! Владелец свяжется с вами."
 msgstr "Request sent! The owner will contact you."
 
 msgid "Заявка отменена."
 msgstr "Request cancelled."
+
+msgid "У вас уже много объявлений на проверке. Дождитесь ответа."
+msgstr "You already have many listings under review. Please wait for a reply."
+
+msgid "Объявление отправлено на проверку. Как только его одобрят, его увидят туристы."
+msgstr "Your listing was sent for review. Travellers will see it once it is approved."
+
+msgid "Изменения сохранены."
+msgstr "Changes saved."
 
 #, python-format
 msgid "Заявка: %s."
@@ -130,12 +218,6 @@ msgstr "Category"
 msgid "Регион"
 msgstr "Region"
 
-msgid "Широта"
-msgstr "Latitude"
-
-msgid "Долгота"
-msgstr "Longitude"
-
 msgid "Высота, м"
 msgstr "Elevation, m"
 
@@ -168,15 +250,6 @@ msgstr "mountain hike"
 
 msgid "другое"
 msgstr "other"
-
-msgid "на проверке"
-msgstr "under review"
-
-msgid "опубликовано"
-msgstr "published"
-
-msgid "отклонено"
-msgstr "rejected"
 
 msgid "Круглосуточно"
 msgstr "Open 24 hours"
@@ -605,6 +678,9 @@ msgstr "You are offline. Showing what is saved on this device."
 msgid "Ещё"
 msgstr "More"
 
+msgid "Разместить объявление"
+msgstr "Create a listing"
+
 msgid "Экстренная помощь"
 msgstr "Emergency help"
 
@@ -628,6 +704,9 @@ msgstr "Stamp removed"
 
 msgid "Ссылка скопирована"
 msgstr "Link copied"
+
+msgid "от"
+msgstr "from"
 
 msgid "Мой кабинет"
 msgstr "My dashboard"
@@ -653,6 +732,9 @@ msgstr "Status"
 msgid "оплата на месте"
 msgstr "pay on site"
 
+msgid "Ответить в WhatsApp"
+msgstr "Reply on WhatsApp"
+
 msgid "Подтвердить"
 msgstr "Confirm"
 
@@ -664,6 +746,18 @@ msgstr "No requests yet"
 
 msgid "Ваши объекты"
 msgstr "Your objects"
+
+msgid "Скрыто вами"
+msgstr "Hidden by you"
+
+msgid "Изменить"
+msgstr "Edit"
+
+msgid "Временно скрыть"
+msgstr "Hide for now"
+
+msgid "Показывать снова"
+msgstr "Show again"
 
 msgid "У вас пока нет объектов бронирования"
 msgstr "You have no booking objects yet"
@@ -686,6 +780,9 @@ msgstr "Back to list"
 msgid "Сайт"
 msgstr "Website"
 
+msgid "Написать в WhatsApp"
+msgstr "Message on WhatsApp"
+
 msgid "Рядом:"
 msgstr "Nearby:"
 
@@ -701,6 +798,39 @@ msgstr "Send request"
 msgid "Войти и оставить заявку"
 msgstr "Log in to send a request"
 
+msgid "Изменить объявление"
+msgstr "Edit listing"
+
+msgid "Разместить жильё, услуги гида или машину"
+msgstr "List your stay, guiding service or car"
+
+msgid "Бесплатно и без комиссии: турист оставляет заявку, вы договариваетесь с ним напрямую."
+msgstr "Free, with no commission: travellers send a request and you arrange everything directly."
+
+msgid "Цену, телефон и координаты можно менять сразу. После правки названия, описания или фото объявление снова проверит модератор."
+msgstr "Price, phone and coordinates change at once. After you edit the name, description or photo, a moderator reviews the listing again."
+
+msgid "Заполните короткую форму на любом из трёх языков."
+msgstr "Fill in a short form in any of the three languages."
+
+msgid "Модератор проверит объявление и откроет его туристам."
+msgstr "A moderator checks the listing and opens it to travellers."
+
+msgid "Заявки приходят в ваш кабинет и на почту. Отвечайте звонком или в WhatsApp."
+msgstr "Requests arrive in your dashboard and by email. Reply by phone or WhatsApp."
+
+msgid "Я сейчас здесь: подставить координаты"
+msgstr "I am here now: fill in coordinates"
+
+msgid "Сохранить"
+msgstr "Save"
+
+msgid "Отправить на проверку"
+msgstr "Send for review"
+
+msgid "Зарегистрироваться и разместить"
+msgstr "Sign up and list"
+
 msgid "Рядом с местом:"
 msgstr "Near:"
 
@@ -715,6 +845,9 @@ msgstr "All"
 
 msgid "Здесь пока нет предложений. Загляните позже или посмотрите всю страну."
 msgstr "Nothing here yet. Check back later or browse the whole country."
+
+msgid "Принимаете гостей, водите туры или возите туристов?"
+msgstr "Do you host guests, lead tours or drive travellers?"
 
 msgid "Поддержать проект"
 msgstr "Support the project"
@@ -893,12 +1026,6 @@ msgstr "New place"
 
 msgid "Заявка будет сохранена со статусом «на проверке» и станет видна туристам после модерации."
 msgstr "Your place will be saved as “under review” and shown to travellers after moderation."
-
-msgid "Я сейчас здесь: подставить координаты"
-msgstr "I am here now: fill in coordinates"
-
-msgid "Отправить на проверку"
-msgstr "Send for review"
 
 msgid "Ваши места"
 msgstr "Your places"

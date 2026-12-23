@@ -1,12 +1,16 @@
 {% extends "base.html" %}
 {% load i18n localize %}
 {% block title %}{{ object_name }} — {{ brand_name }}{% endblock %}
+{% block description %}{{ object|get_description:LANGUAGE_CODE|truncatechars:155 }}{% endblock %}
 {% block main_class %}narrow{% endblock %}
 {% block content %}
 <p><a href="{% url 'booking:object_list' %}">{% trans "Назад к списку" %}</a></p>
+{% if object.image %}<div class="hero"><img src="{{ object.image.url }}" alt="{{ object_name }}"></div>{% endif %}
 <span class="badge">{{ object.category|get_name:LANGUAGE_CODE }}</span>
 <h1 class="page-title">{{ object_name }}</h1>
 <p class="page-meta">{{ object.region|get_name:LANGUAGE_CODE }}{% if object.phone %} · <a href="tel:{{ object.phone }}">{{ object.phone }}</a>{% endif %}{% if object.email %} · <a href="mailto:{{ object.email }}">{{ object.email }}</a>{% endif %}{% if object.website %} · <a href="{{ object.website }}" rel="noopener nofollow" target="_blank">{% trans "Сайт" %}</a>{% endif %}</p>
+{% with obj=object %}<p>{% include "booking/_price.html" %}</p>{% endwith %}
+{% if object.has_whatsapp %}{% with link=object.phone|whatsapp:object_name %}{% if link %}<p><a class="btn ghost" href="{{ link }}" rel="noopener nofollow" target="_blank">{% trans "Написать в WhatsApp" %}</a></p>{% endif %}{% endwith %}{% endif %}
 <p>{{ object|get_description:LANGUAGE_CODE|linebreaksbr }}</p>
 {% if places %}<p>{% trans "Рядом:" %} {% for place in places %}<a href="{{ place.get_absolute_url }}">{{ place|get_name:LANGUAGE_CODE }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
 

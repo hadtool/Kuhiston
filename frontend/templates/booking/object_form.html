@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load i18n localize %}
+{% block title %}{% if object %}{% trans "Изменить объявление" %}{% else %}{% trans "Разместить жильё, услуги гида или машину" %}{% endif %} — {{ brand_name }}{% endblock %}
+{% block description %}{% trans "Бесплатно и без комиссии: турист оставляет заявку, вы договариваетесь с ним напрямую." %}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+{% if object %}
+<h1 class="page-title">{% trans "Изменить объявление" %}</h1>
+<p class="page-meta">{% trans "Цену, телефон и координаты можно менять сразу. После правки названия, описания или фото объявление снова проверит модератор." %}</p>
+{% else %}
+<h1 class="page-title">{% trans "Разместить жильё, услуги гида или машину" %}</h1>
+<p class="page-meta">{% trans "Бесплатно и без комиссии: турист оставляет заявку, вы договариваетесь с ним напрямую." %}</p>
+<ol class="steps">
+  <li>{% trans "Заполните короткую форму на любом из трёх языков." %}</li>
+  <li>{% trans "Модератор проверит объявление и откроет его туристам." %}</li>
+  <li>{% trans "Заявки приходят в ваш кабинет и на почту. Отвечайте звонком или в WhatsApp." %}</li>
+</ol>
+{% endif %}
+{% if form %}
+<div class="actions"><button class="btn ghost" type="button" id="btn-here"><svg class="icon"><use href="#i-locate"/></svg>{% trans "Я сейчас здесь: подставить координаты" %}</button></div>
+<form class="form-card" method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  {% include "_form_fields.html" %}
+  <button class="btn ochre" type="submit">{% if object %}{% trans "Сохранить" %}{% else %}{% trans "Отправить на проверку" %}{% endif %}</button>
+</form>
+{% else %}
+<div class="actions">
+  <a class="btn ochre" href="{% url 'users:signup' %}?next={{ request.path|urlencode }}">{% trans "Зарегистрироваться и разместить" %}</a>
+  <a class="btn ghost" href="{% url 'users:login' %}?next={{ request.path|urlencode }}">{% trans "Вход" %}</a>
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}{% if form %}
+<script>
+document.getElementById("btn-here").addEventListener("click", async () => {
+  try {
+    const { coords } = await Kuh.locate();
+    document.getElementById("id_latitude").value = coords.latitude.toFixed(6);
+    document.getElementById("id_longitude").value = coords.longitude.toFixed(6);
+  } catch {
+    Kuh.toast("{% trans 'Не удалось определить местоположение'|escapejs %}");
+  }
+});
+</script>
+{% endif %}{% endblock %}

@@ -1,6 +1,12 @@
 from django.conf import settings
+from django.core.validators import MinValueValidator
 from django.db import models
+from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
+
+from kuhiston.geo import haversine_km
+from places.images import shrink_image
+from places.models import Place
 
 
 class BookingCategory(models.Model):
@@ -27,6 +33,12 @@ class BookingCategory(models.Model):
         return self.name_ru
 
 
+class BookingObjectQuerySet(models.QuerySet):
+    def visible(self):
+        """То, что видят туристы: одобрено и не снято владельцем."""
+        return self.filter(is_active=True, moderation_status=BookingObject.ModerationStatus.PUBLISHED)
+
+
 class BookingObject(models.Model):
     """Объект бронирования: гостевой дом/отель, гид, транспорт, ресторан.
 
@@ -34,9 +46,22 @@ class BookingObject(models.Model):
     обслуживать несколько мест. Категории — по PROJECT.md раздел 7.
     """
 
+    class ModerationStatus(models.TextChoices):
+        PENDING = "pending", _("на проверке")
+        PUBLISHED = "published", _("опубликовано")
+        REJECTED = "rejected", _("отклонено")
+
+    class PriceUnit(models.TextChoices):
+        PERSON_NIGHT = "person_night", _("с человека за ночь")
+        ROOM_NIGHT = "room_night", _("за номер за ночь")
+        DAY = "day", _("за день")
+        TRIP = "trip", _("за поездку")
+        PERSON = "person", _("с человека")
+
     name_ru = models.CharField(max_length=200, verbose_name="название (ru)")
-    name_en = models.CharField(max_length=200, verbose_name="название (en)")
-    name_tg = models.CharField(max_length=200, verbose_name="название (tg)")
+    # Владелец пишет на одном языке, остальные может заполнить администратор.
+    name_en = models.CharField(max_length=200, blank=True, verbose_name="название (en)")
+    name_tg = models.CharField(max_length=200, blank=True, verbose_name="название (tg)")
     description_ru = models.TextField(blank=True, verbose_name="описание (ru)")
     description_en = models.TextField(blank=True, verbose_name="описание (en)")
     description_tg = models.TextField(blank=True, verbose_name="описание (tg)")
@@ -75,11 +100,25 @@ class BookingObject(models.Model):
     email = models.EmailField(blank=True, verbose_name="email")
     website = models.URLField(blank=True, verbose_name="сайт")
 
+    has_whatsapp = models.BooleanField(default=False, verbose_name="WhatsApp на этом номере")
+    price_from = models.DecimalField(
+        max_digits=9, decimal_places=2, null=True, blank=True, validators=[MinValueValidator(1)],
+        verbose_name="цена от",
+    )
+    price_unit = models.CharField(max_length=20, choices=PriceUnit.choices, blank=True, verbose_name="за что цена")
+    image = models.ImageField(upload_to="booking/%Y/%m/", blank=True, verbose_name="фото")
+
     is_active = models.BooleanField(default=True, verbose_name="активен")
+    moderation_status = models.CharField(
+        max_length=20, choices=ModerationStatus.choices, default=ModerationStatus.PUBLISHED,
+        db_index=True, verbose_name="статус модерации",
+    )
     is_promoted = models.BooleanField(default=False, verbose_name="продвижение в топе")
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    objects = BookingObjectQuerySet.as_manager()
 
     class Meta:
         ordering = ["-is_promoted", "name_ru"]
@@ -94,6 +133,28 @@ class BookingObject(models.Model):
 
     def get_coordinates(self):
         return (float(self.latitude), float(self.longitude))
+
+    def get_absolute_url(self):
+        return reverse("booking:object_detail", args=[self.pk])
+
+    @property
+    def is_visible(self):
+        return self.is_active and self.moderation_status == self.ModerationStatus.PUBLISHED
+
+    def save(self, *args, **kwargs):
+        if self.image and not self.image._committed:
+            self.image = shrink_image(self.image)
+        super().save(*args, **kwargs)
+
+    def link_nearby_places(self):
+        """Привязывает места поблизости: по ним объект находят на карте и в плане поездки."""
+        # Гид и водитель работают на всю область, гостевой дом нужен рядом.
+        radius = 150 if self.category.code in {"guide", "transport"} else 40
+        here = self.get_coordinates()
+        self.places.set([
+            place for place in Place.objects.published()
+            if haversine_km(*here, *place.get_coordinates()) <= radius
+        ])
 
     def __str__(self):
         return self.name_ru

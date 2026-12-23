@@ -187,7 +187,7 @@ def make_plan(params, language):
     )
 
     with_booking = set(
-        BookingObject.objects.filter(is_active=True, places__in=places).values_list("places", flat=True)
+        BookingObject.objects.visible().filter(places__in=places).values_list("places", flat=True)
     )
     elevation_of = [params.start_elevation] + [p.elevation_m for p in places]
     days, night_elevation = [], params.start_elevation

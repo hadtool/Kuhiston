@@ -2,19 +2,24 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import redirect_to_login
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils.translation import get_language
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from places.models import Place
+from users.models import User
 
-from .forms import BookingRequestForm
+from .forms import BookingObjectForm, BookingRequestForm
 from .models import BookingCategory, BookingObject, BookingRequest
+from .notify import notify_owner
+
+MAX_WAITING = 10
 
 
 def object_list(request):
     """Список активных объектов бронирования (с фильтром по месту и категории)."""
-    qs = BookingObject.objects.filter(is_active=True).select_related("category", "region").order_by("-is_promoted", "name_ru")
+    qs = BookingObject.objects.visible().select_related("category", "region").order_by("-is_promoted", "name_ru")
     place_id = request.GET.get("place", "")
     category = request.GET.get("category", "")
     place = None
@@ -23,7 +28,7 @@ def object_list(request):
         qs = qs.filter(places=place) if place else qs.none()
     if category:
         qs = qs.filter(category__code=category)
-    categories = BookingCategory.objects.filter(booking_objects__is_active=True).distinct()
+    categories = BookingCategory.objects.filter(booking_objects__in=BookingObject.objects.visible()).distinct()
     return render(request, "booking/objects.html", {
         "objects": qs, "place": place, "categories": categories, "current_category": category,
     })
@@ -31,11 +36,7 @@ def object_list(request):
 
 def object_detail(request, pk):
     """Карточка объекта бронирования + форма заявки (только для вошедших)."""
-    obj = get_object_or_404(
-        BookingObject.objects.select_related("category", "region"),
-        pk=pk,
-        is_active=True,
-    )
+    obj = get_object_or_404(BookingObject.objects.visible().select_related("category", "region"), pk=pk)
     if request.method == "POST" and not request.user.is_authenticated:
         # PROJECT.md раздел 3: бронирование требует регистрации.
         return redirect_to_login(request.path, "users:login")
@@ -45,6 +46,7 @@ def object_detail(request, pk):
         request_obj.booking_object = obj
         request_obj.tourist = request.user
         request_obj.save()
+        notify_owner(request_obj, request.build_absolute_uri(reverse("booking:my_panel")))
         messages.success(request, _("Заявка отправлена! Владелец свяжется с вами."))
         return redirect("booking:my_requests")
     return render(request, "booking/object_detail.html", {
@@ -72,6 +74,50 @@ def cancel_request(request, pk):
         req_obj.save(update_fields=["status", "updated_at"])
         messages.success(request, _("Заявка отменена."))
     return redirect("booking:my_requests")
+
+
+def object_add(request):
+    """Владелец сам добавляет жильё, услуги гида или машину. Гостю показываем условия."""
+    form = None
+    if request.user.is_authenticated:
+        waiting = request.user.owned_booking_objects.exclude(
+            moderation_status=BookingObject.ModerationStatus.PUBLISHED,
+        ).count()
+        if waiting >= MAX_WAITING:
+            messages.warning(request, _("У вас уже много объявлений на проверке. Дождитесь ответа."))
+            return redirect("booking:my_panel")
+        form = BookingObjectForm(request.POST or None, request.FILES or None, language=get_language())
+        if request.method == "POST" and form.is_valid():
+            form.save(request.user)
+            if request.user.role == User.Role.TOURIST:
+                request.user.role = User.Role.PLACE_OWNER
+                request.user.save(update_fields=["role"])
+            messages.success(request, _("Объявление отправлено на проверку. Как только его одобрят, его увидят туристы."))
+            return redirect("booking:my_panel")
+    elif request.method == "POST":
+        return redirect_to_login(request.path, "users:login")
+    return render(request, "booking/object_form.html", {"form": form})
+
+
+@login_required
+def object_edit(request, pk):
+    obj = get_object_or_404(BookingObject, pk=pk, owner=request.user)
+    form = BookingObjectForm(request.POST or None, request.FILES or None, instance=obj, language=get_language())
+    if request.method == "POST" and form.is_valid():
+        form.save(request.user)
+        messages.success(request, _("Изменения сохранены."))
+        return redirect("booking:my_panel")
+    return render(request, "booking/object_form.html", {"form": form, "object": obj})
+
+
+@login_required
+@require_POST
+def object_toggle(request, pk):
+    """Снять объявление на время (сезон кончился, всё занято) или вернуть."""
+    obj = get_object_or_404(BookingObject, pk=pk, owner=request.user)
+    obj.is_active = not obj.is_active
+    obj.save(update_fields=["is_active", "updated_at"])
+    return redirect("booking:my_panel")
 
 
 @login_required

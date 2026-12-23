@@ -217,7 +217,7 @@ def place_detail(request, pk):
         "seasons": season_labels(place.recommended_seasons),
         "good_now": bool(place.recommended_seasons) and is_good_month(place.recommended_seasons, month),
         "nearby": nearby,
-        "booking_objects": BookingObject.objects.filter(is_active=True, places=place).select_related("category")[:4],
+        "booking_objects": BookingObject.objects.visible().filter(places=place).select_related("category")[:4],
         "reviews": place.reviews.select_related("author")[:20],
         "needs_permit": place.region.code == "gbao",
         "high_altitude": (place.elevation_m or 0) >= 3000,

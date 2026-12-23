@@ -1,6 +1,7 @@
 from django.contrib.sitemaps import Sitemap
 from django.urls import reverse
 
+from booking.models import BookingObject
 from routes.models import Route
 
 from .models import Place
@@ -27,14 +28,24 @@ class RouteSitemap(Sitemap):
         return route.updated_at
 
 
+class BookingSitemap(Sitemap):
+    i18n = alternates = x_default = True
+
+    def items(self):
+        return BookingObject.objects.visible().order_by("pk")
+
+    def lastmod(self, obj):
+        return obj.updated_at
+
+
 class PageSitemap(Sitemap):
     i18n = alternates = x_default = True
 
     def items(self):
-        return ["home", "places:list", "routes:list", "trips:plan", "sos", "booking:object_list", "donate"]
+        return ["home", "places:list", "routes:list", "trips:plan", "sos", "booking:object_list", "booking:object_add", "donate"]
 
     def location(self, name):
         return reverse(name)
 
 
-SITEMAPS = {"places": PlaceSitemap, "routes": RouteSitemap, "pages": PageSitemap}
+SITEMAPS = {"places": PlaceSitemap, "routes": RouteSitemap, "booking": BookingSitemap, "pages": PageSitemap}

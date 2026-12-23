@@ -12,7 +12,7 @@
     <tr>
       <td data-label="{% trans 'Объект' %}">{{ r.booking_object|get_name:LANGUAGE_CODE }}</td>
       <td data-label="{% trans 'Турист' %}">{{ r.tourist_name }}{% if r.pay_on_site %}<br><small class="muted">{% trans "оплата на месте" %}</small>{% endif %}</td>
-      <td data-label="{% trans 'Контакт' %}">{{ r.tourist_contact }}</td>
+      <td data-label="{% trans 'Контакт' %}">{{ r.tourist_contact }}{% with link=r.tourist_contact|whatsapp %}{% if link %}<br><a href="{{ link }}" rel="noopener" target="_blank">{% trans "Ответить в WhatsApp" %}</a>{% endif %}{% endwith %}</td>
       <td data-label="{% trans 'Даты' %}">{% if r.check_in %}{{ r.check_in|date:"d.m.Y" }}{% if r.check_out %} – {{ r.check_out|date:"d.m.Y" }}{% endif %}{% else %}—{% endif %}</td>
       <td data-label="{% trans 'Комментарий' %}">{{ r.notes|linebreaksbr|default:"—" }}</td>
       <td data-label="{% trans 'Статус' %}">
@@ -30,7 +30,17 @@
 <h2 class="section-title">{% trans "Ваши объекты" %}</h2>
 <div class="grid">
 {% for obj in my_objects %}
-  <a class="card" href="{% url 'booking:object_detail' obj.pk %}"><span class="badge">{{ obj.category|get_name:LANGUAGE_CODE }}</span><h3>{{ obj|get_name:LANGUAGE_CODE }}</h3></a>
+  <div class="card">
+    <span class="badge">{{ obj.category|get_name:LANGUAGE_CODE }}</span>
+    {% if obj.moderation_status != "published" %}<span class="badge status-{{ obj.moderation_status }}">{{ obj.get_moderation_status_display|capfirst }}</span>{% elif not obj.is_active %}<span class="badge">{% trans "Скрыто вами" %}</span>{% endif %}
+    <h3>{% if obj.is_visible %}<a href="{{ obj.get_absolute_url }}">{{ obj|get_name:LANGUAGE_CODE }}</a>{% else %}{{ obj|get_name:LANGUAGE_CODE }}{% endif %}</h3>
+    <p>{% include "booking/_price.html" %}</p>
+    <div class="actions">
+      <a class="btn small ghost" href="{% url 'booking:object_edit' obj.pk %}">{% trans "Изменить" %}</a>
+      <form method="post" action="{% url 'booking:object_toggle' obj.pk %}">{% csrf_token %}<button class="btn small ghost" type="submit">{% if obj.is_active %}{% trans "Временно скрыть" %}{% else %}{% trans "Показывать снова" %}{% endif %}</button></form>
+    </div>
+  </div>
 {% empty %}<p>{% trans "У вас пока нет объектов бронирования" %}</p>{% endfor %}
 </div>
+<div class="actions"><a class="btn ochre" href="{% url 'booking:object_add' %}">{% trans "Разместить объявление" %}</a></div>
 {% endblock %}

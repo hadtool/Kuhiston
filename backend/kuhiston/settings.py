@@ -244,11 +244,21 @@ DONATE_URL = os.environ.get('DONATE_URL', '')
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+# Без EMAIL_HOST письма пишутся в консоль — для разработки этого достаточно.
+MAILERS = {'default': {'BACKEND': 'django.core.mail.backends.console.EmailBackend'}}
+if os.environ.get('EMAIL_HOST'):
+    MAILERS['default'] = {
+        'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
+        'OPTIONS': {
+            'host': os.environ['EMAIL_HOST'],
+            'port': int(os.environ.get('EMAIL_PORT', '587')),
+            'username': os.environ.get('EMAIL_USER', ''),
+            'password': os.environ.get('EMAIL_PASSWORD', ''),
+            'use_tls': True,
+            'timeout': 10,
+        },
+    }
+DEFAULT_FROM_EMAIL = os.environ.get('EMAIL_FROM', 'webmaster@localhost')
 
 
 # Тесты: быстрый хэш паролей, а статика — без манифеста, чтобы тесты не требовали
