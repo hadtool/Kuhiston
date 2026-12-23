@@ -44,6 +44,7 @@ urlpatterns += i18n_patterns(
     path('api/offline/regions/<int:pk>/', api.OfflineRegionBundleView.as_view(), name='api-offline-region-bundle'),
     path('api/categories/', api.CategoryListView.as_view(), name='api-categories'),
     path('routes/', include('routes.urls')),
+    path('roads/', include('roads.urls')),
     path('booking/', include('booking.urls')),
     path('', include('places.urls')),
     path('', include('trips.urls')),

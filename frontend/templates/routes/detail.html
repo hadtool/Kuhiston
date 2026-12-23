@@ -21,6 +21,7 @@
   <button class="btn ghost" type="button" data-share><svg class="icon"><use href="#i-share"/></svg>{% trans "Поделиться" %}</button>
 </div>
 {% if needs_permit %}<p class="notice">{% trans "Маршрут проходит по ГБАО (Памир): иностранцам нужен пропуск. Его оформляют вместе с электронной визой или в ОВИР — проверьте актуальные правила до поездки." %}</p>{% endif %}
+<p><a href="{% url 'roads:list' %}">{% trans "Состояние дорог" %}</a></p>
 {% if needs_offroad %}<p class="notice">{% trans "К некоторым местам нужен внедорожник." %}</p>{% endif %}
 {% for day, stops in days %}
 <section class="day">

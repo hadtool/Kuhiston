@@ -42,7 +42,7 @@ class PageSitemap(Sitemap):
     i18n = alternates = x_default = True
 
     def items(self):
-        return ["home", "places:list", "routes:list", "trips:plan", "sos", "booking:object_list", "booking:object_add", "donate"]
+        return ["home", "places:list", "routes:list", "trips:plan", "roads:list", "sos", "booking:object_list", "booking:object_add", "donate"]
 
     def location(self, name):
         return reverse(name)

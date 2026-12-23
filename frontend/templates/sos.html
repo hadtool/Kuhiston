@@ -4,7 +4,7 @@
 {% block main_class %}narrow{% endblock %}
 {% block content %}
 <h1 class="page-title">{% trans "Экстренная помощь" %}</h1>
-<p class="page-meta">{% trans "Эта страница открывается и без интернета. Операторы обычно говорят по-таджикски и по-русски." %}</p>
+<p class="page-meta">{% trans "Эта страница открывается и без интернета. Операторы обычно говорят на местном языке и по-русски." %}</p>
 
 {% for country in countries %}
 {% if countries|length > 1 %}<h2 class="section-title">{{ country|get_name:LANGUAGE_CODE }}</h2>{% endif %}

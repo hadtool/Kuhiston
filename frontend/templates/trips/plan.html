@@ -8,7 +8,7 @@
 {% endblock %}
 {% block content %}
 <h1 class="page-title">{% trans "Собрать поездку" %}</h1>
-<p class="page-meta">{% trans "Укажите, сколько у вас дней и что любите. Подберём места, разложим их по дням и посчитаем дорогу." %}</p>
+<p class="page-meta">{% trans "Укажите, сколько у вас дней и что любите. Подберём места, разложим их по дням и посчитаем дорогу." %} <a href="{% url 'roads:list' %}">{% trans "Состояние дорог" %}</a></p>
 <div class="plan-layout">
   <form class="form-card plan-form" id="plan-form" data-api="{% url 'trips:api_plan' %}" data-gpx="{% url 'trips:plan_gpx' %}" data-share-label="{% trans 'Поделиться планом' %}" data-print-label="{% trans 'Распечатать' %}">
     <div class="field"><label for="p-start">{% trans "Откуда стартуем" %}</label>

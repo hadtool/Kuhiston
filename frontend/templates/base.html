@@ -80,6 +80,7 @@
 <footer class="site-footer">
   <nav aria-label="{% trans 'Ещё' %}">
     <a href="{% url 'routes:list' %}">{% trans "Готовые маршруты" %}</a>
+    <a href="{% url 'roads:list' %}">{% trans "Состояние дорог" %}</a>
     <a href="{% url 'booking:object_list' %}">{% trans "Бронирование" %}</a>
     <a href="{% url 'booking:object_add' %}">{% trans "Разместить объявление" %}</a>
     <a href="{% url 'sos' %}">{% trans "Экстренная помощь" %}</a>

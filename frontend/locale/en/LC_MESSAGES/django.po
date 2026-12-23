@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kuhiston 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 03:50+0500\n"
+"POT-Creation-Date: 2026-12-24 03:55+0500\n"
 "PO-Revision-Date: 2026-09-14\n"
 "Last-Translator: Kuhiston team <noreply@kuhiston.local>\n"
 "Language-Team: English <noreply@kuhiston.local>\n"
@@ -479,6 +479,39 @@ msgstr "Saved, but a moderator needs to check it manually."
 msgid "Место отправлено на проверку."
 msgstr "The place has been sent for review."
 
+msgid "Участок"
+msgstr "Road section"
+
+msgid "Как дорога"
+msgstr "How is the road"
+
+msgid "Когда вы там ехали"
+msgstr "When you travelled it"
+
+msgid "Что важно знать: ремонт, снег, броды, часы перекрытия"
+msgstr "What matters: roadworks, snow, river crossings, closure hours"
+
+msgid "Этот день ещё не наступил."
+msgstr "That day has not come yet."
+
+msgid "Пишите о поездках за последние две недели: дороги быстро меняются."
+msgstr "Report trips from the last two weeks: roads change fast."
+
+msgid "Проехать можно"
+msgstr "Passable"
+
+msgid "Проехать трудно"
+msgstr "Difficult"
+
+msgid "Закрыто"
+msgstr "Closed"
+
+msgid "Отчёт сохранён, но сначала его проверит модератор."
+msgstr "Your report is saved, but a moderator will check it first."
+
+msgid "Спасибо! Ваш отчёт поможет тем, кто едет следом."
+msgstr "Thank you! Your report helps those coming after you."
+
 msgid "Не удалось понять точку старта."
 msgstr "Could not read the starting point."
 
@@ -657,6 +690,9 @@ msgstr "You are offline. Showing what is saved on this device."
 
 msgid "Ещё"
 msgstr "More"
+
+msgid "Состояние дорог"
+msgstr "Road conditions"
 
 msgid "Разместить объявление"
 msgstr "Create a listing"
@@ -1035,6 +1071,27 @@ msgstr "You only need an account for reviews and requests. The map, routes and s
 msgid "Уже есть аккаунт?"
 msgstr "Already have an account?"
 
+msgid "Свежие отчёты путешественников: где ремонт, где снег, какая дорога закрыта."
+msgstr "Fresh reports from travellers: roadworks, snow and closed roads."
+
+msgid "Сюда пишут те, кто только что проехал. Это не официальные данные: перед выездом спросите ещё и у водителей."
+msgstr "Written by people who have just driven through. This is not official data: ask local drivers too before you leave."
+
+msgid "Нет свежих отчётов"
+msgstr "No recent reports"
+
+msgid "Участков пока нет."
+msgstr "No road sections yet."
+
+msgid "Вы только что проехали?"
+msgstr "Just driven one of these?"
+
+msgid "Сообщить о дороге"
+msgstr "Report road conditions"
+
+msgid "Войти и сообщить о дороге"
+msgstr "Log in to report"
+
 msgid "Все маршруты"
 msgstr "All routes"
 
@@ -1053,8 +1110,8 @@ msgstr "Curated day-by-day routes with places, altitude and permits. Adapt any o
 msgid "Маршрутов пока нет. Соберите свой в планировщике."
 msgstr "No routes yet. Build your own in the planner."
 
-msgid "Эта страница открывается и без интернета. Операторы обычно говорят по-таджикски и по-русски."
-msgstr "This page opens without internet too. Operators usually speak Tajik and Russian."
+msgid "Эта страница открывается и без интернета. Операторы обычно говорят на местном языке и по-русски."
+msgstr "This page opens without internet too. Operators usually speak the local language and Russian."
 
 msgid "Единый номер"
 msgstr "All emergencies"

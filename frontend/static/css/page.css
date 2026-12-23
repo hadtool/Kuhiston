@@ -195,3 +195,10 @@ td form { display: inline; }
 .invite { margin-top: 32px; }
 .steps { padding-left: 22px; max-width: 65ch; }
 .steps li { margin-bottom: 6px; }
+
+/* ---------- дороги ---------- */
+.road-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.road-list h2 { margin-top: 8px; }
+.badge.road-open { background: #dff0df; color: #22542a; }
+.badge.road-hard { background: #fdf1da; color: #6b4508; }
+.badge.road-closed { background: var(--danger-soft); color: #7d2118; }
