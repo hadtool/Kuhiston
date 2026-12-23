@@ -24,10 +24,13 @@ def get_description(obj, lang):
 
 @register.filter
 def whatsapp(phone, text=""):
-    """Ссылка на чат WhatsApp или пустая строка, если это не номер телефона."""
+    """Ссылка на чат WhatsApp или пустая строка, если это не номер с кодом страны."""
     digits = re.sub(r"\D", "", phone or "")
-    if "@" in (phone or "") or not 9 <= len(digits) <= 15:
+    if "@" in (phone or "") or not 10 <= len(digits) <= 15:
         return ""
-    if len(digits) == 9:  # местный таджикский номер без кода страны
-        digits = "992" + digits
     return f"https://wa.me/{digits}" + (f"?text={quote(str(text))}" if text else "")
+
+
+@register.filter
+def get_currency(country, lang):
+    return country.get_currency(lang)

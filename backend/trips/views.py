@@ -8,11 +8,11 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
-from places.models import Place
+from places.models import Country, Place
 from routes.models import Route
 
 from .gpx import build_gpx, gpx_response, road_track
-from .service import MAX_DAYS, START_CITIES, PlanError, available_interests, make_plan, parse_params
+from .service import MAX_DAYS, PlanError, available_interests, make_plan, parse_params
 
 
 def _language(request):
@@ -27,7 +27,7 @@ class PlanView(APIView):
 
     def get(self, request):
         try:
-            params = parse_params(request.query_params)
+            params = parse_params(request.query_params, _language(request))
         except PlanError as error:
             return Response({"error": str(error)}, status=400)
         return Response(make_plan(params, _language(request)))
@@ -55,7 +55,6 @@ def plan_page(request):
         "driving": _("За рулём"),
         "max_elevation": _("Высшая точка"),
         "fees": _("Билеты"),
-        "currency": _("сомони"),
         "season": _("Не лучший сезон для этого места"),
         "season_list": _("Не лучший сезон: %s"),
         "altitude": _("Быстрый набор высоты"),
@@ -75,7 +74,12 @@ def plan_page(request):
         "fav_none": _("В избранном пока пусто: отметьте места сердечком."),
     }
     return render(request, "trips/plan.html", {
-        "cities": [{"code": code, "name": data[0]} for code, data in START_CITIES.items()],
+        "countries": [
+            {"name": country.get_name(_language(request)), "cities": [
+                {"code": city.code, "name": city.get_name(_language(request))} for city in country.cities.all()
+            ]}
+            for country in Country.objects.active().prefetch_related("cities")
+        ],
         "interests": available_interests(_language(request)),
         "difficulties": Place.AccessDifficulty.choices[:3],
         "months": [(number, str(name)) for number, name in MONTHS.items()],
@@ -89,7 +93,7 @@ def plan_page(request):
 def plan_gpx(request):
     """Тот же план файлом GPX."""
     try:
-        plan = make_plan(parse_params(request.GET), _language(request))
+        plan = make_plan(parse_params(request.GET, _language(request)), _language(request))
     except PlanError as error:
         return HttpResponseBadRequest(str(error))
     if not plan["order"]:
@@ -105,12 +109,12 @@ def plan_gpx(request):
                 })
     if plan["return_to_start"]:
         points.append(start)
-    return gpx_response(build_gpx(_("Поездка по Таджикистану"), points, road_track(points)), "trip")
+    return gpx_response(build_gpx(_("Поездка: %s") % plan["country"], points, road_track(points)), "trip")
 
 
 def route_gpx(request, pk):
     """Готовый многодневный маршрут файлом GPX."""
-    route = get_object_or_404(Route, pk=pk, moderation_status=Route.ModerationStatus.PUBLISHED)
+    route = get_object_or_404(Route.objects.published(), pk=pk)
     language = _language(request)
     points = [
         {

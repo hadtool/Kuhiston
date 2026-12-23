@@ -36,7 +36,9 @@ class BookingCategory(models.Model):
 class BookingObjectQuerySet(models.QuerySet):
     def visible(self):
         """То, что видят туристы: одобрено и не снято владельцем."""
-        return self.filter(is_active=True, moderation_status=BookingObject.ModerationStatus.PUBLISHED)
+        return self.filter(
+            is_active=True, moderation_status=BookingObject.ModerationStatus.PUBLISHED, region__country__is_active=True,
+        )
 
 
 class BookingObject(models.Model):
@@ -139,7 +141,10 @@ class BookingObject(models.Model):
 
     @property
     def is_visible(self):
-        return self.is_active and self.moderation_status == self.ModerationStatus.PUBLISHED
+        return (
+            self.is_active and self.moderation_status == self.ModerationStatus.PUBLISHED
+            and self.region.country.is_active
+        )
 
     def save(self, *args, **kwargs):
         if self.image and not self.image._committed:
@@ -152,7 +157,7 @@ class BookingObject(models.Model):
         radius = 150 if self.category.code in {"guide", "transport"} else 40
         here = self.get_coordinates()
         self.places.set([
-            place for place in Place.objects.published()
+            place for place in Place.objects.published().filter(region__country=self.region.country_id)
             if haversine_km(*here, *place.get_coordinates()) <= radius
         ])
 

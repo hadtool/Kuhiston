@@ -1,17 +1,20 @@
 {% extends "base.html" %}
-{% load i18n static %}
+{% load i18n static localize %}
 {% block title %}{% trans "Экстренная помощь" %} — {{ brand_name }}{% endblock %}
 {% block main_class %}narrow{% endblock %}
 {% block content %}
 <h1 class="page-title">{% trans "Экстренная помощь" %}</h1>
 <p class="page-meta">{% trans "Эта страница открывается и без интернета. Операторы обычно говорят по-таджикски и по-русски." %}</p>
 
+{% for country in countries %}
+{% if countries|length > 1 %}<h2 class="section-title">{{ country|get_name:LANGUAGE_CODE }}</h2>{% endif %}
 <div class="sos-numbers">
-  <a class="main" href="tel:112"><b>112</b>{% trans "Единый номер" %}</a>
-  <a href="tel:103"><b>103</b>{% trans "Скорая" %}</a>
-  <a href="tel:102"><b>102</b>{% trans "Милиция" %}</a>
-  <a href="tel:101"><b>101</b>{% trans "Пожарные" %}</a>
+  <a class="main" href="tel:{{ country.emergency_phone }}"><b>{{ country.emergency_phone }}</b>{% trans "Единый номер" %}</a>
+  <a href="tel:{{ country.ambulance_phone }}"><b>{{ country.ambulance_phone }}</b>{% trans "Скорая" %}</a>
+  <a href="tel:{{ country.police_phone }}"><b>{{ country.police_phone }}</b>{% trans "Милиция" %}</a>
+  <a href="tel:{{ country.fire_phone }}"><b>{{ country.fire_phone }}</b>{% trans "Пожарные" %}</a>
 </div>
+{% endfor %}
 
 <section class="form-card">
   <h2 class="section-title" style="margin-top:0">{% trans "Где я нахожусь" %}</h2>

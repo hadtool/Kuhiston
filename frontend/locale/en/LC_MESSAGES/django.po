@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kuhiston 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 03:48+0500\n"
+"POT-Creation-Date: 2026-12-24 03:50+0500\n"
 "PO-Revision-Date: 2026-09-14\n"
 "Last-Translator: Kuhiston team <noreply@kuhiston.local>\n"
 "Language-Team: English <noreply@kuhiston.local>\n"
@@ -27,8 +27,8 @@ msgstr "What the price includes, which languages you speak, how to find you."
 msgid "Что вы предлагаете"
 msgstr "What do you offer"
 
-msgid "Цена от, сомони"
-msgstr "Price from, somoni"
+msgid "Цена от, в валюте страны"
+msgstr "Price from, in local currency"
 
 msgid "За что цена"
 msgstr "Price is per"
@@ -227,8 +227,8 @@ msgstr "Visit time, min"
 msgid "Часы работы"
 msgstr "Opening hours"
 
-msgid "Входная цена, сомони"
-msgstr "Entrance fee, somoni"
+msgid "Входная цена, в валюте страны"
+msgstr "Entrance fee, in local currency"
 
 msgid "Сложность доступа"
 msgstr "Access difficulty"
@@ -340,9 +340,6 @@ msgstr "Entrance fee"
 
 msgid "Рекомендуемое время"
 msgstr "Recommended season"
-
-msgid "сомони"
-msgstr "somoni"
 
 msgid "Рядом не найдено мест"
 msgstr "No places found nearby"
@@ -482,24 +479,6 @@ msgstr "Saved, but a moderator needs to check it manually."
 msgid "Место отправлено на проверку."
 msgstr "The place has been sent for review."
 
-msgid "Душанбе"
-msgstr "Dushanbe"
-
-msgid "Худжанд"
-msgstr "Khujand"
-
-msgid "Пенджикент"
-msgstr "Panjakent"
-
-msgid "Бохтар"
-msgstr "Bokhtar"
-
-msgid "Куляб"
-msgstr "Kulob"
-
-msgid "Хорог"
-msgstr "Khorog"
-
 msgid "Не удалось понять точку старта."
 msgstr "Could not read the starting point."
 
@@ -615,8 +594,9 @@ msgstr "Return"
 msgid "В избранном пока пусто: отметьте места сердечком."
 msgstr "Nothing saved yet: tap the heart on places you like."
 
-msgid "Поездка по Таджикистану"
-msgstr "Trip around Tajikistan"
+#, python-format
+msgid "Поездка: %s"
+msgstr "Trip: %s"
 
 msgid "Слишком много попыток входа. Подождите 10 минут."
 msgstr "Too many login attempts. Please wait 10 minutes."
@@ -976,17 +956,27 @@ msgstr "Coordinates"
 msgid "Все предложения рядом"
 msgstr "All offers nearby"
 
-msgid "Что посмотреть в Таджикистане"
-msgstr "What to see in Tajikistan"
+#, python-format
+msgid "%(country_name)s: что посмотреть"
+msgstr "%(country_name)s: things to do"
 
-msgid "Озёра, крепости, горячие источники и музеи Таджикистана с координатами, высотой и лучшим сезоном."
-msgstr "Lakes, fortresses, hot springs and museums of Tajikistan with coordinates, elevation and the best season."
+msgid "Что посмотреть"
+msgstr "Things to do"
+
+msgid "Озёра, крепости, горячие источники и музеи с координатами, высотой и лучшим сезоном."
+msgstr "Lakes, fortresses, hot springs and museums with coordinates, altitude and best season."
 
 #, python-format
 msgid "Нашлось %(n)s место"
 msgid_plural "Нашлось мест: %(n)s"
 msgstr[0] "%(n)s place found"
 msgstr[1] "%(n)s places found"
+
+msgid "Страна"
+msgstr "Country"
+
+msgid "Все страны"
+msgstr "All countries"
 
 msgid "Название или описание"
 msgstr "Name or description"
@@ -997,8 +987,8 @@ msgstr "Search"
 msgid "Все категории"
 msgstr "All categories"
 
-msgid "Вся страна"
-msgstr "Whole country"
+msgid "Все регионы"
+msgstr "All regions"
 
 msgid "Сезон"
 msgstr "Season"
@@ -1129,8 +1119,8 @@ msgstr "I am lost"
 msgid "Памятка не заменяет врача. Перед поездкой запишите телефон своего посольства и страховой."
 msgstr "This page does not replace a doctor. Before you travel, write down the phone numbers of your embassy and insurer."
 
-msgid "Скажите, сколько у вас дней, и получите маршрут по Таджикистану с временем в дороге, сезонами и файлом для навигатора."
-msgstr "Say how many days you have and get a Tajikistan itinerary with driving times, seasons and a file for your navigation app."
+msgid "Скажите, сколько у вас дней, и получите маршрут с временем в дороге, сезонами и файлом для навигатора."
+msgstr "Tell us how many days you have and get a route with driving times, seasons and a file for your navigation app."
 
 msgid "Укажите, сколько у вас дней и что любите. Подберём места, разложим их по дням и посчитаем дорогу."
 msgstr "Tell us how many days you have and what you enjoy. We will choose places, arrange them by day and work out the driving."

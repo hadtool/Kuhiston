@@ -48,7 +48,10 @@ KHOROG = (37.4909, 71.5489)
 # по таджикской дороге, а сам разрыв соединяем напрямую.
 WORKS_SOUTH = (38.0445, 70.3645)
 WORKS_NORTH = (38.0560, 70.3665)
-GATEWAYS = [WORKS_SOUTH, WORKS_NORTH, KALAIKHUMB, KHOROG]
+# Узбекистан: в Ферганскую долину внутри страны ведёт только перевал Камчик, то есть
+# дорога через Ташкент. Напрямую из Самарканда OSRM едет через Таджикистан.
+TASHKENT = (41.2200, 69.2700)
+GATEWAYS = [WORKS_SOUTH, WORKS_NORTH, KALAIKHUMB, KHOROG, TASHKENT]
 
 # Серпантины, гравий и броды: на Памире OSRM обещает заметно меньше, чем выходит
 # на деле. Коэффициент — осторожная оценка, а не измерение (см. DECISIONS.md).
@@ -63,8 +66,19 @@ def _zone(point):
     return 1 if lng > 70.79 and lat < 38.75 else 0
 
 
+def _in_fergana_valley(point):
+    return 40.2 < point[0] < 41.6 and 70.65 < point[1] < 73.3
+
+
+def _in_tashkent_region(point):
+    return point[0] > 40.8 and point[1] > 68.9
+
+
 def _via(start, end):
     """Точки, через которые обязана пройти дорога внутри страны."""
+    if _in_fergana_valley(start) != _in_fergana_valley(end):
+        outside = end if _in_fergana_valley(start) else start
+        return [] if _in_tashkent_region(outside) else [TASHKENT]
     a, b = _zone(start), _zone(end)
     if a > b:
         return _via(end, start)[::-1]

@@ -10,7 +10,7 @@
 
 {% block content %}
 <h1 class="visually-hidden">{% trans "Карта мест" %}</h1>
-<div id="map-page" data-maptiler-key="{{ maptiler_api_key }}" data-season="{{ current_season }}">
+<div id="map-page" data-maptiler-key="{{ maptiler_api_key }}" data-bounds="{{ bounds }}" data-season="{{ current_season }}">
   <div id="map"></div>
 
   {% if not maptiler_api_key %}

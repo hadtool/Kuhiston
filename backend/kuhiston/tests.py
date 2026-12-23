@@ -126,6 +126,13 @@ class RoutingTests(SimpleTestCase):
         self.assertEqual(routing._via(YAMCHUN, BOKHTAR), south[::-1])
         self.assertEqual(routing._via(MURGHAB, YAMCHUN), [])
 
+    def test_road_to_fergana_valley_stays_inside_uzbekistan(self):
+        samarkand, kokand, tashkent = (39.655, 66.976), (40.538, 70.9375), (41.311, 69.28)
+        self.assertEqual(routing._via(samarkand, kokand), [routing.TASHKENT])
+        self.assertEqual(routing._via(kokand, samarkand), [routing.TASHKENT])
+        self.assertEqual(routing._via(tashkent, kokand), [])
+        self.assertEqual(routing._via(samarkand, tashkent), [])
+
     def test_hidden_points_do_not_add_legs(self):
         with mock.patch.object(routing, "_get_json", side_effect=fake_osrm):
             path = routing.route_path([DUSHANBE, KHUJAND, MURGHAB])

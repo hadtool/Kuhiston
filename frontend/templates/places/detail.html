@@ -69,7 +69,7 @@
         {% if seasons %}<dt>{% trans "Лучшее время" %}</dt><dd>{{ seasons|join:", " }}</dd>{% endif %}
         <dt>{% trans "Заложить времени" %}</dt><dd>{{ place.visit_minutes }} {% trans "мин" %}</dd>
         {% if place.opening_hours %}<dt>{% trans "Часы работы" %}</dt><dd>{{ place.get_opening_hours }}</dd>{% endif %}
-        {% if place.entrance_fee %}<dt>{% trans "Входная цена" %}</dt><dd>{{ place.entrance_fee|floatformat:"-2" }} {% trans "сомони" %}</dd>{% endif %}
+        {% if place.entrance_fee %}<dt>{% trans "Входная цена" %}</dt><dd>{{ place.entrance_fee|floatformat:"-2" }} {{ currency }}</dd>{% endif %}
         <dt>{% trans "Координаты" %}</dt><dd><a href="geo:{{ place.latitude|unlocalize }},{{ place.longitude|unlocalize }}">{{ place.latitude|unlocalize }}, {{ place.longitude|unlocalize }}</a></dd>
       </dl>
     </div>

@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load i18n static %}
 {% block title %}{% trans "Собрать поездку" %} — {{ brand_name }}{% endblock %}
-{% block description %}{% trans "Скажите, сколько у вас дней, и получите маршрут по Таджикистану с временем в дороге, сезонами и файлом для навигатора." %}{% endblock %}
+{% block description %}{% trans "Скажите, сколько у вас дней, и получите маршрут с временем в дороге, сезонами и файлом для навигатора." %}{% endblock %}
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'css/page.css' %}">
 {% if maptiler_api_key %}<link rel="stylesheet" href="https://cdn.maptiler.com/maptiler-sdk-js/v2.5.1/maptiler-sdk.css">{% endif %}
@@ -13,7 +13,7 @@
   <form class="form-card plan-form" id="plan-form" data-api="{% url 'trips:api_plan' %}" data-gpx="{% url 'trips:plan_gpx' %}" data-share-label="{% trans 'Поделиться планом' %}" data-print-label="{% trans 'Распечатать' %}">
     <div class="field"><label for="p-start">{% trans "Откуда стартуем" %}</label>
       <select id="p-start" name="start">
-        {% for c in cities %}<option value="{{ c.code }}">{{ c.name }}</option>{% endfor %}
+        {% for country in countries %}{% if countries|length > 1 %}<optgroup label="{{ country.name }}">{% endif %}{% for c in country.cities %}<option value="{{ c.code }}">{{ c.name }}</option>{% endfor %}{% if countries|length > 1 %}</optgroup>{% endif %}{% endfor %}
         <option value="geo">{% trans "Моё местоположение" %}</option>
       </select></div>
     <div class="field"><label for="p-days">{% trans "Сколько дней" %}</label>

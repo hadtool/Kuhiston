@@ -10,8 +10,76 @@ from kuhiston.geo import haversine_km
 from .images import shrink_image
 
 
+class CountryQuerySet(models.QuerySet):
+    def active(self):
+        return self.filter(is_active=True)
+
+
+class Country(models.Model):
+    """Страна. Всё, что от неё зависит, — данные, а не код: новую включают в админке."""
+
+    code = models.SlugField(max_length=2, unique=True, verbose_name="код (ISO)")
+    name_ru = models.CharField(max_length=80, verbose_name="название (ru)")
+    name_en = models.CharField(max_length=80, verbose_name="название (en)")
+    name_tg = models.CharField(max_length=80, verbose_name="название (tg)")
+    currency_ru = models.CharField(max_length=20, verbose_name="валюта (ru)")
+    currency_en = models.CharField(max_length=20, verbose_name="валюта (en)")
+    currency_tg = models.CharField(max_length=20, verbose_name="валюта (tg)")
+    emergency_phone = models.CharField(max_length=10, verbose_name="единый номер помощи")
+    ambulance_phone = models.CharField(max_length=10, verbose_name="скорая")
+    police_phone = models.CharField(max_length=10, verbose_name="милиция")
+    fire_phone = models.CharField(max_length=10, verbose_name="пожарные")
+    phone_prefix = models.CharField(max_length=4, verbose_name="телефонный код")
+    is_active = models.BooleanField(
+        default=False, verbose_name="открыта для туристов",
+        help_text="Пока выключено, места, маршруты и объявления страны не видны нигде.",
+    )
+    position = models.PositiveSmallIntegerField(default=0, verbose_name="порядок сортировки")
+
+    objects = CountryQuerySet.as_manager()
+
+    class Meta:
+        ordering = ["position", "name_ru"]
+        verbose_name = "страна"
+        verbose_name_plural = "страны"
+
+    def get_name(self, lang):
+        return getattr(self, f"name_{lang}", "") or self.name_ru
+
+    def get_currency(self, lang):
+        return getattr(self, f"currency_{lang}", "") or self.currency_ru
+
+    def __str__(self):
+        return self.name_ru
+
+
+class City(models.Model):
+    """Город, из которого удобно начать поездку (список «Откуда стартуем»)."""
+
+    country = models.ForeignKey(Country, on_delete=models.CASCADE, related_name="cities", verbose_name="страна")
+    code = models.SlugField(max_length=40, unique=True, verbose_name="код")
+    name_ru = models.CharField(max_length=80, verbose_name="название (ru)")
+    name_en = models.CharField(max_length=80, verbose_name="название (en)")
+    name_tg = models.CharField(max_length=80, verbose_name="название (tg)")
+    latitude = models.DecimalField(max_digits=9, decimal_places=6, verbose_name="широта")
+    longitude = models.DecimalField(max_digits=9, decimal_places=6, verbose_name="долгота")
+    elevation_m = models.SmallIntegerField(null=True, blank=True, verbose_name="высота, м")
+    position = models.PositiveSmallIntegerField(default=0, verbose_name="порядок сортировки")
+
+    class Meta:
+        ordering = ["country__position", "position", "name_ru"]
+        verbose_name = "город старта"
+        verbose_name_plural = "города старта"
+
+    def get_name(self, lang):
+        return getattr(self, f"name_{lang}", "") or self.name_ru
+
+    def __str__(self):
+        return self.name_ru
+
+
 class Region(models.Model):
-    """Территориальная единица Таджикистана.
+    """Область страны.
 
     Нужна для офлайн-скачивания карт по регионам и организации волонтёров.
     """
@@ -20,12 +88,14 @@ class Region(models.Model):
     name_ru = models.CharField(max_length=120, verbose_name="название (ru)")
     name_en = models.CharField(max_length=120, verbose_name="название (en)")
     name_tg = models.CharField(max_length=120, verbose_name="название (tg)")
+    country = models.ForeignKey(Country, on_delete=models.PROTECT, related_name="regions", verbose_name="страна")
+    needs_permit = models.BooleanField(default=False, verbose_name="иностранцам нужен пропуск")
     position = models.PositiveSmallIntegerField(default=0, verbose_name="порядок сортировки")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        ordering = ["position", "name_ru"]
+        ordering = ["country__position", "position", "name_ru"]
         verbose_name = "регион"
         verbose_name_plural = "регионы"
 
@@ -62,7 +132,7 @@ class PlaceCategory(models.Model):
 
 class PlaceQuerySet(models.QuerySet):
     def published(self):
-        return self.filter(moderation_status=Place.ModerationStatus.PUBLISHED)
+        return self.filter(moderation_status=Place.ModerationStatus.PUBLISHED, region__country__is_active=True)
 
     def with_ratings(self):
         """Рейтинг и число отзывов одним запросом вместо двух на каждое место."""
@@ -118,7 +188,7 @@ class Place(models.Model):
 
     opening_hours = models.TextField(blank=True, verbose_name="часы работы")
     entrance_fee = models.DecimalField(
-        max_digits=10, decimal_places=2, null=True, blank=True, verbose_name="входная цена, сомони"
+        max_digits=10, decimal_places=2, null=True, blank=True, verbose_name="входная цена, в валюте страны"
     )
     access_difficulty = models.CharField(
         max_length=20,

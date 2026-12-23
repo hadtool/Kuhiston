@@ -4,7 +4,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Max, Min
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import translate_url
 from django.utils import timezone
@@ -17,7 +17,7 @@ from kuhiston.moderation import check_place
 from kuhiston.seasons import SEASONS, is_good_month, season_labels, season_of_month
 
 from .forms import VolunteerPlaceForm
-from .models import Place, PlaceCategory, PlacePhoto, Region
+from .models import Country, Place, PlaceCategory, PlacePhoto, Region
 
 PLACES_PER_PAGE = 24
 NEARBY_LIMIT = 4
@@ -25,6 +25,14 @@ NEARBY_LIMIT = 4
 
 def _language(request):
     return getattr(request, "LANGUAGE_CODE", settings.LANGUAGE_CODE)
+
+
+def map_bounds():
+    """Прямоугольник, в который помещаются все открытые места: «запад,юг,восток,север»."""
+    box = Place.objects.published().aggregate(
+        west=Min("longitude"), south=Min("latitude"), east=Max("longitude"), north=Max("latitude"),
+    )
+    return ",".join(str(value) for value in box.values()) if box["west"] is not None else ""
 
 
 def home(request):
@@ -43,7 +51,7 @@ def home(request):
             "code": c.code,
             "name": c.get_name(lang),
         }
-        for c in PlaceCategory.objects.filter(places__moderation_status="published").distinct()
+        for c in PlaceCategory.objects.filter(places__in=Place.objects.published()).distinct()
     ]
     js_strings = {
         "fav": _("В избранное"),
@@ -78,7 +86,6 @@ def home(request):
         "fee": _("Входная цена"),
         "seasons": _("Рекомендуемое время"),
         "region": _("Регион"),
-        "currency": _("сомони"),
         "route_empty": _("Рядом не найдено мест"),
         "km": _("км"),
         "days": _("дн."),
@@ -105,6 +112,7 @@ def home(request):
         "maptiler_api_key": settings.MAPTILER_API_KEY,
         "categories": categories,
         "js_strings": js_strings,
+        "bounds": map_bounds(),
         "current_season": season_of_month(timezone.localdate().month),
     }
     return render(request, "home.html", context)
@@ -117,7 +125,7 @@ def donate(request):
 
 def sos(request):
     """Экстренная страница: номера, координаты, памятка. Работает без сети."""
-    return render(request, "sos.html", {"js_strings": {
+    return render(request, "sos.html", {"countries": Country.objects.active(), "js_strings": {
         "locating": _("Определяю координаты…"),
         "fail": _("Не удалось получить координаты. Включите геолокацию и выйдите на открытое место."),
         "accuracy": _("Точность: ±%s м"),
@@ -129,7 +137,7 @@ def sos(request):
 
 def passport(request):
     """«Мой Таджикистан»: избранное и посещённые места (хранятся в браузере)."""
-    regions = [{"code": r.code, "name": r.get_name(_language(request))} for r in Region.objects.all() if r.code]
+    regions = [{"code": r.code, "name": r.get_name(_language(request))} for r in Region.objects.filter(country__is_active=True) if r.code]
     return render(request, "passport.html", {
         "regions": regions,
         "js_strings": {
@@ -154,6 +162,10 @@ def place_list(request):
     places = Place.objects.published().with_ratings().select_related("category", "region").prefetch_related("photos")
     query = request.GET.get("q", "").strip()[:100]
     category, region, season = (request.GET.get(key, "") for key in ("category", "region", "season"))
+    countries = list(Country.objects.active())
+    country = next((c for c in countries if c.code == request.GET.get("country")), None)
+    if country:
+        places = places.filter(region__country=country)
     if category:
         places = places.filter(category__code=category)
     if region:
@@ -181,14 +193,18 @@ def place_list(request):
         "query": query,
         "categories": [
             {"code": c.code, "name": c.get_name(language)}
-            for c in PlaceCategory.objects.filter(places__moderation_status="published").distinct()
+            for c in PlaceCategory.objects.filter(places__in=Place.objects.published()).distinct()
         ],
         "regions": [
             {"code": r.code, "name": r.get_name(language)}
-            for r in Region.objects.filter(places__moderation_status="published").distinct() if r.code
+            for r in Region.objects.filter(
+                places__in=Place.objects.published(), **({"country": country} if country else {}),
+            ).distinct() if r.code
         ],
         "seasons": SEASONS,
-        "current": {"category": category, "region": region, "season": season},
+        "countries": countries if len(countries) > 1 else [],
+        "country_name": (country or countries[0]).get_name(language) if country or len(countries) == 1 else "",
+        "current": {"country": country.code if country else "", "category": category, "region": region, "season": season},
         "filters_query": params.urlencode(),
     })
 
@@ -197,7 +213,7 @@ def place_detail(request, pk):
     """Страница места: её можно открыть по ссылке, найти в поиске, распечатать."""
     language = _language(request)
     place = get_object_or_404(
-        Place.objects.published().with_ratings().select_related("category", "region").prefetch_related("photos"), pk=pk,
+        Place.objects.published().with_ratings().select_related("category", "region__country").prefetch_related("photos"), pk=pk,
     )
     others = Place.objects.published().exclude(pk=pk).with_ratings().select_related("category", "region").prefetch_related("photos")
     nearby = sorted(others, key=place.distance_to)[:NEARBY_LIMIT]
@@ -217,9 +233,10 @@ def place_detail(request, pk):
         "seasons": season_labels(place.recommended_seasons),
         "good_now": bool(place.recommended_seasons) and is_good_month(place.recommended_seasons, month),
         "nearby": nearby,
+        "currency": place.region.country.get_currency(language),
         "booking_objects": BookingObject.objects.visible().filter(places=place).select_related("category")[:4],
         "reviews": place.reviews.select_related("author")[:20],
-        "needs_permit": place.region.code == "gbao",
+        "needs_permit": place.region.needs_permit,
         "high_altitude": (place.elevation_m or 0) >= 3000,
         "js_strings": {
             "weather_fail": _("Прогноз сейчас недоступен"),

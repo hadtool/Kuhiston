@@ -1,6 +1,6 @@
 from django.core.management.base import BaseCommand
 
-from places.models import Place, PlaceCategory, Region
+from places.models import Country, Place, PlaceCategory, Region
 
 # Высота (м) и время на посещение (мин).
 DETAILS = {
@@ -31,6 +31,7 @@ class Command(BaseCommand):
                 "name_ru": "Историческое", "name_en": "Historical", "name_tg": "Таърихӣ", "position": 1,
             },
         )
+        country = Country.objects.get(code="tj")  # создаёт миграция
         regions = {}
         for code, ru, en, tg, position in [
             ("dushanbe", "Душанбе", "Dushanbe", "Душанбе", 1),
@@ -41,7 +42,10 @@ class Command(BaseCommand):
         ]:
             regions[code], _ = Region.objects.get_or_create(
                 code=code,
-                defaults={"name_ru": ru, "name_en": en, "name_tg": tg, "position": position},
+                defaults={
+                    "name_ru": ru, "name_en": en, "name_tg": tg, "position": position,
+                    "country": country, "needs_permit": code == "gbao",
+                },
             )
 
         places = [

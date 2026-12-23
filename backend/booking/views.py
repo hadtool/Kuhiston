@@ -19,7 +19,7 @@ MAX_WAITING = 10
 
 def object_list(request):
     """Список активных объектов бронирования (с фильтром по месту и категории)."""
-    qs = BookingObject.objects.visible().select_related("category", "region").order_by("-is_promoted", "name_ru")
+    qs = BookingObject.objects.visible().select_related("category", "region__country").order_by("-is_promoted", "name_ru")
     place_id = request.GET.get("place", "")
     category = request.GET.get("category", "")
     place = None
@@ -36,7 +36,7 @@ def object_list(request):
 
 def object_detail(request, pk):
     """Карточка объекта бронирования + форма заявки (только для вошедших)."""
-    obj = get_object_or_404(BookingObject.objects.visible().select_related("category", "region"), pk=pk)
+    obj = get_object_or_404(BookingObject.objects.visible().select_related("category", "region__country"), pk=pk)
     if request.method == "POST" and not request.user.is_authenticated:
         # PROJECT.md раздел 3: бронирование требует регистрации.
         return redirect_to_login(request.path, "users:login")
@@ -123,7 +123,7 @@ def object_toggle(request, pk):
 @login_required
 def my_panel(request):
     """Личный кабинет владельца места: объекты и заявки на них."""
-    objects = BookingObject.objects.filter(owner=request.user).select_related("category")
+    objects = BookingObject.objects.filter(owner=request.user).select_related("category", "region__country")
     requests = BookingRequest.objects.filter(booking_object__owner=request.user).select_related("booking_object")
     return render(request, "booking/my_panel.html", {"my_objects": objects, "requests": requests})
 

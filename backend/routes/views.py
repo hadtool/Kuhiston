@@ -16,7 +16,7 @@ def _published():
         place__moderation_status=Place.ModerationStatus.PUBLISHED,
     ).select_related("place__category", "place__region").prefetch_related("place__photos")
     return (
-        Route.objects.filter(moderation_status=Route.ModerationStatus.PUBLISHED)
+        Route.objects.published()
         .annotate(visible_stops=Count("stops", filter=visible))
         .filter(visible_stops__gt=0)
         .prefetch_related(Prefetch("stops", queryset=stops, to_attr="open_stops"))
@@ -40,7 +40,7 @@ def route_detail(request, pk):
         "first": first,
         "place_ids": ",".join(str(stop.place_id) for stop in stops),
         "top": max((s.place.elevation_m for s in stops if s.place.elevation_m), default=None),
-        "needs_permit": any(s.place.region.code == "gbao" for s in stops),
+        "needs_permit": any(s.place.region.needs_permit for s in stops),
         "needs_offroad": any(s.place.access_difficulty == Place.AccessDifficulty.NEED_OFFROAD for s in stops),
         "json_ld": {
             "@context": "https://schema.org", "@type": "TouristTrip",

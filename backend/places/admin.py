@@ -16,9 +16,22 @@ class ReviewInline(admin.TabularInline):
     readonly_fields = ["created_at", "updated_at"]
 
 
+class CityInline(admin.TabularInline):
+    model = models.City
+    extra = 0
+
+
+@admin.register(models.Country)
+class CountryAdmin(admin.ModelAdmin):
+    list_display = ["name_ru", "code", "currency_ru", "is_active", "position"]
+    list_editable = ["is_active", "position"]
+    inlines = [CityInline]
+
+
 @admin.register(models.Region)
 class RegionAdmin(admin.ModelAdmin):
-    list_display = ["name_ru", "name_en", "name_tg", "code", "position"]
+    list_display = ["name_ru", "country", "code", "needs_permit", "position"]
+    list_filter = ["country"]
     list_editable = ["position"]
     prepopulated_fields = {"code": ("name_ru",)}
     search_fields = ["name_ru", "name_en", "name_tg"]

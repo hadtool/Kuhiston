@@ -60,7 +60,7 @@ class VolunteerPlaceForm(forms.ModelForm):
             "elevation_m": _("Высота, м"),
             "visit_minutes": _("Время на посещение, мин"),
             "opening_hours": _("Часы работы"),
-            "entrance_fee": _("Входная цена, сомони"),
+            "entrance_fee": _("Входная цена, в валюте страны"),
             "access_difficulty": _("Сложность доступа"),
         }
         widgets = {

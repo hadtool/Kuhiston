@@ -5,6 +5,14 @@ from django.urls import reverse
 from places.models import Place, Region
 
 
+class RouteQuerySet(models.QuerySet):
+    def published(self):
+        """Проверенные маршруты открытых стран. Маршрут без региона считаем открытым."""
+        return self.filter(moderation_status=Route.ModerationStatus.PUBLISHED).filter(
+            models.Q(region=None) | models.Q(region__country__is_active=True),
+        )
+
+
 class Route(models.Model):
     """Курируемый готовый многодневный маршрут (PROJECT.md раздел 6, п. 2)."""
 
@@ -35,6 +43,8 @@ class Route(models.Model):
     is_promoted = models.BooleanField("Продвижение в топе", default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    objects = RouteQuerySet.as_manager()
 
     class Meta:
         verbose_name = "Маршрут"

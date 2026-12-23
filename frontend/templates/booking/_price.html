@@ -1,1 +1,1 @@
-{% load i18n %}{% if obj.price_from %}<strong class="price">{% trans "от" %} {{ obj.price_from|floatformat:"-2g" }} {% trans "сомони" %}</strong> <span class="muted">{{ obj.get_price_unit_display }}</span>{% endif %}
+{% load i18n localize %}{% if obj.price_from %}<strong class="price">{% trans "от" %} {{ obj.price_from|floatformat:"-2g" }} {{ obj.region.country|get_currency:LANGUAGE_CODE }}</strong> <span class="muted">{{ obj.get_price_unit_display }}</span>{% endif %}

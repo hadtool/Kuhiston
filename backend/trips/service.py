@@ -5,13 +5,12 @@ from dataclasses import dataclass, field
 from django.db.models import Count
 from django.urls import reverse
 from django.utils.translation import gettext as _
-from django.utils.translation import gettext_lazy
 
 from booking.models import BookingObject
 from kuhiston.geo import haversine_km, parse_pair
 from kuhiston.routing import travel_matrix
 from kuhiston.seasons import is_good_month
-from places.models import Place
+from places.models import City, Country, Place
 
 from .planner import DAY_MINUTES, Candidate, build_schedule, plan_order
 
@@ -26,19 +25,6 @@ ALTITUDE_THRESHOLD = 3000
 ALTITUDE_STEP = 500
 FIRST_NIGHT_LIMIT = 2750
 
-# Код региона, для которого иностранцам нужен отдельный пропуск.
-PERMIT_REGION = "gbao"
-
-START_CITIES = {
-    "dushanbe": (gettext_lazy("Душанбе"), 38.5598, 68.7870, 820),
-    "khujand": (gettext_lazy("Худжанд"), 40.2833, 69.6333, 338),
-    "panjakent": (gettext_lazy("Пенджикент"), 39.4952, 67.6093, 990),
-    "bokhtar": (gettext_lazy("Бохтар"), 37.8364, 68.7803, 431),
-    "kulob": (gettext_lazy("Куляб"), 37.9146, 69.7845, 612),
-    "khorog": (gettext_lazy("Хорог"), 37.4909, 71.5489, 2089),
-}
-
-
 class PlanError(ValueError):
     """Неверные параметры запроса — текст можно показать пользователю."""
 
@@ -48,6 +34,7 @@ class PlanParams:
     start: tuple
     start_name: str
     start_elevation: int | None
+    country: Country
     days: int = 3
     month: int = 0
     pace: str = "normal"
@@ -77,22 +64,32 @@ def _codes(value):
     return [code for code in (value or "").split(",") if code]
 
 
-def parse_params(query):
+def _country_at(point):
+    """Страна точки — по ближайшему известному месту: отдельная база границ не нужна."""
+    places = Place.objects.published().select_related("region__country")
+    nearest = min(places, key=lambda place: haversine_km(*point, *place.get_coordinates()), default=None)
+    return nearest.region.country if nearest else Country.objects.active().first()
+
+
+def parse_params(query, language):
     """QueryDict → PlanParams. Одни и те же параметры у страницы, API и GPX."""
-    start = query.get("start") or "dushanbe"
-    if start in START_CITIES:
-        name, lat, lng, elevation = START_CITIES[start]
-        point, name = (lat, lng), str(name)
+    start = query.get("start") or ""
+    cities = City.objects.filter(country__is_active=True).select_related("country")
+    city = cities.filter(code=start).first() if start else cities.first()
+    if city:
+        point, name = (float(city.latitude), float(city.longitude)), city.get_name(language)
+        elevation, country = city.elevation_m, city.country
     else:
         try:
             point = parse_pair(start)
         except ValueError:
             raise PlanError(_("Не удалось понять точку старта.")) from None
-        name, elevation = _("Моя точка"), None
+        name, elevation, country = _("Моя точка"), None, _country_at(point)
     return PlanParams(
         start=point,
         start_name=name,
         start_elevation=elevation,
+        country=country,
         days=_int(query.get("days"), 3, 1, MAX_DAYS),
         month=_int(query.get("month"), 0, 0, 12),
         pace=query.get("pace") if query.get("pace") in DAY_MINUTES else "normal",
@@ -106,7 +103,9 @@ def parse_params(query):
 
 def _load_places(params):
     """Места-кандидаты. Избранные (must) проходят мимо фильтров — их выбрал сам турист."""
-    published = Place.objects.published().with_ratings().select_related("category", "region")
+    # Поездка не выходит за границу: для соседней страны нужны виза и другая дорога.
+    published = Place.objects.published().filter(region__country=params.country).with_ratings()
+    published = published.select_related("category", "region")
     if params.fixed:
         by_id = published.in_bulk(params.fixed)
         return [by_id[pk] for pk in params.fixed if pk in by_id]
@@ -134,7 +133,7 @@ def _score(place):
 
 def _warnings(params, places, days):
     warnings = []
-    if any(p.region.code == PERMIT_REGION for p in places):
+    if any(p.region.needs_permit for p in places):
         warnings.append({"code": "permit", "text": _(
             "Маршрут проходит по ГБАО (Памир): иностранцам нужен пропуск. Его оформляют вместе с "
             "электронной визой или в ОВИР — проверьте актуальные правила до поездки."
@@ -262,6 +261,7 @@ def make_plan(params, language):
     fees = [p.entrance_fee for p in chosen if p.entrance_fee]
     return {
         "start": {"lat": params.start[0], "lng": params.start[1], "name": params.start_name},
+        "country": params.country.get_name(language),
         "return_to_start": params.return_to_start,
         "days": days,
         "days_requested": params.days,
@@ -275,6 +275,7 @@ def make_plan(params, language):
             "drive_min": sum(d["drive_min"] for d in days),
             "max_elevation_m": max(elevations, default=None),
             "fees": float(sum(fees)),
+            "currency": params.country.get_currency(language),
         },
     }
 
@@ -283,5 +284,5 @@ def available_interests(language):
     """Категории, в которых есть опубликованные места."""
     from places.models import PlaceCategory
 
-    categories = PlaceCategory.objects.filter(places__moderation_status="published").annotate(n=Count("places"))
+    categories = PlaceCategory.objects.filter(places__in=Place.objects.published()).annotate(n=Count("places"))
     return [{"code": c.code, "name": c.get_name(language), "count": c.n} for c in categories]

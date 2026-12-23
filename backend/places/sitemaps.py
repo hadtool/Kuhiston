@@ -22,7 +22,7 @@ class RouteSitemap(Sitemap):
     i18n = alternates = x_default = True
 
     def items(self):
-        return Route.objects.filter(moderation_status=Route.ModerationStatus.PUBLISHED).order_by("pk")
+        return Route.objects.published().order_by("pk")
 
     def lastmod(self, route):
         return route.updated_at

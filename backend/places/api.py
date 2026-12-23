@@ -69,7 +69,7 @@ class PlaceListView(generics.ListAPIView):
 class PlaceDetailView(generics.RetrieveAPIView):
     # Заявки волонтёров со статусом pending/rejected не должны раскрываться
     # через прямой URL до решения модератора.
-    queryset = Place.objects.published().with_ratings().select_related("category", "region").prefetch_related("photos")
+    queryset = Place.objects.published().with_ratings().select_related("category", "region__country").prefetch_related("photos")
     serializer_class = PlaceDetailSerializer
 
     def get_serializer_context(self):
@@ -153,7 +153,7 @@ class PlaceReviewsView(APIView):
 
     def get_place(self, pk):
         try:
-            return Place.objects.get(pk=pk, moderation_status="published")
+            return Place.objects.published().get(pk=pk)
         except Place.DoesNotExist:
             return None
 
@@ -198,7 +198,7 @@ class OfflineRegionsView(generics.ListAPIView):
     def get_queryset(self):
         # Пустые регионы скачивать незачем.
         published = Count("places", filter=Q(places__moderation_status=Place.ModerationStatus.PUBLISHED))
-        return Region.objects.annotate(published_count=published).filter(published_count__gt=0)
+        return Region.objects.filter(country__is_active=True).annotate(published_count=published).filter(published_count__gt=0)
 
     def get_serializer_context(self):
         ctx = super().get_serializer_context()
@@ -210,11 +210,11 @@ class OfflineRegionBundleView(APIView):
     """Офлайн-бандл региона: сам регион, границы и все опубликованные места (с фото)."""
 
     def get(self, request, pk):
-        region = Region.objects.filter(pk=pk).prefetch_related("places").first()
+        region = Region.objects.filter(pk=pk, country__is_active=True).prefetch_related("places").first()
         if not region:
             return Response(status=404)
         language = getattr(request, "LANGUAGE_CODE", "ru")
-        places = list(region.places.published().with_ratings().select_related("category", "region").prefetch_related("photos"))
+        places = list(region.places.published().with_ratings().select_related("category", "region__country").prefetch_related("photos"))
         for p in places:
             p.distance_km = None
         data = PlaceDetailSerializer(places, many=True, context={"request": request, "language": language}).data

@@ -31,7 +31,7 @@ class BookingObjectForm(forms.ModelForm):
         ]
         labels = {
             "category": _("Что вы предлагаете"),
-            "price_from": _("Цена от, сомони"),
+            "price_from": _("Цена от, в валюте страны"),
             "price_unit": _("За что цена"),
             "phone": _("Телефон"),
             "has_whatsapp": _("На этом номере есть WhatsApp"),
@@ -71,13 +71,16 @@ class BookingObjectForm(forms.ModelForm):
         lat, lng = cleaned.get("latitude"), cleaned.get("longitude")
         if lat is not None and lng is not None:
             nearest = min(
-                Place.objects.published().select_related("region"),
+                Place.objects.published().select_related("region__country"),
                 key=lambda place: haversine_km(float(lat), float(lng), *place.get_coordinates()), default=None,
             )
             if nearest is None or haversine_km(float(lat), float(lng), *nearest.get_coordinates()) > MAX_DISTANCE_KM:
                 self.add_error("latitude", _("Точка далеко от всех известных мест. Проверьте координаты."))
             else:
                 cleaned["region"] = nearest.region
+                digits = re.sub(r"\D", "", cleaned.get("phone") or "")
+                if len(digits) == 9:  # местный номер без кода страны
+                    cleaned["phone"] = f"{nearest.region.country.phone_prefix} {digits}"
         return cleaned
 
     def save(self, owner):

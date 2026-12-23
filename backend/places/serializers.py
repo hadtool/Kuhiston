@@ -89,6 +89,7 @@ class PlaceDetailSerializer(serializers.ModelSerializer):
     access_difficulty = serializers.SerializerMethodField()
     recommended_seasons = serializers.SerializerMethodField()
     opening_hours = serializers.CharField(source="get_opening_hours", read_only=True)
+    currency = serializers.SerializerMethodField()
     season_codes = serializers.SerializerMethodField()
     category_code = serializers.CharField(source="category.code", read_only=True)
     region_code = serializers.CharField(source="region.code", read_only=True)
@@ -112,6 +113,7 @@ class PlaceDetailSerializer(serializers.ModelSerializer):
             "visit_minutes",
             "opening_hours",
             "entrance_fee",
+            "currency",
             "recommended_seasons",
             "season_codes",
             "access_difficulty",
@@ -130,6 +132,9 @@ class PlaceDetailSerializer(serializers.ModelSerializer):
 
     def get_category(self, obj):
         return obj.category.get_name(self.context["language"])
+
+    def get_currency(self, obj):
+        return obj.region.country.get_currency(self.context["language"])
 
     def get_region(self, obj):
         return obj.region.get_name(self.context["language"])

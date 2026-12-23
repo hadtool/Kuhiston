@@ -15,7 +15,7 @@ class RouteListView(generics.ListAPIView):
         return ctx
 
     def get_queryset(self):
-        qs = Route.objects.filter(moderation_status="published").select_related("region")
+        qs = Route.objects.published().select_related("region")
         region = self.request.query_params.get("region")
         if region:
             qs = qs.filter(region__code=region)
@@ -25,7 +25,7 @@ class RouteListView(generics.ListAPIView):
 class RouteDetailView(generics.RetrieveAPIView):
     """Детали маршрута с остановками, сгруппированными по дням."""
 
-    queryset = Route.objects.filter(moderation_status="published").select_related("region")
+    queryset = Route.objects.published().select_related("region")
     serializer_class = RouteDetailSerializer
 
     def get_serializer_context(self):

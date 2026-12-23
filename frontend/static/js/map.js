@@ -44,13 +44,13 @@
 
   /* ---------- карта ---------- */
   const languages = { ru: sdk.Language.RUSSIAN, en: sdk.Language.ENGLISH };
+  const bounds = (page.dataset.bounds || "").split(",").filter(Boolean).map(Number); // все открытые места
   const map = new sdk.Map({
     container: "map",
     apiKey,
     style: sdk.MapStyle.STREETS,
     language: languages[lang] || sdk.Language.TAJIK || sdk.Language.LOCAL,
-    center: [71.0, 38.7],
-    zoom: innerWidth < 700 ? 5.2 : 6.3,
+    ...(bounds.length === 4 ? { bounds, fitBoundsOptions: { padding: 40, maxZoom: 9 } } : { center: [69, 40], zoom: 5 }),
     minZoom: 4,
     maxZoom: 18,
     navigationControl: "top-right",
@@ -177,7 +177,7 @@
       [T.difficulty, place.access_difficulty],
       [T.seasons, place.recommended_seasons.join(", ")],
       [T.hours, place.opening_hours],
-      [T.fee, Number(place.entrance_fee) > 0 && `${number.format(place.entrance_fee)} ${T.currency}`],
+      [T.fee, Number(place.entrance_fee) > 0 && `${number.format(place.entrance_fee)} ${place.currency}`],
     ].filter(([, value]) => value);
     const meta = [
       place.category,

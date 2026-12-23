@@ -1,12 +1,13 @@
 import shutil
 import tempfile
 from importlib import import_module
-from io import BytesIO
+from io import BytesIO, StringIO
 from unittest import mock
 
 from django.apps import apps
 from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.management import call_command
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from PIL import Image
@@ -15,7 +16,7 @@ from kuhiston import routing
 from kuhiston.testing import make_place
 from users.models import User
 
-from .models import Place, PlaceCategory, PlacePhoto, Region, Review
+from .models import City, Country, Place, PlaceCategory, PlacePhoto, Region, Review
 
 MEDIA = tempfile.mkdtemp(prefix="test-media-")
 
@@ -31,7 +32,7 @@ class VolunteerPlaceAddTests(TestCase):
             code="historical", name_ru="Историческое", name_en="Historical", name_tg="Таърихӣ"
         )
         self.region = Region.objects.create(
-            code="sugd", name_ru="Согд", name_en="Sughd", name_tg="Суғд"
+            code="sugd", name_ru="Согд", name_en="Sughd", name_tg="Суғд", country=Country.objects.get(code="tj")
         )
         self.volunteer = User.objects.create_user(
             username="test-volunteer", password="safe-pass-123", role=User.Role.VOLUNTEER
@@ -191,3 +192,59 @@ class SeasonMigrationTests(TestCase):
         migration.backwards(apps, None)
         place.refresh_from_db()
         self.assertEqual(place.recommended_seasons, ["весна", "осень"])
+
+
+class CountryTests(TestCase):
+    """Новую страну наполняют заранее и открывают одной галочкой."""
+
+    def setUp(self):
+        self.addCleanup(cache.clear)
+        cache.clear()
+        self.uzbekistan = Country.objects.create(
+            code="uz", name_ru="Узбекистан", name_en="Uzbekistan", name_tg="Ӯзбекистон",
+            currency_ru="сум", currency_en="som", currency_tg="сӯм", phone_prefix="+998",
+            emergency_phone="112", ambulance_phone="103", police_phone="102", fire_phone="101",
+        )
+        City.objects.create(
+            code="samarkand", country=self.uzbekistan, name_ru="Самарканд", name_en="Samarkand", name_tg="Самарқанд",
+            latitude=39.6547, longitude=66.9758,
+        )
+        self.home_place = make_place("Гиссар", 38.48, 68.59)
+        self.place = make_place("Регистан", 39.6547, 66.9758, region="samarkand", country="uz", entrance_fee=5000)
+
+    def open_country(self):
+        Country.objects.update(is_active=True)
+
+    def test_closed_country_is_invisible(self):
+        for url in ("/places/", "/plan/", "/sos/", "/sitemap.xml", "/api/places/", "/api/offline/regions/"):
+            with self.subTest(url):
+                page = self.client.get(url).content.decode()
+                self.assertNotRegex(page, "Регистан|Узбекистан|Самарканд|samarkand")
+        self.assertEqual(self.client.get(self.place.get_absolute_url()).status_code, 404)
+        self.assertEqual(self.client.get("/api/plan/?start=samarkand").status_code, 400)
+
+    def test_open_country_has_its_own_currency_and_filter(self):
+        self.open_country()
+        self.assertContains(self.client.get(self.place.get_absolute_url()), "5000 сум")
+        page = self.client.get("/places/?country=uz")
+        self.assertContains(page, "Узбекистан: что посмотреть")
+        self.assertNotContains(page, "Гиссар")
+        self.assertContains(self.client.get("/plan/"), '<optgroup label="Узбекистан">')
+
+    def test_trip_does_not_cross_the_border(self):
+        self.open_country()
+        with mock.patch("kuhiston.routing._get_json", side_effect=OSError):
+            for start, expected in [("samarkand", self.place), ("39.7,67.0", self.place), ("dushanbe", self.home_place)]:
+                with self.subTest(start):
+                    plan = self.client.get(f"/api/plan/?start={start}&days=5").json()
+                    self.assertEqual(plan["order"], [expected.pk])
+
+    def test_uzbekistan_starter_set(self):
+        call_command("seed_tajikistan", stdout=StringIO())
+        for _ in range(2):  # повторный запуск ничего не дублирует и не открывает страну
+            call_command("seed_uzbekistan", stdout=StringIO())
+        self.assertFalse(Country.objects.get(code="uz").is_active)
+        self.assertEqual(Place.objects.filter(region__code__startswith="uz-").count(), 16)
+        self.assertNotContains(self.client.get("/routes/"), "Хива")
+        self.open_country()
+        self.assertContains(self.client.get("/routes/"), "Бухара и Хива")

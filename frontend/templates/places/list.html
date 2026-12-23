@@ -1,19 +1,26 @@
 {% extends "base.html" %}
 {% load i18n localize %}
-{% block title %}{% trans "Что посмотреть в Таджикистане" %} — {{ brand_name }}{% endblock %}
-{% block description %}{% trans "Озёра, крепости, горячие источники и музеи Таджикистана с координатами, высотой и лучшим сезоном." %}{% endblock %}
+{% block title %}{% if country_name %}{% blocktrans %}{{ country_name }}: что посмотреть{% endblocktrans %}{% else %}{% trans "Что посмотреть" %}{% endif %} — {{ brand_name }}{% endblock %}
+{% block description %}{% trans "Озёра, крепости, горячие источники и музеи с координатами, высотой и лучшим сезоном." %}{% endblock %}
 {% block content %}
-<h1 class="page-title">{% trans "Что посмотреть в Таджикистане" %}</h1>
+<h1 class="page-title">{% if country_name %}{% blocktrans %}{{ country_name }}: что посмотреть{% endblocktrans %}{% else %}{% trans "Что посмотреть" %}{% endif %}</h1>
 <p class="page-meta">{% blocktrans count n=page.paginator.count %}Нашлось {{ n }} место{% plural %}Нашлось мест: {{ n }}{% endblocktrans %}</p>
 
+{% if countries %}
+<nav class="actions" aria-label="{% trans 'Страна' %}">
+  <a class="btn small{% if current.country %} ghost{% endif %}" href="{% url 'places:list' %}">{% trans "Все страны" %}</a>
+  {% for c in countries %}<a class="btn small{% if c.code != current.country %} ghost{% endif %}" href="?country={{ c.code }}">{{ c|get_name:LANGUAGE_CODE }}</a>{% endfor %}
+</nav>
+{% endif %}
 <form class="filters" method="get" role="search">
+  {% if current.country %}<input type="hidden" name="country" value="{{ current.country }}">{% endif %}
   <input class="filters__q" type="search" name="q" value="{{ query }}" placeholder="{% trans 'Название или описание' %}" aria-label="{% trans 'Поиск' %}">
   <select name="category" aria-label="{% trans 'Категория' %}">
     <option value="">{% trans "Все категории" %}</option>
     {% for c in categories %}<option value="{{ c.code }}"{% if c.code == current.category %} selected{% endif %}>{{ c.name }}</option>{% endfor %}
   </select>
   <select name="region" aria-label="{% trans 'Регион' %}">
-    <option value="">{% trans "Вся страна" %}</option>
+    <option value="">{% trans "Все регионы" %}</option>
     {% for r in regions %}<option value="{{ r.code }}"{% if r.code == current.region %} selected{% endif %}>{{ r.name }}</option>{% endfor %}
   </select>
   <select name="season" aria-label="{% trans 'Сезон' %}">

@@ -212,7 +212,7 @@
       [T.distance, `${number.format(totals.km)} ${T.km}`],
       [T.driving, duration(totals.drive_min)],
       totals.max_elevation_m != null && [T.max_elevation, `${number.format(totals.max_elevation_m)} ${T.m}`],
-      totals.fees > 0 && [T.fees, `${number.format(totals.fees)} ${T.currency}`],
+      totals.fees > 0 && [T.fees, `${number.format(totals.fees)} ${totals.currency}`],
     ].filter(Boolean);
     let counter = 0;
     result.innerHTML = `
