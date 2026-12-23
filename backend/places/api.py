@@ -1,10 +1,13 @@
-import math
-
+from django.db.models import Count, Q
 from rest_framework import generics, status
+from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
-from kuhiston.routing import haversine_km, osrm_route
+from kuhiston.geo import haversine_km, parse_pair, parse_point
+from kuhiston.routing import osrm_route, route_path
+from kuhiston.weather import forecast
 
 from .models import Place, PlaceCategory, Region, Review
 from .serializers import (
@@ -17,18 +20,11 @@ from .serializers import (
 )
 
 
-def haversine(lat1, lng1, lat2, lng2):
-    """Возвращает расстояние в км между двумя точками."""
-    R = 6371.0
-    dlat = math.radians(lat2 - lat1)
-    dlng = math.radians(lng2 - lng1)
-    a = (
-        math.sin(dlat / 2) ** 2
-        + math.cos(math.radians(lat1))
-        * math.cos(math.radians(lat2))
-        * math.sin(dlng / 2) ** 2
-    )
-    return R * 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
+MAX_REVIEW_LENGTH = 2000
+
+
+def bad_request(message):
+    return Response({"error": message}, status=status.HTTP_400_BAD_REQUEST)
 
 
 class PlaceListView(generics.ListAPIView):
@@ -43,7 +39,7 @@ class PlaceListView(generics.ListAPIView):
         return ctx
 
     def get_queryset(self):
-        qs = Place.objects.select_related("category", "region").filter(moderation_status="published")
+        qs = Place.objects.published().with_ratings().select_related("category", "region")
         category = self.request.query_params.get("category")
         if category:
             qs = qs.filter(category__code=category)
@@ -55,9 +51,12 @@ class PlaceListView(generics.ListAPIView):
         lng = request.query_params.get("lng")
         places = list(qs)
         if lat and lng:
-            lat_f, lng_f = float(lat), float(lng)
+            try:
+                lat_f, lng_f = parse_point(lat, lng)
+            except ValueError as error:
+                return bad_request(str(error))
             for p in places:
-                p.distance_km = round(haversine(lat_f, lng_f, float(p.latitude), float(p.longitude)), 1)
+                p.distance_km = round(haversine_km(lat_f, lng_f, float(p.latitude), float(p.longitude)), 1)
             # Платное продвижение (Этап 7): продвинутые места всегда в топе выдачи.
             places.sort(key=lambda p: (not p.is_promoted, p.distance_km))
         else:
@@ -70,7 +69,7 @@ class PlaceListView(generics.ListAPIView):
 class PlaceDetailView(generics.RetrieveAPIView):
     # Заявки волонтёров со статусом pending/rejected не должны раскрываться
     # через прямой URL до решения модератора.
-    queryset = Place.objects.filter(moderation_status="published").select_related("category", "region").prefetch_related("photos")
+    queryset = Place.objects.published().with_ratings().select_related("category", "region").prefetch_related("photos")
     serializer_class = PlaceDetailSerializer
 
     def get_serializer_context(self):
@@ -84,7 +83,11 @@ class PlaceDetailView(generics.RetrieveAPIView):
         lng = self.request.query_params.get("lng")
         obj.distance_km = None
         if lat and lng:
-            obj.distance_km = round(haversine(float(lat), float(lng), float(obj.latitude), float(obj.longitude)), 1)
+            try:
+                point = parse_point(lat, lng)
+            except ValueError as error:
+                raise ValidationError({"error": str(error)}) from None
+            obj.distance_km = round(haversine_km(*point, *obj.get_coordinates()), 1)
         return obj
 
 
@@ -115,21 +118,21 @@ class SimpleRouteView(APIView):
         if not lat or not lng:
             return Response({"error": "lat and lng are required"}, status=400)
         try:
-            lat_f, lng_f = float(lat), float(lng)
+            lat_f, lng_f = parse_point(lat, lng)
             limit = min(max(int(request.query_params.get("limit", 5)), 1), 10)
         except ValueError:
             return Response({"error": "invalid lat/lng/limit"}, status=400)
 
-        places = list(Place.objects.select_related("category", "region").filter(moderation_status="published"))
+        places = list(Place.objects.published().select_related("category", "region"))
         for p in places:
-            p.distance_from_start_km = round(haversine(lat_f, lng_f, float(p.latitude), float(p.longitude)), 1)
+            p.distance_from_start_km = round(haversine_km(lat_f, lng_f, float(p.latitude), float(p.longitude)), 1)
         places.sort(key=lambda p: p.distance_from_start_km)
         places = places[:limit]
 
         total = 0.0
         prev = (lat_f, lng_f)
         for p in places:
-            p.leg_km = round(haversine(prev[0], prev[1], float(p.latitude), float(p.longitude)), 1)
+            p.leg_km = round(haversine_km(prev[0], prev[1], float(p.latitude), float(p.longitude)), 1)
             total += p.leg_km
             prev = (float(p.latitude), float(p.longitude))
 
@@ -182,7 +185,7 @@ class PlaceReviewsView(APIView):
         obj, _ = Review.objects.update_or_create(
             place=place,
             author=request.user,
-            defaults={"rating": rating, "text": request.data.get("text", "")},
+            defaults={"rating": rating, "text": str(request.data.get("text") or "").strip()[:MAX_REVIEW_LENGTH]},
         )
         return Response(ReviewSerializer(obj, context={"request": request}).data, status=201)
 
@@ -190,8 +193,12 @@ class PlaceReviewsView(APIView):
 class OfflineRegionsView(generics.ListAPIView):
     """Список регионов для офлайн-скачивания (Этап 6)."""
 
-    queryset = Region.objects.prefetch_related("places")
     serializer_class = RegionSerializer
+
+    def get_queryset(self):
+        # Пустые регионы скачивать незачем.
+        published = Count("places", filter=Q(places__moderation_status=Place.ModerationStatus.PUBLISHED))
+        return Region.objects.annotate(published_count=published).filter(published_count__gt=0)
 
     def get_serializer_context(self):
         ctx = super().get_serializer_context()
@@ -207,7 +214,7 @@ class OfflineRegionBundleView(APIView):
         if not region:
             return Response(status=404)
         language = getattr(request, "LANGUAGE_CODE", "ru")
-        places = list(region.places.filter(moderation_status="published").select_related("category", "region").prefetch_related("photos"))
+        places = list(region.places.published().with_ratings().select_related("category", "region").prefetch_related("photos"))
         for p in places:
             p.distance_km = None
         data = PlaceDetailSerializer(places, many=True, context={"request": request, "language": language}).data
@@ -237,18 +244,52 @@ class NavigationRouteView(APIView):
     source ("osrm" — маршрут по OSM-данным, "fallback" — по прямой, если OSRM недоступен).
     """
 
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "routing"
+
     def get(self, request):
         start = request.query_params.get("start")
         end = request.query_params.get("end")
         if not start or not end:
-            return Response({"error": "start and end (lat,lng) are required"}, status=400)
+            return bad_request("start and end (lat,lng) are required")
         try:
-            s = tuple(float(x) for x in start.split(","))
-            e = tuple(float(x) for x in end.split(","))
-            if len(s) != 2 or len(e) != 2:
-                raise ValueError
+            points = parse_pair(start), parse_pair(end)
         except ValueError:
-            return Response({"error": "invalid start/end coordinates"}, status=400)
+            return bad_request("invalid start/end coordinates")
+        return Response(osrm_route(*points, request.query_params.get("profile", "driving")))
 
-        profile = request.query_params.get("profile", "driving")
-        return Response(osrm_route(s, e, profile))
+
+class RoutePathView(APIView):
+    """Маршрут по дорогам через несколько точек, с геометрией каждого отрезка.
+
+    Query: points=lat,lng;lat,lng;... (2–40 точек), profile.
+    """
+
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "routing"
+    MAX_POINTS = 40
+
+    def get(self, request):
+        try:
+            points = [parse_pair(p) for p in request.query_params.get("points", "").split(";")]
+        except ValueError:
+            return bad_request("points must be lat,lng;lat,lng;...")
+        if not 2 <= len(points) <= self.MAX_POINTS:
+            return bad_request(f"from 2 to {self.MAX_POINTS} points are required")
+        return Response(route_path(points, request.query_params.get("profile", "driving")))
+
+
+class PlaceWeatherView(APIView):
+    """Прогноз погоды в месте на 5 дней (Open-Meteo)."""
+
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "weather"
+
+    def get(self, request, pk):
+        place = Place.objects.published().filter(pk=pk).first()
+        if not place:
+            return Response(status=404)
+        days = forecast(*place.get_coordinates(), place.elevation_m)
+        if days is None:
+            return Response({"error": "weather service unavailable"}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+        return Response({"days": days, "elevation_m": place.elevation_m})

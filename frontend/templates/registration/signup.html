@@ -1,36 +1,15 @@
 {% extends "base.html" %}
-{% load i18n static %}
+{% load i18n %}
 {% block title %}{% trans "Регистрация" %} — {{ brand_name }}{% endblock %}
-
-{% block extra_head %}
-<link rel="stylesheet" href="{% static 'css/page.css' %}">
-{% endblock %}
-
+{% block main_class %}narrow{% endblock %}
 {% block content %}
 <h1 class="page-title">{% trans "Регистрация" %}</h1>
-
-<form method="post">
+<p class="page-meta">{% trans "Аккаунт нужен только для отзывов и заявок. Карта, маршруты и избранное работают без него." %}</p>
+<form method="post" class="form-card">
   {% csrf_token %}
-  {{ form.non_field_errors }}
-  <div class="field">
-    <label>{{ form.username.label }}</label>
-    {{ form.username }}
-    {% if form.username.help_text %}<small class="muted">{{ form.username.help_text }}</small>{% endif %}
-    {{ form.username.errors }}
-  </div>
-  <div class="field">
-    <label>{{ form.password1.label }}</label>
-    {{ form.password1 }}
-    {% if form.password1.help_text %}<small class="muted">{{ form.password1.help_text }}</small>{% endif %}
-    {{ form.password1.errors }}
-  </div>
-  <div class="field">
-    <label>{{ form.password2.label }}</label>
-    {{ form.password2 }}
-    {{ form.password2.errors }}
-  </div>
+  <input type="hidden" name="next" value="{{ next }}">
+  {% include "_form_fields.html" %}
   <button class="btn ochre" type="submit">{% trans "Зарегистрироваться" %}</button>
 </form>
-
-<p class="auth-links">{% trans "Уже есть аккаунт?" %} <a href="{% url 'users:login' %}">{% trans "Войти" %}</a></p>
+<p class="auth-links">{% trans "Уже есть аккаунт?" %} <a href="{% url 'users:login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">{% trans "Войти" %}</a></p>
 {% endblock %}

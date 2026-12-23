@@ -2,14 +2,26 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
+from django.core.paginator import Paginator
 from django.db import transaction
-from django.shortcuts import redirect, render
+from django.db.models import Q
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.utils.translation import gettext as _
 
+from booking.models import BookingObject
 from kuhiston.moderation import check_place
+from kuhiston.seasons import SEASONS, is_good_month, season_labels, season_of_month
 
 from .forms import VolunteerPlaceForm
-from .models import Place, PlaceCategory, PlacePhoto
+from .models import Place, PlaceCategory, PlacePhoto, Region
+
+PLACES_PER_PAGE = 24
+NEARBY_LIMIT = 4
+
+
+def _language(request):
+    return getattr(request, "LANGUAGE_CODE", settings.LANGUAGE_CODE)
 
 
 def home(request):
@@ -18,29 +30,48 @@ def home(request):
     Места подгружаются на фронтенде по API (задача «ближайшие места»).
     Здесь только категории для фильтра и API-ключ карты.
     """
-    lang = getattr(request, "LANGUAGE_CODE", settings.LANGUAGE_CODE)
+    lang = _language(request)
     categories = [
         {
             "code": c.code,
             "name": c.get_name(lang),
         }
-        for c in PlaceCategory.objects.order_by("position")
+        for c in PlaceCategory.objects.filter(places__moderation_status="published").distinct()
     ]
     js_strings = {
-        "locate": _("Определить моё местоположение"),
-        "point_hint": _("Точка выбрана — нажмите ещё раз, чтобы убрать"),
+        "fav": _("В избранное"),
+        "been": _("Я здесь был"),
+        "near_title": _("Ближайшие места"),
+        "plan_these": _("Собрать из них поездку"),
+        "routes_title": _("Готовые маршруты"),
+        "own_plan": _("Собрать свою поездку"),
+        "edit_plan": _("Открыть в планировщике"),
+        "pick_start": _("Нажмите на карту, чтобы указать, откуда вы едете"),
+        "open_app": _("В навигаторе"),
+        "back": _("Назад"),
+        "h": _("ч"),
+        "offline_hint": _("Сохраните регион: описания, координаты и фото откроются без интернета. Карта запоминает участки, которые вы уже посмотрели."),
+        "geo_fail": _("Не удалось определить местоположение"),
+        "more": _("Подробнее"),
+        "elevation": _("Высота"),
+        "m": _("м"),
+        "to_plan": _("Добавить в поездку"),
+        "search_empty": _("Ничего не найдено"),
+        "good_now": _("Сейчас сезон"),
+        "gpx": _("Скачать GPX"),
+        "offline_storage_full": _("Не хватило места на устройстве"),
         "loading": _("Загрузка…"),
         "no_places": _("Рядом пока нет мест"),
+        "slow_map": _("Карта загружается дольше обычного."),
+        "reload": _("Обновить"),
+        "places_list": _("Открыть список мест"),
         "request_error": _("Не удалось получить данные"),
-        "close": _("Закрыть"),
         "difficulty": _("Сложность доступа"),
         "hours": _("Часы работы"),
         "fee": _("Входная цена"),
         "seasons": _("Рекомендуемое время"),
         "region": _("Регион"),
         "currency": _("сомони"),
-        "route_hint": _("Кликните по точке маршрута, чтобы открыть место"),
-        "route_total": _("Итого"),
         "route_empty": _("Рядом не найдено мест"),
         "km": _("км"),
         "days": _("дн."),
@@ -49,40 +80,25 @@ def home(request):
         "min": _("мин"),
         "nav_btn": _("Построить маршрут"),
         "book_btn": _("Забронировать рядом"),
-        "nav_distance": _("Расстояние"),
-        "nav_duration": _("Время"),
         "nav_fallback": _("Маршрут по прямой (сервис недоступен)"),
         "nav_transport": _("Способ передвижения"),
         "nav_driving": _("На автомобиле"),
         "nav_foot": _("Пешком"),
         "nav_bike": _("На велосипеде"),
-        "reviews_title": _("Отзывы"),
-        "reviews_empty": _("Пока нет отзывов"),
-        "review_yours": _("Ваш отзыв"),
-        "review_leave": _("Оставить отзыв"),
-        "review_rating_label": _("Оценка"),
-        "review_text_placeholder": _("Поделитесь впечатлениями…"),
-        "review_submit": _("Отправить отзыв"),
-        "review_logged_in_need": _("Войдите, чтобы оставить отзыв"),
-        "review_saved": _("Спасибо! Отзыв сохранён"),
-        "review_fail": _("Не удалось сохранить отзыв"),
         "offline_btn": _("Офлайн-режим"),
-        "offline_hint": _("Скачайте карту и данные региона — они будут доступны без интернета."),
         "offline_download": _("Скачать"),
         "offline_downloading": _("Скачивание…"),
         "offline_saved_ok": _("Сохранено офлайн"),
         "offline_remove": _("Удалить"),
-        "offline_cached": _("Доступно офлайн"),
         "offline_empty": _("Регионы не найдены"),
         "offline_places": _("мест(а)"),
         "promoted": _("Продвинутое"),
-        "donate_btn": _("Поддержать проект"),
     }
     context = {
         "maptiler_api_key": settings.MAPTILER_API_KEY,
         "categories": categories,
         "js_strings": js_strings,
-        "is_authenticated": request.user.is_authenticated,
+        "current_season": season_of_month(timezone.localdate().month),
     }
     return render(request, "home.html", context)
 
@@ -92,11 +108,121 @@ def donate(request):
     return render(request, "donate.html", {"donate_url": settings.DONATE_URL})
 
 
-@login_required(login_url="users:login")
+def sos(request):
+    """Экстренная страница: номера, координаты, памятка. Работает без сети."""
+    return render(request, "sos.html", {"js_strings": {
+        "locating": _("Определяю координаты…"),
+        "fail": _("Не удалось получить координаты. Включите геолокацию и выйдите на открытое место."),
+        "accuracy": _("Точность: ±%s м"),
+        "altitude": _("Высота: %s м"),
+        "copied": _("Координаты скопированы"),
+        "message": _("Мне нужна помощь. Мои координаты: %s"),
+    }})
+
+
+def passport(request):
+    """«Мой Таджикистан»: избранное и посещённые места (хранятся в браузере)."""
+    regions = [{"code": r.code, "name": r.get_name(_language(request))} for r in Region.objects.all() if r.code]
+    return render(request, "passport.html", {
+        "regions": regions,
+        "js_strings": {
+            "of": _("из"),
+            "empty_fav": _("Отмечайте места сердечком — они появятся здесь, и из них можно собрать поездку."),
+            "empty_visited": _("Побывали где-то? Нажмите «Я здесь был» на странице места и получите штамп."),
+            "load_fail": _("Не удалось загрузить места. Проверьте интернет."),
+            "m": _("м"),
+            "badge_first": _("Первый штамп"),
+            "badge_five": _("Пять мест"),
+            "badge_history": _("Знаток истории: 5 исторических мест"),
+            "badge_high": _("Выше 3000 метров"),
+            "badge_roof": _("Крыша мира: выше 4000 метров"),
+            "badge_regions": _("Во всех регионах страны"),
+        },
+    })
+
+
+def place_list(request):
+    """Каталог мест: поиск и фильтры. Работает без карты и без JavaScript."""
+    language = _language(request)
+    places = Place.objects.published().with_ratings().select_related("category", "region").prefetch_related("photos")
+    query = request.GET.get("q", "").strip()[:100]
+    category, region, season = (request.GET.get(key, "") for key in ("category", "region", "season"))
+    if category:
+        places = places.filter(category__code=category)
+    if region:
+        places = places.filter(region__code=region)
+    if season in dict(SEASONS):
+        # Фильтр в Python: поиск внутри JSON-списка не работает на SQLite.
+        month = {"winter": 1, "spring": 4, "summer": 7, "autumn": 10}[season]
+        places = [p for p in places if is_good_month(p.recommended_seasons, month)]
+    else:
+        places = list(places)
+    if query:
+        # Тоже в Python: LOWER() в SQLite не понимает кириллицу.
+        needle = query.casefold()
+        places = [
+            p for p in places
+            if any(needle in text.casefold() for text in (
+                p.name_ru, p.name_en, p.name_tg, p.description_ru, p.description_en, p.description_tg,
+            ))
+        ]
+    page = Paginator(places, PLACES_PER_PAGE).get_page(request.GET.get("page"))
+    params = request.GET.copy()
+    params.pop("page", None)
+    return render(request, "places/list.html", {
+        "page": page,
+        "query": query,
+        "categories": [
+            {"code": c.code, "name": c.get_name(language)}
+            for c in PlaceCategory.objects.filter(places__moderation_status="published").distinct()
+        ],
+        "regions": [
+            {"code": r.code, "name": r.get_name(language)}
+            for r in Region.objects.filter(places__moderation_status="published").distinct() if r.code
+        ],
+        "seasons": SEASONS,
+        "current": {"category": category, "region": region, "season": season},
+        "filters_query": params.urlencode(),
+    })
+
+
+def place_detail(request, pk):
+    """Страница места: её можно открыть по ссылке, найти в поиске, распечатать."""
+    language = _language(request)
+    place = get_object_or_404(
+        Place.objects.published().with_ratings().select_related("category", "region").prefetch_related("photos"), pk=pk,
+    )
+    others = Place.objects.published().exclude(pk=pk).with_ratings().select_related("category", "region").prefetch_related("photos")
+    nearby = sorted(others, key=place.distance_to)[:NEARBY_LIMIT]
+    for other in nearby:
+        other.distance_km = round(place.distance_to(other))
+    month = timezone.localdate().month
+    return render(request, "places/detail.html", {
+        "place": place,
+        "name": place.get_name(language),
+        "description": place.get_description(language),
+        "seasons": season_labels(place.recommended_seasons),
+        "good_now": bool(place.recommended_seasons) and is_good_month(place.recommended_seasons, month),
+        "nearby": nearby,
+        "booking_objects": BookingObject.objects.filter(is_active=True, places=place).select_related("category")[:4],
+        "reviews": place.reviews.select_related("author")[:20],
+        "needs_permit": place.region.code == "gbao",
+        "high_altitude": (place.elevation_m or 0) >= 3000,
+        "js_strings": {
+            "weather_fail": _("Прогноз сейчас недоступен"),
+            "review_saved": _("Спасибо! Отзыв сохранён"),
+            "review_fail": _("Не удалось сохранить отзыв"),
+            "review_pick": _("Выберите оценку"),
+            "mm": _("мм"),
+        },
+    })
+
+
+@login_required
 def volunteer_place_add(request):
     """Принимает заявку волонтёра и сохраняет её только для модерации."""
     if not request.user.is_volunteer():
-        raise PermissionDenied("Добавлять места могут только волонтёры.")
+        raise PermissionDenied(_("Добавлять места могут только волонтёры."))
 
     if request.method == "POST":
         form = VolunteerPlaceForm(request.POST, request.FILES)
@@ -111,13 +237,16 @@ def volunteer_place_add(request):
                 if forbidden_hits:
                     place.moderation_status = Place.ModerationStatus.REJECTED
                 place.save()
-                for index, image in enumerate(request.FILES.getlist("photos")):
+                for index, image in enumerate(form.cleaned_data["photos"]):
                     PlacePhoto.objects.create(place=place, image=image, sort_order=index)
             if forbidden_hits:
-                messages.warning(request, "Заявка сохранена, но требует ручной проверки модератором.")
+                messages.warning(request, _("Заявка сохранена, но требует ручной проверки модератором."))
             else:
-                messages.success(request, "Место отправлено на проверку.")
+                messages.success(request, _("Место отправлено на проверку."))
             return redirect("places:volunteer_place_add")
     else:
         form = VolunteerPlaceForm()
-    return render(request, "places/volunteer_place_form.html", {"form": form})
+    return render(request, "places/volunteer_place_form.html", {
+        "form": form,
+        "submissions": request.user.added_places.order_by("-created_at")[:20],
+    })

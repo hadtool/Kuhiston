@@ -1,0 +1,19 @@
+{% load i18n localize covers %}
+<article class="card place-tile">
+  <a class="place-tile__link" href="{{ place.get_absolute_url }}">
+    <div class="place-tile__media">
+      {% with photo=place.photos.all.0 %}{% if photo %}<img src="{{ photo.image.url }}" alt="" loading="lazy">{% else %}{% place_cover place %}{% endif %}{% endwith %}
+    </div>
+    <div class="place-tile__body">
+      <h3>{{ place|get_name:LANGUAGE_CODE }}</h3>
+      <p>{{ place.category|get_name:LANGUAGE_CODE }} · {{ place.region|get_name:LANGUAGE_CODE }}</p>
+      <div class="place-tile__facts">
+        {% if place.is_promoted %}<span class="badge promoted">★ {% trans "Продвинутое" %}</span>{% endif %}
+        {% if place.average_rating %}<span>★ {{ place.average_rating|floatformat:1 }} ({{ place.reviews_count }})</span>{% endif %}
+        {% if place.elevation_m %}<span>{{ place.elevation_m }} {% trans "м" %}</span>{% endif %}
+        {% if place.distance_km %}<span>{{ place.distance_km }} {% trans "км" %}</span>{% endif %}
+      </div>
+    </div>
+  </a>
+  <button class="fav-btn" type="button" data-fav="{{ place.pk }}" aria-pressed="false" aria-label="{% trans 'В избранное' %}: {{ place|get_name:LANGUAGE_CODE }}"><svg class="icon"><use href="#i-heart"/></svg></button>
+</article>

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load i18n localize %}
+{% block title %}{% trans "Что посмотреть в Таджикистане" %} — {{ brand_name }}{% endblock %}
+{% block description %}{% trans "Озёра, крепости, горячие источники и музеи Таджикистана с координатами, высотой и лучшим сезоном." %}{% endblock %}
+{% block content %}
+<h1 class="page-title">{% trans "Что посмотреть в Таджикистане" %}</h1>
+<p class="page-meta">{% blocktrans count n=page.paginator.count %}Нашлось {{ n }} место{% plural %}Нашлось мест: {{ n }}{% endblocktrans %}</p>
+
+<form class="filters" method="get" role="search">
+  <input class="filters__q" type="search" name="q" value="{{ query }}" placeholder="{% trans 'Название или описание' %}" aria-label="{% trans 'Поиск' %}">
+  <select name="category" aria-label="{% trans 'Категория' %}">
+    <option value="">{% trans "Все категории" %}</option>
+    {% for c in categories %}<option value="{{ c.code }}"{% if c.code == current.category %} selected{% endif %}>{{ c.name }}</option>{% endfor %}
+  </select>
+  <select name="region" aria-label="{% trans 'Регион' %}">
+    <option value="">{% trans "Вся страна" %}</option>
+    {% for r in regions %}<option value="{{ r.code }}"{% if r.code == current.region %} selected{% endif %}>{{ r.name }}</option>{% endfor %}
+  </select>
+  <select name="season" aria-label="{% trans 'Сезон' %}">
+    <option value="">{% trans "Любой сезон" %}</option>
+    {% for code, label in seasons %}<option value="{{ code }}"{% if code == current.season %} selected{% endif %}>{{ label|capfirst }}</option>{% endfor %}
+  </select>
+  <button class="btn" type="submit">{% trans "Найти" %}</button>
+</form>
+
+{% if page.object_list %}
+<div class="grid">{% for place in page %}{% include "places/_tile.html" %}{% endfor %}</div>
+{% if page.has_other_pages %}
+<nav class="pager" aria-label="{% trans 'Страницы' %}">
+  {% if page.has_previous %}<a class="btn ghost" href="?{% if filters_query %}{{ filters_query }}&amp;{% endif %}page={{ page.previous_page_number }}">{% trans "Назад" %}</a>{% endif %}
+  <span>{{ page.number }} / {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a class="btn ghost" href="?{% if filters_query %}{{ filters_query }}&amp;{% endif %}page={{ page.next_page_number }}">{% trans "Дальше" %}</a>{% endif %}
+</nav>
+{% endif %}
+{% else %}
+<div class="plan-empty">
+  <p>{% trans "Ничего не нашлось. Попробуйте другое слово или снимите фильтры." %}</p>
+  <a class="btn ghost" href="{% url 'places:list' %}">{% trans "Показать все места" %}</a>
+</div>
+{% endif %}
+{% endblock %}

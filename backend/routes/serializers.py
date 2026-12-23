@@ -31,7 +31,7 @@ class RouteStopSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = RouteStop
-        fields = ["id", "place_id", "place_name", "category", "lat", "lng", "minutes", "note"]
+        fields = ["id", "order", "place_id", "place_name", "category", "lat", "lng", "minutes", "note"]
 
     def get_place_name(self, obj):
         return obj.place.get_name(self.context["language"])

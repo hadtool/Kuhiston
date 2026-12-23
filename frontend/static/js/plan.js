@@ -1,0 +1,363 @@
+/* Планировщик: форма → /api/plan/ → дни, карта, профиль высот.
+   Состояние целиком в адресной строке, поэтому ссылкой на план можно поделиться. */
+(() => {
+  "use strict";
+  const T = Kuh.readJson("page-strings");
+  const esc = Kuh.escapeHtml;
+  const form = document.getElementById("plan-form");
+  const result = document.getElementById("plan-result");
+  const DAY_COLORS = ["#1b6f80", "#a4571c", "#4f5791", "#7d4460", "#3d7a43", "#8a5a10", "#24365a"];
+  const dayColor = (day) => DAY_COLORS[(day - 1) % DAY_COLORS.length];
+  const number = new Intl.NumberFormat(document.documentElement.lang);
+
+  let plan = null;
+  let fixed = [];    // порядок мест, если пользователь правил план руками
+  let must = [];     // обязательные места из ссылки (?must=)
+  let geo = null;    // "lat,lng" вместо города
+  let map = null;
+  let requestId = 0;
+  let savedNote = ""; // показан сохранённый план, а не свежий ответ сервера
+
+  /* Последний план остаётся на устройстве: он нужнее всего там, где нет связи. */
+  const SAVED = "kuh.plan.v1";
+  const savedPlan = {
+    get() {
+      try {
+        return JSON.parse(localStorage.getItem(SAVED));
+      } catch {
+        return null;
+      }
+    },
+    put(query, data) {
+      if (!data.order.length) return;
+      try {
+        localStorage.setItem(SAVED, JSON.stringify({ query, plan: data }));
+      } catch { /* нет места: план просто не сохранится */ }
+    },
+  };
+
+  /* ---------- форма ↔ адрес ---------- */
+  function setGeo(value) {
+    geo = value;
+    form.elements.start.value = "geo";
+  }
+
+  function applyQuery(query) {
+    const f = form.elements;
+    const start = query.get("start");
+    if (start?.includes(",")) setGeo(start);
+    else if (start) f.start.value = start;
+    if (query.get("days")) f.days.value = query.get("days");
+    if (query.get("month")) f.month.value = query.get("month");
+    if (query.get("pace")) f.pace.value = query.get("pace");
+    if (!f.pace.value) f.pace.value = "normal";
+    f.return.checked = query.get("return") !== "0";
+    for (const name of ["interests", "difficulty"]) {
+      const values = (query.get(name) || "").split(",");
+      form.querySelectorAll(`[name=${name}]`).forEach((box) => { box.checked = values.includes(box.value); });
+    }
+    const ids = (name) => (query.get(name) || "").split(",").filter(Boolean).map(Number);
+    must = ids("must");
+    fixed = ids("fixed");
+  }
+
+  function params() {
+    const f = form.elements;
+    const query = new URLSearchParams();
+    query.set("start", f.start.value === "geo" && geo ? geo : f.start.value);
+    query.set("days", f.days.value);
+    query.set("month", f.month.value);
+    query.set("pace", f.pace.value);
+    query.set("return", f.return.checked ? "1" : "0");
+    for (const name of ["interests", "difficulty"]) {
+      const values = [...form.querySelectorAll(`[name=${name}]:checked`)].map((box) => box.value);
+      if (values.length) query.set(name, values.join(","));
+    }
+    if (fixed.length) {
+      query.set("fixed", fixed.join(","));
+    } else {
+      const ids = new Set([...must, ...(f.fav.checked ? Kuh.favorites.ids() : [])]);
+      if (ids.size) query.set("must", [...ids].join(","));
+    }
+    return query;
+  }
+  const url = (path) => `${path}?${params().toString().replaceAll("%2C", ",")}`;
+
+  /* ---------- запрос ---------- */
+  async function load() {
+    const id = ++requestId;
+    const button = form.querySelector("[type=submit]");
+    button.disabled = true;
+    result.setAttribute("aria-busy", "true");
+    if (!plan) result.innerHTML = `<div class="plan-empty">${esc(T.loading)}</div>`;
+    history.replaceState(null, "", url(location.pathname));
+    try {
+      const data = await Kuh.getJson(url(form.dataset.api));
+      if (id !== requestId) return;
+      plan = data;
+      savedNote = "";
+      savedPlan.put(params().toString(), data);
+      render();
+    } catch (error) {
+      if (id !== requestId) return;
+      const saved = error.status ? null : savedPlan.get(); // без status — сеть, а не отказ сервера
+      if (saved) {
+        plan = saved.plan;
+        savedNote = T.saved_plan;
+        applyQuery(new URLSearchParams(saved.query));
+        history.replaceState(null, "", url(location.pathname));
+        render();
+        return;
+      }
+      plan = null;
+      const message = error.status === 429 ? T.busy : error.body?.error || T.error;
+      result.innerHTML = `<div class="plan-empty">${esc(message)}</div>`;
+    } finally {
+      if (id === requestId) {
+        button.disabled = false;
+        result.removeAttribute("aria-busy");
+      }
+    }
+  }
+
+  /* ---------- вывод ---------- */
+  function duration(minutes) {
+    const h = Math.floor(minutes / 60);
+    const m = Math.round(minutes % 60);
+    return [h && `${h} ${T.h}`, (m || !h) && `${m} ${T.min}`].filter(Boolean).join(" ");
+  }
+
+  function warningsHtml() {
+    const visits = new Map(plan.days.flatMap((d) => d.events).filter((e) => e.kind === "visit").map((e) => [e.place_id, e.name]));
+    const items = plan.warnings.filter((w) => w.text).map((w) => w.text);
+    const offSeason = plan.warnings.filter((w) => w.code === "season").map((w) => visits.get(w.place_id));
+    if (offSeason.length) items.push(T.season_list.replace("%s", offSeason.join(", ")));
+    if (plan.skipped.length) items.push(T.skipped.replace("%s", plan.skipped.map((s) => s.name).join(", ")));
+    if (plan.days.length > plan.days_requested) items.push(T.over_days.replace("%s", plan.days.length));
+    if (!fixed.length && plan.days.length < plan.days_requested) items.push(T.short_days.replace("%s", plan.days.length));
+    if (plan.source === "fallback") items.push(T.fallback);
+    if (savedNote) items.unshift(savedNote);
+    return items.map((text) => `<p class="notice">${esc(text)}</p>`).join("");
+  }
+
+  function eventHtml(event, counter) {
+    if (event.kind === "drive") {
+      const label = (event.arrives ? T.drive_to : T.drive_partial).replace("%s", event.name);
+      return `<li class="t-drive">${Kuh.icon("car")}<span>${esc(label)} · ${duration(event.minutes)} · ${number.format(Math.round(event.km))} ${T.km}</span></li>`;
+    }
+    const facts = [event.category, event.elevation_m && `${event.elevation_m} ${T.m}`, duration(event.minutes)].filter(Boolean);
+    const index = counter - 1;
+    return `<li>
+      <span class="t-num">${counter}</span>
+      <div class="t-body"><a href="${esc(event.url)}">${esc(event.name)}</a><small>${esc(facts.join(" · "))}</small>
+        ${event.in_season ? "" : `<small class="t-warn">${esc(T.season)}</small>`}</div>
+      <div class="t-tools">
+        <button type="button" data-move="-1" data-index="${index}" title="${esc(T.up)}" aria-label="${esc(T.up)}: ${esc(event.name)}">${Kuh.icon("up")}</button>
+        <button type="button" data-move="1" data-index="${index}" title="${esc(T.down)}" aria-label="${esc(T.down)}: ${esc(event.name)}">${Kuh.icon("down")}</button>
+        <button type="button" data-remove="${index}" title="${esc(T.remove)}" aria-label="${esc(T.remove)}: ${esc(event.name)}">${Kuh.icon("x")}</button>
+      </div></li>`;
+  }
+
+  function nightHtml(day) {
+    if (!day.night) return "";
+    const where = day.night.name ? T.night_at.replace("%s", day.night.name) : T.night_road;
+    const height = day.night.elevation_m ? `, ${day.night.elevation_m} ${T.m}` : "";
+    const warn = day.altitude_warning ? ` <strong class="t-warn">${esc(T.altitude)}</strong>` : "";
+    const stay = day.night.booking_url ? ` <a href="${esc(day.night.booking_url)}">${esc(T.stay)}</a>` : "";
+    return `<p class="night">🌙 ${esc(where + height)}${warn}${stay}</p>`;
+  }
+
+  /* Профиль поездки: высота каждой остановки по накопленным километрам. */
+  function profileHtml() {
+    const points = [];
+    let km = 0;
+    let counter = 0;
+    plan.days.forEach((day) => day.events.forEach((event) => {
+      if (event.kind === "drive") km += event.km;
+      else {
+        counter += 1;
+        if (event.elevation_m != null) points.push({ km, h: event.elevation_m, day: day.day, n: counter, name: event.name });
+      }
+    }));
+    if (points.length < 3 || km < 30) return "";
+    const W = 700, H = 170, left = 46, right = 14, top = 18, bottom = 26;
+    const maxH = Math.max(1000, Math.ceil(Math.max(...points.map((p) => p.h)) / 1000) * 1000);
+    const x = (v) => left + (v / km) * (W - left - right);
+    const y = (v) => H - bottom - (v / maxH) * (H - top - bottom);
+    const step = maxH > 3000 ? 1000 : 500;
+    let grid = "";
+    for (let h = 0; h <= maxH; h += step) {
+      const danger = h === 3000;
+      grid += `<line x1="${left}" x2="${W - right}" y1="${y(h)}" y2="${y(h)}" stroke="${danger ? "#a93226" : "#e6dfd1"}" ${danger ? 'stroke-dasharray="4 4"' : ""}/>
+        <text x="${left - 7}" y="${y(h) + 4}" text-anchor="end">${h}</text>`;
+    }
+    const line = points.map((p) => `${x(p.km).toFixed(1)},${y(p.h).toFixed(1)}`);
+    const area = `${x(points[0].km)},${y(0)} ${line.join(" ")} ${x(points.at(-1).km)},${y(0)}`;
+    const dots = points.map((p) => `<circle cx="${x(p.km)}" cy="${y(p.h)}" r="5" fill="${dayColor(p.day)}" stroke="#fff" stroke-width="1.5"><title>${p.n}. ${esc(p.name)}: ${p.h} ${T.m}</title></circle>`).join("");
+    return `<svg class="profile" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(T.max_elevation)}: ${plan.totals.max_elevation_m} ${T.m}">
+      ${grid}<polygon points="${area}" fill="#24365a" opacity=".12"/><polyline points="${line.join(" ")}" fill="none" stroke="#24365a" stroke-width="2"/>${dots}
+      <text x="${W - right}" y="${H - 7}" text-anchor="end">${number.format(Math.round(km))} ${T.km}</text></svg>`;
+  }
+
+  function render() {
+    map?.remove();
+    map = null;
+    if (!plan.order.length) {
+      result.innerHTML = `${plan.skipped?.length ? warningsHtml() : ""}<div class="plan-empty">${esc(T.empty)}</div>`;
+      return;
+    }
+    const { totals } = plan;
+    const facts = [
+      [T.places, totals.places],
+      [T.distance, `${number.format(totals.km)} ${T.km}`],
+      [T.driving, duration(totals.drive_min)],
+      totals.max_elevation_m != null && [T.max_elevation, `${number.format(totals.max_elevation_m)} ${T.m}`],
+      totals.fees > 0 && [T.fees, `${number.format(totals.fees)} ${T.currency}`],
+    ].filter(Boolean);
+    let counter = 0;
+    result.innerHTML = `
+      <dl class="plan-totals">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+      ${warningsHtml()}
+      <div class="plan-map" id="plan-map"></div>
+      ${profileHtml()}
+      <div class="plan-tools">
+        <button class="btn" type="button" id="plan-share">${Kuh.icon("share")}${esc(form.dataset.shareLabel)}</button>
+        <a class="btn ghost" href="${esc(url(form.dataset.gpx))}" download>${Kuh.icon("offline")}GPX</a>
+        <button class="btn ghost" type="button" onclick="print()">${esc(form.dataset.printLabel)}</button>
+      </div>
+      ${plan.days.map((day) => `
+        <section class="day" style="--day-color:${dayColor(day.day)}">
+          <div class="day__head"><h2>${esc(T.day)} ${day.day}</h2>${day.drive_min ? `<span>${duration(day.drive_min)} · ${number.format(Math.round(day.drive_km))} ${T.km}</span>` : ""}</div>
+          <ol class="timeline">${day.events.map((event) => eventHtml(event, event.kind === "visit" ? ++counter : 0)).join("")}</ol>
+          ${nightHtml(day)}
+        </section>`).join("")}`;
+    document.getElementById("plan-share").addEventListener("click", () => {
+      // В ссылке фиксируем порядок: у друга откроется ровно этот план,
+      // даже если в каталог добавят новые места.
+      const query = params();
+      query.delete("must");
+      query.set("fixed", plan.order.join(","));
+      Kuh.share(`${location.origin}${location.pathname}?${query.toString().replaceAll("%2C", ",")}`, document.title, T.copied);
+    });
+    renderMap();
+  }
+
+  /* ---------- карта ---------- */
+  function renderMap() {
+    const container = document.getElementById("plan-map");
+    const apiKey = result.dataset.maptilerKey;
+    if (!window.maptilersdk || !apiKey) {
+      container.remove();
+      return;
+    }
+    const sdk = window.maptilersdk;
+    const current = plan;
+    const stops = current.days.flatMap((d) => d.events.filter((e) => e.kind === "visit").map((e) => ({ ...e, day: d.day })));
+    const bounds = new sdk.LngLatBounds();
+    [current.start, ...stops].forEach((p) => bounds.extend([p.lng, p.lat]));
+    map = new sdk.Map({
+      container, apiKey, style: sdk.MapStyle.STREETS, bounds, fitBoundsOptions: { padding: 50, maxZoom: 13 },
+      navigationControl: "top-right", geolocateControl: false, cooperativeGestures: true,
+    });
+    const own = map;
+    const marker = (text, color, title) => {
+      const node = document.createElement("div");
+      node.className = "day-marker";
+      node.style.background = color;
+      node.textContent = text;
+      node.title = title;
+      return node;
+    };
+    new sdk.Marker({ element: marker("⚑", "#1a2740", current.start.name) }).setLngLat([current.start.lng, current.start.lat]).addTo(map);
+    stops.forEach((s, i) => new sdk.Marker({ element: marker(i + 1, dayColor(s.day), s.name) }).setLngLat([s.lng, s.lat]).addTo(map));
+
+    map.on("load", async () => {
+      const points = [current.start, ...stops, ...(current.return_to_start ? [current.start] : [])];
+      const straight = points.slice(1).map((p, i) => [[points[i].lng, points[i].lat], [p.lng, p.lat]]);
+      const feature = (coordinates, i) => ({
+        type: "Feature",
+        properties: { color: stops[i] ? dayColor(stops[i].day) : "#5a6478" },
+        geometry: { type: "LineString", coordinates },
+      });
+      own.addSource("trip", { type: "geojson", data: { type: "FeatureCollection", features: straight.map(feature) } });
+      own.addLayer({
+        id: "trip", type: "line", source: "trip",
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: { "line-color": ["get", "color"], "line-width": 4, "line-opacity": 0.85 },
+      });
+      // Сначала прямые линии, потом настоящие дороги: на медленной сети карта не пустует.
+      try {
+        const query = points.slice(0, 40).map((p) => `${p.lat},${p.lng}`).join(";");
+        const path = await Kuh.getJson(`/api/route/path/?points=${query}`);
+        if (own !== map || path.source !== "osrm") return;
+        const lines = straight.map((line, i) => path.legs[i]?.coordinates ?? line);
+        own.getSource("trip").setData({ type: "FeatureCollection", features: lines.map(feature) });
+      } catch { /* остаются прямые линии */ }
+    });
+  }
+
+  /* ---------- события ---------- */
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (form.elements.start.value === "geo" && !geo && !(await useLocation())) return;
+    fixed = [];
+    load().then(() => {
+      if (matchMedia("(max-width: 900px)").matches) result.scrollIntoView({ behavior: "smooth" });
+    });
+  });
+
+  async function useLocation() {
+    try {
+      const { coords } = await Kuh.locate();
+      geo = `${coords.latitude.toFixed(4)},${coords.longitude.toFixed(4)}`;
+      return true;
+    } catch {
+      Kuh.toast(T.geo_fail);
+      form.elements.start.value = "dushanbe";
+      return false;
+    }
+  }
+  form.elements.start.addEventListener("change", () => {
+    geo = null;
+    if (form.elements.start.value === "geo") useLocation();
+  });
+
+  form.querySelectorAll("[data-step]").forEach((button) => button.addEventListener("click", () => {
+    const input = form.elements.days;
+    input.value = Math.min(Math.max((Number(input.value) || 1) + Number(button.dataset.step), Number(input.min)), Number(input.max));
+  }));
+
+  result.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-move], [data-remove]");
+    if (!button || !plan) return;
+    const order = [...plan.order];
+    if (button.dataset.remove !== undefined) {
+      const [removed] = order.splice(Number(button.dataset.remove), 1);
+      must = must.filter((id) => id !== removed);
+    } else {
+      const from = Number(button.dataset.index);
+      const to = from + Number(button.dataset.move);
+      if (to < 0 || to >= order.length) return;
+      [order[from], order[to]] = [order[to], order[from]];
+    }
+    if (!order.length) {
+      fixed = [];
+      plan = { order: [], skipped: [], warnings: [], days: [] };
+      render();
+      return;
+    }
+    fixed = order;
+    load();
+  });
+
+  function syncFavorites() {
+    const count = Kuh.favorites.ids().length;
+    document.getElementById("fav-count").textContent = count;
+    document.getElementById("fav-row").hidden = !count;
+  }
+  document.addEventListener("kuh:change", syncFavorites);
+  syncFavorites();
+  const query = new URLSearchParams(location.search);
+  applyQuery(query);
+  if (query.size > 0 || (!navigator.onLine && savedPlan.get())) load();
+})();

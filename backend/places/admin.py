@@ -41,6 +41,7 @@ class PlaceAdmin(admin.ModelAdmin):
         "moderation_status",
         "is_promoted",
         "get_coordinates",
+        "elevation_m",
         "added_by",
         "created_at",
     ]
@@ -54,10 +55,24 @@ class PlaceAdmin(admin.ModelAdmin):
         ("Название", {"fields": ("name_ru", "name_en", "name_tg")}),
         ("Описание", {"fields": ("description_ru", "description_en", "description_tg")}),
         ("Классификация", {"fields": ("category", "region")}),
-        ("Координаты", {"fields": ("latitude", "longitude"), "classes": ("wide",)}),
-        ("Доступность", {"fields": ("opening_hours", "entrance_fee", "access_difficulty", "recommended_seasons")}),
+        ("Координаты", {"fields": ("latitude", "longitude", "elevation_m"), "classes": ("wide",)}),
+        ("Доступность", {"fields": ("opening_hours", "entrance_fee", "visit_minutes", "access_difficulty", "recommended_seasons")}),
         ("Модерация", {"fields": ("moderation_status", "is_promoted", "added_by")}),
     )
+
+    # Публикует и продвигает только администратор: иначе волонтёр с доступом в
+    # админку одобрял бы собственные места в обход модерации.
+    ADMIN_ONLY = ["moderation_status", "is_promoted", "added_by"]
+
+    def get_readonly_fields(self, request, obj=None):
+        fields = list(super().get_readonly_fields(request, obj))
+        return fields if request.user.is_admin() else fields + self.ADMIN_ONLY
+
+    def get_changelist_instance(self, request):
+        changelist = super().get_changelist_instance(request)
+        if not request.user.is_admin():
+            changelist.list_editable = ()
+        return changelist
 
     def save_model(self, request, obj, form, change):
         if not change and not obj.added_by_id:

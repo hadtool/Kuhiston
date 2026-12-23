@@ -1,5 +1,7 @@
 from rest_framework import serializers
 
+from kuhiston.seasons import normalize_seasons, season_labels
+
 from .models import Place, PlaceCategory, PlacePhoto, Region, Review
 
 
@@ -40,10 +42,17 @@ class PlaceListSerializer(serializers.ModelSerializer):
     lng = serializers.SerializerMethodField()
     distance_km = serializers.SerializerMethodField()
     rating = serializers.FloatField(source="average_rating", read_only=True)
+    category_code = serializers.CharField(source="category.code", read_only=True)
+    region_code = serializers.CharField(source="region.code", read_only=True)
+    season_codes = serializers.SerializerMethodField()
+    names = serializers.SerializerMethodField()
 
     class Meta:
         model = Place
-        fields = ["id", "name", "category", "lat", "lng", "distance_km", "rating", "is_promoted"]
+        fields = [
+            "id", "name", "category", "category_code", "region_code", "lat", "lng", "elevation_m",
+            "distance_km", "rating", "is_promoted", "season_codes", "names",
+        ]
 
     def get_name(self, obj):
         return obj.get_name(self.context["language"])
@@ -60,6 +69,13 @@ class PlaceListSerializer(serializers.ModelSerializer):
     def get_distance_km(self, obj):
         return obj.distance_km  # атрибут-аннотация, если передана точка
 
+    def get_season_codes(self, obj):
+        return normalize_seasons(obj.recommended_seasons)
+
+    def get_names(self, obj):
+        """Все языковые варианты — чтобы поиск на карте находил «Hisor» и «Ҳисор»."""
+        return [obj.name_ru, obj.name_en, obj.name_tg]
+
 
 class PlaceDetailSerializer(serializers.ModelSerializer):
     name = serializers.SerializerMethodField()
@@ -71,6 +87,12 @@ class PlaceDetailSerializer(serializers.ModelSerializer):
     distance_km = serializers.SerializerMethodField()
     rating = serializers.FloatField(source="average_rating", read_only=True)
     access_difficulty = serializers.SerializerMethodField()
+    recommended_seasons = serializers.SerializerMethodField()
+    opening_hours = serializers.CharField(source="get_opening_hours", read_only=True)
+    season_codes = serializers.SerializerMethodField()
+    category_code = serializers.CharField(source="category.code", read_only=True)
+    region_code = serializers.CharField(source="region.code", read_only=True)
+    url = serializers.CharField(source="get_absolute_url", read_only=True)
     photos = PlacePhotoSerializer(many=True, read_only=True)
 
     class Meta:
@@ -80,12 +102,18 @@ class PlaceDetailSerializer(serializers.ModelSerializer):
             "name",
             "description",
             "category",
+            "category_code",
             "region",
+            "region_code",
+            "url",
             "lat",
             "lng",
+            "elevation_m",
+            "visit_minutes",
             "opening_hours",
             "entrance_fee",
             "recommended_seasons",
+            "season_codes",
             "access_difficulty",
             "rating",
             "reviews_count",
@@ -117,6 +145,12 @@ class PlaceDetailSerializer(serializers.ModelSerializer):
 
     def get_access_difficulty(self, obj):
         return obj.get_access_difficulty_display()
+
+    def get_recommended_seasons(self, obj):
+        return season_labels(obj.recommended_seasons)
+
+    def get_season_codes(self, obj):
+        return normalize_seasons(obj.recommended_seasons)
 
 
 class SimpleRoutePointSerializer(serializers.ModelSerializer):
@@ -179,4 +213,5 @@ class RegionSerializer(serializers.ModelSerializer):
         return obj.get_name(self.context["language"])
 
     def get_places_count(self, obj):
-        return obj.places.filter(moderation_status="published").count()
+        annotated = getattr(obj, "published_count", None)
+        return obj.places.published().count() if annotated is None else annotated

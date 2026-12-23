@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load i18n localize %}
+{% block title %}{% trans "Мои заявки" %} — {{ brand_name }}{% endblock %}
+{% block content %}
+<h1 class="page-title">{% trans "Мои заявки" %}</h1>
+{% if requests %}
+<div class="grid">
+{% for r in requests %}
+<div class="card">
+  <span class="badge status-{{ r.status }}">{{ r.get_status_display|capfirst }}</span>
+  <h3><a href="{% url 'booking:object_detail' r.booking_object_id %}">{{ r.booking_object|get_name:LANGUAGE_CODE }}</a></h3>
+  <p>{% if r.check_in %}{{ r.check_in|date:"d.m.Y" }}{% if r.check_out %} – {{ r.check_out|date:"d.m.Y" }}{% endif %}{% else %}{% trans "Даты не указаны" %}{% endif %}</p>
+  {% if r.status == "confirmed" and r.booking_object.phone %}<p><a href="tel:{{ r.booking_object.phone }}">{{ r.booking_object.phone }}</a></p>{% endif %}
+  {% if r.status == "new" or r.status == "confirmed" %}
+  <form method="post" action="{% url 'booking:cancel_request' r.pk %}">{% csrf_token %}<button class="btn small ghost" type="submit">{% trans "Отменить заявку" %}</button></form>
+  {% endif %}
+</div>
+{% endfor %}
+</div>
+{% else %}
+<div class="plan-empty"><p>{% trans "Вы ещё не отправляли заявок." %}</p><a class="btn" href="{% url 'booking:object_list' %}">{% trans "Найти жильё или гида" %}</a></div>
+{% endif %}
+{% endblock %}

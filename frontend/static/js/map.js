@@ -1,775 +1,556 @@
+/* Карта мест: поиск, фильтры, карточка, маршруты, рельеф, офлайн-регионы. */
 (() => {
   "use strict";
 
-  if (!window.maptilersdk) {
-    console.error("MapTiler SDK не загружен");
+  const page = document.getElementById("map-page");
+  if (!page) return;
+  const T = Kuh.readJson("page-strings");
+  const esc = Kuh.escapeHtml;
+  const icon = Kuh.icon;
+  const el = (id) => document.getElementById(id);
+  const lang = document.documentElement.lang || "ru";
+  const apiKey = page.dataset.maptilerKey || "";
+  const number = new Intl.NumberFormat(lang, { maximumFractionDigits: 1 });
+  const TERRAIN = "maptiler-terrain";
+
+  if (!apiKey) return; // в шаблоне показана заметка со ссылкой на список мест
+  const sdk = window.maptilersdk;
+  function showNotice(text, retry) {
+    const notice = document.createElement("div");
+    notice.id = "map-notice";
+    notice.setAttribute("role", "status");
+    notice.innerHTML = `<p>${esc(text)}</p><div class="actions">
+      ${retry ? `<button type="button" class="btn">${esc(T.reload)}</button>` : ""}<a class="btn ghost" href="/places/">${esc(T.places_list)}</a></div>`;
+    notice.querySelector("button")?.addEventListener("click", () => location.reload());
+    page.append(notice);
+    return notice;
+  }
+  if (!sdk) { // SDK не загрузился: нет сети и карту ещё не открывали
+    showNotice(T.request_error);
     return;
   }
-
-  const page = document.getElementById("map-page");
-  const mapEl = document.getElementById("map");
-  if (!page || !mapEl) return;
-
-  const apiKey = page.dataset.maptilerKey || "";
-  const terrainSourceId = "maptiler-terrain";
-  const I18N = parseStrings();
-  const isAuth = page.dataset.auth === "1";
-  const formatter = new Intl.NumberFormat(document.documentElement.lang || "ru", { maximumFractionDigits: 1 });
 
   const state = {
-    map: null,
-    userPoint: null,   // [lng, lat] выбранный/определённый
-    userMarker: null,
-    category: "",      // код категории фильтра
-    placesSource: null,
-    placeMarkers: [],
+    places: [],
+    category: "",
+    point: null,        // {lat, lng} — выбранная или найденная точка пользователя
+    pointMarker: null,
+    markers: new Map(), // id места → маркер
+    routeMarkers: [],
     is3d: false,
+    panel: null,        // какой режим открыт: place | near | routes | nav | offline
+    navProfile: "driving",
   };
 
-  if (!apiKey) {
-    // Ключ не настроен — карта не подключается, показываем заметку (в шаблоне).
-    console.warn("MAPTILER_API_KEY не задан — карта не инициализирована");
-    return;
-  }
-
-  /* ---------- инициализация карты (Этап 2, задача 1) ---------- */
-  const map = new maptilersdk.Map({
+  /* ---------- карта ---------- */
+  const languages = { ru: sdk.Language.RUSSIAN, en: sdk.Language.ENGLISH };
+  const map = new sdk.Map({
     container: "map",
-    style: maptilersdk.MapStyle.STREETS, // живой стиль, не жёлтая OSM
-    center: [68.62, 38.55],              // Таджикистан
-    zoom: 5.6,
+    apiKey,
+    style: sdk.MapStyle.STREETS,
+    language: languages[lang] || sdk.Language.TAJIK || sdk.Language.LOCAL,
+    center: [71.0, 38.7],
+    zoom: innerWidth < 700 ? 5.2 : 6.3,
     minZoom: 4,
     maxZoom: 18,
-    apiKey,
+    navigationControl: "top-right",
+    geolocateControl: false, // своя кнопка «Где я» — она же задаёт точку старта
   });
-  state.map = map;
+  const mapReady = new Promise((resolve) => map.on("load", resolve));
+  // Изредка SDK зависает на загрузке плиток и сам не восстанавливается (см. ISSUES.md).
+  const SLOW_MAP_MS = 15000;
+  const slowTimer = setTimeout(() => {
+    const notice = showNotice(T.slow_map, true);
+    mapReady.then(() => notice.remove());
+  }, SLOW_MAP_MS);
+  mapReady.then(() => clearTimeout(slowTimer));
 
-  map.addControl(new maptilersdk.NavigationControl({ showCompass: true }), "top-left");
+  /* ---------- одна панель на все режимы ---------- */
+  const panel = el("panel");
+  const panelBody = el("panel-body");
+  const panelButtons = { near: el("btn-near"), routes: el("btn-routes"), offline: el("btn-offline") };
 
-  map.on("load", () => {
-    // ``setTerrain`` принимает id raster-dem источника. Без него MapLibre
-    // выбрасывает ошибку и 3D-кнопка не работает.
-    map.addSource(terrainSourceId, {
-      type: "raster-dem",
-      url: `https://api.maptiler.com/tiles/terrain-rgb-v2/tiles.json?key=${encodeURIComponent(apiKey)}`,
-      tileSize: 512,
-      maxzoom: 14,
-    });
-    loadPlaces();
-  });
-
-  /* ---------- геолокация и ручной выбор точки (задача 2) ---------- */
-  const locateBtn = document.getElementById("btn-locate");
-  const hintEl = document.getElementById("user-marker-hint");
-
-  function setUserPoint(lngLat) {
-    state.userPoint = [lngLat.lng, lngLat.lat];
-    if (state.userMarker) state.userMarker.remove();
-    state.userMarker = new maptilersdk.Marker({ color: "#1a2740" })
-      .setLngLat(state.userPoint)
-      .addTo(map);
-    hintEl.hidden = false;
-    loadPlaces();
+  function openPanel(mode, html) {
+    if (mode !== state.panel) clearRoute();
+    state.panel = mode;
+    panelBody.innerHTML = html;
+    panel.hidden = false;
+    panel.scrollTop = 0;
+    for (const [name, button] of Object.entries(panelButtons)) button.setAttribute("aria-pressed", name === mode);
+    if (mode !== "place") selectMarker(null);
+    Kuh.syncButtons(panel);
   }
+  function closePanel() {
+    state.panel = null;
+    panel.hidden = true;
+    clearRoute();
+    selectMarker(null);
+    Object.values(panelButtons).forEach((b) => b.setAttribute("aria-pressed", "false"));
+  }
+  el("panel-close").addEventListener("click", closePanel);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden) closePanel(); });
 
-  function clearUserPoint() {
-    state.userPoint = null;
-    if (state.userMarker) {
-      state.userMarker.remove();
-      state.userMarker = null;
+  /* Пользователь мог закрыть панель, пока шёл запрос, — тогда ответ не показываем. */
+  let requestId = 0;
+  async function request(mode, url) {
+    const id = ++requestId;
+    openPanel(mode, `<p class="muted">${esc(T.loading)}</p>`);
+    try {
+      const data = await Kuh.getJson(url);
+      return id === requestId && state.panel === mode ? data : null;
+    } catch (error) {
+      console.error(url, error);
+      if (id === requestId && state.panel === mode) panelBody.innerHTML = `<p>${esc(T.request_error)}</p>`;
+      return null;
     }
-    hintEl.hidden = true;
-    loadPlaces();
   }
 
-  locateBtn.addEventListener("click", () => {
-    if (!navigator.geolocation) return;
-    locateBtn.classList.add("active");
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        locateBtn.classList.remove("active");
-        setUserPoint({ lng: pos.coords.longitude, lat: pos.coords.latitude });
-        map.flyTo({ center: [pos.coords.longitude, pos.coords.latitude], zoom: 11 });
-      },
-      () => {
-        locateBtn.classList.remove("active");
-        console.warn("Геолокация недоступна");
-      },
-      { enableHighAccuracy: true, timeout: 10000 },
-    );
-  });
+  /* ---------- места и маркеры ---------- */
+  async function loadPlaces() {
+    const query = state.point ? `?lat=${state.point.lat}&lng=${state.point.lng}` : "";
+    try {
+      state.places = await Kuh.getJson(`/api/places/${query}`);
+    } catch (error) {
+      console.error("loadPlaces:", error);
+      const saved = savedRegions().flatMap((bundle) => bundle.places || []);
+      // Уже загруженный список полнее скачанных регионов — его не трогаем.
+      if (!state.places.length) state.places = saved;
+      if (!state.places.length) Kuh.toast(T.request_error);
+    }
+    renderMarkers();
+  }
 
-  // клик по карте = ручной выбор точки (повторный клик — убрать точку)
-  map.on("click", (e) => {
-    // Элементы интерфейса лежат поверх контейнера MapLibre. Их click-события
-    // всплывают до карты, поэтому без этой проверки нажатие на «3D», маршрут
-    // или карточку одновременно ставит пользовательскую точку на карте.
-    const target = e.originalEvent.target;
-    if (target?.closest?.("#scene-actions, #category-bar, #place-card, #route-panel, #routes-panel, #nav-panel, #offline-panel, .maplibregl-marker, .maplibregl-control-container")) {
+  function renderMarkers() {
+    state.markers.forEach((marker) => marker.remove());
+    state.markers.clear();
+    state.places.filter((p) => !state.category || p.category_code === state.category).forEach((p) => {
+      const node = document.createElement("button");
+      node.type = "button";
+      node.className = "place-dot";
+      node.dataset.cat = p.category_code || "";
+      node.title = p.name;
+      node.setAttribute("aria-label", p.name);
+      node.innerHTML = document.getElementById(`i-${p.category_code}`) ? icon(p.category_code) : icon("near");
+      node.addEventListener("click", (event) => {
+        event.stopPropagation();
+        openPlace(p.id);
+      });
+      state.markers.set(p.id, new sdk.Marker({ element: node }).setLngLat([p.lng, p.lat]).addTo(map));
+    });
+  }
+  function selectMarker(id) {
+    state.markers.forEach((marker, key) => marker.getElement().classList.toggle("selected", key === id));
+  }
+
+  document.querySelectorAll("#category-bar .chip").forEach((chip) => chip.addEventListener("click", () => {
+    document.querySelectorAll("#category-bar .chip").forEach((c) => c.setAttribute("aria-pressed", c === chip));
+    state.category = chip.dataset.code;
+    renderMarkers();
+  }));
+
+  /* ---------- карточка места ---------- */
+  function flyToPlace(place) {
+    const mobile = innerWidth <= 860;
+    map.flyTo({
+      center: [place.lng, place.lat],
+      zoom: Math.max(map.getZoom(), 9),
+      padding: mobile ? { bottom: page.clientHeight * 0.5, left: 0, top: 0, right: 0 } : { left: 380, top: 0, right: 0, bottom: 0 },
+    });
+  }
+
+  async function openPlace(id, fly = false) {
+    const query = state.point ? `?lat=${state.point.lat}&lng=${state.point.lng}` : "";
+    let place;
+    try {
+      place = await Kuh.getJson(`/api/places/${id}/${query}`);
+    } catch {
+      place = savedRegions().flatMap((b) => b.places || []).find((p) => p.id === id);
+    }
+    if (!place) {
+      Kuh.toast(T.request_error);
       return;
     }
-    if (state.userPoint && state.userMarker) {
-      clearUserPoint();
-    } else {
-      setUserPoint(e.lngLat);
-    }
-  });
-
-  /* ---------- фильтр по категориям ---------- */
-  document.querySelectorAll("#category-bar .chip").forEach((chip) => {
-    chip.addEventListener("click", () => {
-      document.querySelectorAll("#category-bar .chip").forEach((c) => c.classList.remove("active"));
-      chip.classList.add("active");
-      state.category = chip.dataset.code || "";
-      loadPlaces();
-    });
-  });
-
-  /* ---------- получение мест (задача 3) ---------- */
-  async function loadPlaces() {
-    try {
-      const url = new URL("/api/places/", window.location.origin);
-      if (state.userPoint) {
-        url.searchParams.set("lat", state.userPoint[1]);
-        url.searchParams.set("lng", state.userPoint[0]);
-      }
-      if (state.category) url.searchParams.set("category", state.category);
-
-      const resp = await fetch(url, { headers: { Accept: "application/json" } });
-      if (!resp.ok) throw new Error(resp.status);
-      const data = await resp.json();
-
-      renderMarkers(data || []);
-    } catch (err) {
-      console.error("loadPlaces:", err);
-      const cached = offlineCachedPlaces();
-      if (cached.length) renderMarkers(cached);
-    }
-  }
-
-  function renderMarkers(places) {
-    state.placeMarkers.forEach((m) => m.remove());
-    state.placeMarkers = [];
-
-    places.forEach((p) => {
-      const el = document.createElement("button");
-      el.className = "place-dot";
-      el.textContent = "◈";
-      el.title = p.name;
-
-      const marker = new maptilersdk.Marker({ element: el })
-        .setLngLat([p.lng, p.lat])
-        .addTo(map);
-      marker.getElement().addEventListener("click", () => openPlaceCard(p.id));
-      state.placeMarkers.push(marker);
-    });
-  }
-
-  /* ---------- карточка места (задача 4) ---------- */
-  async function openPlaceCard(id) {
-    try {
-      const resp = await fetch(`/api/places/${id}/`, { headers: { Accept: "application/json" } });
-      if (!resp.ok) throw new Error(resp.status);
-      const p = await resp.json();
-      renderPlaceCard(p);
-    } catch (err) {
-      console.error("openPlaceCard:", err);
-      const cached = offlineCachedPlaces().find((p) => p.id === id);
-      if (cached) renderPlaceCard(cached);
-    }
-  }
-
-  function renderPlaceCard(p) {
-    const card = document.getElementById("place-card");
-    if (!card) return;
-
-    const translateMeta = {
-      difficulty: I18N.difficulty,
-      hours: I18N.hours,
-      fee: I18N.fee,
-      seasons: I18N.seasons,
-      region: I18N.region,
-    };
-    const rows = [
-      p.region && { label: translateMeta.region, value: p.region },
-      p.opening_hours && { label: translateMeta.hours, value: p.opening_hours },
-      p.entrance_fee !== null && { label: translateMeta.fee, value: `${p.entrance_fee} ` + I18N.currency },
-      p.access_difficulty && { label: translateMeta.difficulty, value: p.access_difficulty },
-      p.recommended_seasons.length && { label: translateMeta.seasons, value: p.recommended_seasons.join(", ") },
+    const goodNow = (place.season_codes || []).includes(page.dataset.season);
+    const facts = [
+      [T.region, place.region],
+      [T.elevation, place.elevation_m != null && `${place.elevation_m} ${T.m}`],
+      [T.difficulty, place.access_difficulty],
+      [T.seasons, place.recommended_seasons.join(", ")],
+      [T.hours, place.opening_hours],
+      [T.fee, Number(place.entrance_fee) > 0 && `${number.format(place.entrance_fee)} ${T.currency}`],
+    ].filter(([, value]) => value);
+    const meta = [
+      place.category,
+      place.rating != null && `★ ${number.format(place.rating)} (${place.reviews_count})`,
+      place.distance_km != null && `${number.format(place.distance_km)} ${T.km}`,
     ].filter(Boolean);
-
-    const photos = (p.photos || [])
-      .map((ph) => `<img src="${ph.url}" alt="${escapeHtml(ph.caption || "")}" loading="lazy">`)
-      .join("");
-
-    card.innerHTML = `
-      <button class="place-card__close" id="card-close">${I18N.close}</button>
-      <h3 class="place-card__name">${escapeHtml(p.name)}</h3>
-      <div class="place-card__meta">
-        ${p.is_promoted ? `<span class="place-card__badge">★ ${I18N.promoted}</span>` : ""}
-        <span class="place-card__rating">★ ${formatRating(p.rating)}</span>
-        ${p.category ? ` · ${escapeHtml(p.category)}` : ""}
-        ${p.distance_km != null ? ` · ${formatter.format(p.distance_km)} km` : ""}
-      </div>
-      ${p.photos && p.photos.length ? `<div class="place-card__photos">${photos}</div>` : ""}
-      <p class="place-card__desc">${escapeHtml(p.description || "")}</p>
-      <dl class="place-card__grid">
-        ${rows.map((r) => `<dt>${escapeHtml(r.label)}</dt><dd>${escapeHtml(String(r.value))}</dd>`).join("")}
-      </dl>
-      <button class="place-card__nav" id="card-nav">${I18N.nav_btn}</button>
-      <a class="place-card__nav place-card__book" href="/booking/?place=${p.id}">${I18N.book_btn}</a>
-      <div class="place-card__reviews" id="card-reviews"></div>`;
-    card.hidden = false;
-
-    document.getElementById("card-close").addEventListener("click", () => {
-      card.hidden = true;
-    });
-    document.getElementById("card-nav").addEventListener("click", () => {
-      loadNavigation(p.lat, p.lng);
-    });
-    loadReviews(p.id);
+    openPanel("place", `
+      <h2>${esc(place.name)}</h2>
+      <div class="panel__meta">${esc(meta.join(" · "))}${place.is_promoted ? ` · ★ ${esc(T.promoted)}` : ""}</div>
+      ${goodNow ? `<div class="season">${esc(T.good_now)}</div>` : ""}
+      ${place.photos.length ? `<div class="panel__photos">${place.photos.map((ph) => `<img src="${esc(ph.url)}" alt="${esc(ph.caption)}" loading="lazy">`).join("")}</div>` : ""}
+      <p>${esc(place.description)}</p>
+      <dl class="panel__facts">${facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
+      <div class="panel__actions">
+        <button type="button" class="btn" id="place-nav">${icon("route")}${esc(T.nav_btn)}</button>
+        <a class="btn ochre" href="/plan/?must=${place.id}">${esc(T.to_plan)}</a>
+        <button type="button" class="btn ghost" data-fav="${place.id}">${icon("heart")}${esc(T.fav)}</button>
+        <button type="button" class="btn ghost" data-visited="${place.id}">${icon("check")}${esc(T.been)}</button>
+        <a class="btn ghost" href="/booking/?place=${place.id}">${esc(T.book_btn)}</a>
+        <a class="btn ghost" href="${esc(place.url)}">${esc(T.more)}</a>
+      </div>`);
+    selectMarker(place.id);
+    if (fly) flyToPlace(place);
+    el("place-nav").addEventListener("click", () => navigateTo(place));
   }
 
-  /* ---------- отзывы (Этап 5) ---------- */
-  async function loadReviews(placeId) {
-    const box = document.getElementById("card-reviews");
-    if (!box) return;
-    box.innerHTML = `<p class="muted">${I18N.loading}</p>`;
+  /* ---------- точка пользователя ---------- */
+  function setPoint(point) {
+    state.point = point;
+    state.pointMarker?.remove();
+    state.pointMarker = point && new sdk.Marker({ color: "#a93226" }).setLngLat([point.lng, point.lat]).addTo(map);
+    el("user-marker-hint").hidden = !point;
+    loadPlaces();
+  }
+
+  async function locate() {
+    const button = el("btn-locate");
+    button.setAttribute("aria-busy", "true");
     try {
-      const resp = await fetch(`/api/places/${placeId}/reviews/`, { headers: { Accept: "application/json" } });
-      if (!resp.ok) throw new Error(resp.status);
-      const data = await resp.json();
-      renderReviews(placeId, data, box);
-    } catch (err) {
-      box.innerHTML = "";
+      const { coords } = await Kuh.locate();
+      setPoint({ lat: coords.latitude, lng: coords.longitude });
+      return true;
+    } catch {
+      Kuh.toast(T.geo_fail);
+      return false;
+    } finally {
+      button.removeAttribute("aria-busy");
     }
   }
+  el("btn-locate").addEventListener("click", async () => {
+    if (await locate()) map.flyTo({ center: [state.point.lng, state.point.lat], zoom: 11 });
+  });
 
-  function renderReviews(placeId, data, box) {
-    let html = `<h4 class="reviews-title">${I18N.reviews_title}</h4>`;
-    if (data.average) {
-      html += `<div class="reviews-summary"><span class="place-card__rating">★ ${formatRating(data.average)}</span> <span class="muted">(${data.count})</span></div>`;
-    }
-    const reviews = data.reviews || [];
-    if (!reviews.length) {
-      html += `<p class="muted">${I18N.reviews_empty}</p>`;
-    } else {
-      html += `<ul class="reviews-list">${reviews.map((r) => `
-        <li class="review">
-          <strong>${escapeHtml(r.author)}</strong>
-          <span class="review-stars">${"★".repeat(r.rating)}${"☆".repeat(5 - r.rating)}</span>
-          <span class="review-date">${new Date(r.created_at).toLocaleDateString()}</span>
-          ${r.text ? `<p class="review-text">${escapeHtml(r.text)}</p>` : ""}
-        </li>`).join("")}</ul>`;
-    }
-    if (isAuth) {
-      const myRating = data.my_review ? data.my_review.rating : 0;
-      html += `
-        <div class="review-form" id="review-form">
-          <p class="review-form__label">${data.my_review ? I18N.review_yours : I18N.review_leave}</p>
-          <div class="review-stars" id="review-stars" data-rating="${myRating}">
-            ${[1, 2, 3, 4, 5].map((n) => `<button class="star" data-star="${n}" title="${n}/5">${n <= myRating ? "★" : "☆"}</button>`).join("")}
-          </div>
-          <textarea class="review-textarea" id="review-text" rows="3" placeholder="${escapeHtml(I18N.review_text_placeholder)}">${data.my_review && data.my_review.text ? escapeHtml(data.my_review.text) : ""}</textarea>
-          <button class="btn ochre review-submit" id="review-submit">${I18N.review_submit}</button>
-          <p class="review-status" id="review-status"></p>
-        </div>`;
-    } else {
-      html += `<p class="muted"><a href="/users/login/">${I18N.review_logged_in_need}</a></p>`;
-    }
-    box.innerHTML = html;
-    const starsEl = box.querySelector("#review-stars");
-    if (starsEl) {
-      starsEl.querySelectorAll(".star").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const val = parseInt(btn.dataset.star, 10);
-          starsEl.dataset.rating = val;
-          starsEl.querySelectorAll(".star").forEach((s) => {
-            s.textContent = parseInt(s.dataset.star, 10) <= val ? "★" : "☆";
-          });
-        });
-      });
-    }
-    const submitBtn = box.querySelector("#review-submit");
-    if (submitBtn) {
-      submitBtn.addEventListener("click", () => postReview(placeId, starsEl, box));
-    }
+  map.on("click", (event) => {
+    if (event.originalEvent.target !== map.getCanvas()) return; // клик по маркеру или кнопке
+    if (state.point) setPoint(null);
+    else setPoint({ lat: event.lngLat.lat, lng: event.lngLat.lng });
+  });
+
+  /* ---------- линии маршрутов ---------- */
+  let routeVersion = 0;
+
+  function clearRoute() {
+    routeVersion += 1;
+    state.routeMarkers.forEach((m) => m.remove());
+    state.routeMarkers = [];
+    if (map.getLayer("route")) map.removeLayer("route");
+    if (map.getSource("route")) map.removeSource("route");
   }
 
-  async function postReview(placeId, starsEl, box) {
-    const rating = parseInt(starsEl.dataset.rating, 10);
-    if (!rating || rating < 1 || rating > 5) return;
-    const text = (box.querySelector("#review-text") || {}).value || "";
-    const statusEl = box.querySelector("#review-status");
+  async function drawLines(lines) {
+    const version = routeVersion;
+    await mapReady;
+    if (version !== routeVersion) return;
+    const data = {
+      type: "FeatureCollection",
+      features: lines.map((coordinates) => ({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates } })),
+    };
+    const source = map.getSource("route");
+    if (source) {
+      source.setData(data);
+      return;
+    }
+    map.addSource("route", { type: "geojson", data });
+    map.addLayer({
+      id: "route", type: "line", source: "route",
+      layout: { "line-cap": "round", "line-join": "round" },
+      paint: { "line-color": "#a4571c", "line-width": 5, "line-opacity": 0.85 },
+    });
+  }
+
+  function fitTo(points) {
+    const bounds = new sdk.LngLatBounds();
+    points.forEach((p) => bounds.extend(Array.isArray(p) ? p : [p.lng, p.lat]));
+    const mobile = innerWidth <= 860;
+    map.fitBounds(bounds, {
+      maxZoom: 13,
+      padding: mobile ? { top: 110, bottom: page.clientHeight * 0.6, left: 30, right: 80 } : { top: 80, bottom: 60, left: 430, right: 110 },
+    });
+  }
+
+  /* Маршрут через точки: сразу прямыми, затем по дорогам, когда ответит сервер. */
+  async function drawPath(points) {
+    clearRoute();
+    const version = routeVersion;
+    points.forEach((p, i) => {
+      if (!p.label) return;
+      const node = document.createElement("div");
+      node.className = "route-dot";
+      node.textContent = p.label;
+      state.routeMarkers.push(new sdk.Marker({ element: node, offset: [16, -16] }).setLngLat([p.lng, p.lat]).addTo(map));
+    });
+    fitTo(points);
+    await drawLines(points.slice(1).map((p, i) => [[points[i].lng, points[i].lat], [p.lng, p.lat]]));
     try {
-      const resp = await fetch(`/api/places/${placeId}/reviews/`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "X-CSRFToken": getCsrfToken() },
-        body: JSON.stringify({ rating, text }),
-      });
-      if (!resp.ok) throw new Error(resp.status);
-      if (statusEl) statusEl.textContent = I18N.review_saved;
-      loadReviews(placeId);
-    } catch (err) {
-      if (statusEl) statusEl.textContent = I18N.review_fail;
+      const path = await Kuh.getJson(`/api/route/path/?points=${points.map((p) => `${p.lat},${p.lng}`).join(";")}`);
+      if (version === routeVersion && path.source === "osrm") drawLines(path.legs.map((leg) => leg.coordinates));
+    } catch { /* остаются прямые линии */ }
+  }
+
+  /* ---------- рядом ---------- */
+  async function openNear() {
+    const origin = state.point || map.getCenter();
+    const data = await request("near", `/api/route/simple/?lat=${origin.lat}&lng=${origin.lng}&limit=8`);
+    if (!data) return;
+    const ids = data.points.map((p) => p.id).join(",");
+    panelBody.innerHTML = `<h2>${esc(T.near_title)}</h2>
+      ${data.points.length ? `<ol class="list">${data.points.map((p, i) => `
+        <li><button type="button" class="row" data-place="${p.id}"><span class="num">${i + 1}</span><span class="grow">${esc(p.name)}</span>
+        <small>${number.format(p.distance_from_start_km)} ${esc(T.km)}</small></button></li>`).join("")}</ol>
+        <div class="panel__actions"><a class="btn ochre wide" href="/plan/?start=${origin.lat.toFixed(4)},${origin.lng.toFixed(4)}&must=${ids}">${icon("route")}${esc(T.plan_these)}</a></div>`
+      : `<p>${esc(T.no_places)}</p>`}`;
+    if (data.points.length) fitTo([origin, ...data.points]);
+  }
+
+  /* ---------- готовые маршруты ---------- */
+  async function openRoutes() {
+    const routes = await request("routes", "/api/routes/");
+    if (!routes) return;
+    panelBody.innerHTML = `<h2>${esc(T.routes_title)}</h2>
+      ${routes.length ? `<ul class="list">${routes.map((r) => `
+        <li><button type="button" class="row" data-route="${r.id}"><span class="grow">${esc(r.name)}</span>
+        <small>${r.duration_days} ${esc(T.days)}</small></button></li>`).join("")}</ul>` : `<p>${esc(T.route_empty)}</p>`}
+      <div class="panel__actions"><a class="btn ochre wide" href="/plan/">${icon("route")}${esc(T.own_plan)}</a></div>`;
+  }
+
+  async function openRoute(id) {
+    const route = await request("routes", `/api/routes/${id}/`);
+    if (!route) return;
+    let n = 0;
+    const stops = route.days.flatMap((d) => d.stops);
+    panelBody.innerHTML = `
+      <h2>${esc(route.name)}</h2>
+      <div class="panel__meta">${esc([route.region, `${route.duration_days} ${T.days}`, `${route.stops_count} ${T.points_noun}`].filter(Boolean).join(" · "))}</div>
+      <p>${esc(route.description)}</p>
+      ${route.days.map((d) => `<h3>${esc(T.day_label)} ${d.day}</h3><ol class="list">${d.stops.map((s) => `
+        <li><button type="button" class="row" data-place="${s.place_id}"><span class="num">${++n}</span><span class="grow">${esc(s.place_name)}</span>
+        ${s.minutes ? `<small>${s.minutes} ${esc(T.min)}</small>` : ""}</button></li>`).join("")}</ol>`).join("")}
+      <div class="panel__actions">
+        <a class="btn" href="/plan/?fixed=${stops.map((s) => s.place_id).join(",")}&days=${route.duration_days}&return=0&start=${stops[0] ? `${stops[0].lat},${stops[0].lng}` : ""}">${esc(T.edit_plan)}</a>
+        <a class="btn ghost" href="/api/routes/${route.id}/gpx/" download>${esc(T.gpx)}</a>
+      </div>`;
+    if (stops.length > 1) drawPath(stops.map((s, i) => ({ lat: s.lat, lng: s.lng, label: String(i + 1) })));
+  }
+
+  /* ---------- навигация до места ---------- */
+  async function navigateTo(place) {
+    // Раньше без выбранной точки маршрут молча строился от центра карты.
+    if (!state.point && !(await locate())) {
+      Kuh.toast(T.pick_start);
+      return;
     }
+    const { point } = state;
+    const data = await request("nav", `/api/route/navigation/?start=${point.lat},${point.lng}&end=${place.lat},${place.lng}&profile=${state.navProfile}`);
+    if (!data) return;
+    const hours = Math.floor(data.duration_min / 60);
+    const time = [hours && `${hours} ${T.h}`, `${data.duration_min % 60} ${T.min}`].filter(Boolean).join(" ");
+    const profiles = [["driving", T.nav_driving], ["foot", T.nav_foot], ["bike", T.nav_bike]];
+    panelBody.innerHTML = `
+      <h2>${esc(place.name)}</h2>
+      <div class="nav-profiles" role="group" aria-label="${esc(T.nav_transport)}">${profiles.map(([code, name]) => `<button type="button" data-profile="${code}" aria-pressed="${code === state.navProfile}">${esc(name)}</button>`).join("")}</div>
+      <p class="nav-result">${esc(time)} · ${number.format(data.distance_km)} ${esc(T.km)}</p>
+      ${data.source === "fallback" ? `<p>${esc(T.nav_fallback)}</p>` : `<p class="muted"><small>OSRM · © OpenStreetMap</small></p>`}
+      <div class="panel__actions">
+        <a class="btn ghost" href="geo:${place.lat},${place.lng}?q=${place.lat},${place.lng}(${encodeURIComponent(place.name)})">${esc(T.open_app)}</a>
+        <button type="button" class="btn ghost" data-place="${place.id}">${esc(T.back)}</button>
+      </div>`;
+    panelBody.querySelectorAll("[data-profile]").forEach((button) => button.addEventListener("click", () => {
+      state.navProfile = button.dataset.profile;
+      navigateTo(place);
+    }));
+    drawLines([data.geometry.coordinates]);
+    fitTo(data.geometry.coordinates);
   }
 
-  function getCsrfToken() {
-    const name = "csrftoken";
-    const match = document.cookie.match(new RegExp(`${name}=([^;]+)`));
-    return match ? match[1] : "";
-  }
+  panelBody.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-place], [data-route]");
+    if (!button) return;
+    if (button.dataset.place) openPlace(Number(button.dataset.place), true);
+    else openRoute(button.dataset.route);
+  });
 
-  /* ---------- 3D-рельеф (задача 5) ---------- */
-  const btn3d = document.getElementById("btn-3d");
-  btn3d.addEventListener("click", () => {
+  /* ---------- рельеф ---------- */
+  el("btn-3d").addEventListener("click", async (event) => {
+    const button = event.currentTarget;
     state.is3d = !state.is3d;
-    btn3d.classList.toggle("active", state.is3d);
-    if (state.is3d) {
-      map.setTerrain({ source: terrainSourceId, exaggeration: 1.2 });
-      map.easeTo({ pitch: 60, zoom: Math.max(map.getZoom(), 10.5) });
-    } else {
+    button.setAttribute("aria-pressed", state.is3d);
+    await mapReady;
+    if (!state.is3d) {
       map.setTerrain(null);
       map.easeTo({ pitch: 0 });
-    }
-  });
-
-  /* ---------- простые маршруты (Этап 3, задача 1) ---------- */
-  const btnRoute = document.getElementById("btn-route");
-  const routePanel = document.getElementById("route-panel");
-  const routeList = document.getElementById("route-list");
-  const routeTotal = document.getElementById("route-total");
-  let routeSourceId = null;
-
-  async function loadSimpleRoute() {
-    try {
-      const origin = state.userPoint || map.getCenter();
-      const url = new URL("/api/route/simple/", window.location.origin);
-      url.searchParams.set("lat", origin.lat);
-      url.searchParams.set("lng", origin.lng);
-      url.searchParams.set("limit", "5");
-
-      const resp = await fetch(url, { headers: { Accept: "application/json" } });
-      if (!resp.ok) throw new Error(resp.status);
-      const data = await resp.json();
-      renderRoute(data);
-    } catch (err) {
-      console.error("loadSimpleRoute:", err);
-    }
-  }
-
-  function renderRoute(data) {
-    if (routeSourceId) {
-      map.removeLayer(routeSourceId);
-      map.removeSource(routeSourceId);
-      routeSourceId = null;
-    }
-    routePanel.hidden = true;
-    routeList.innerHTML = "";
-
-    const pts = data.points || [];
-    if (!pts.length) {
-      routeTotal.textContent = I18N.route_empty;
-      routeTotal.hidden = false;
-      routePanel.hidden = false;
       return;
     }
-
-    const coords = [[data.start.lng, data.start.lat], ...pts.map((p) => [p.lng, p.lat])];
-    routeSourceId = "route-line";
-    map.addSource(routeSourceId, {
-      type: "geojson",
-      data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: coords } },
-    });
-    map.addLayer({
-      id: routeSourceId,
-      type: "line",
-      source: routeSourceId,
-      layout: { "line-cap": "round", "line-join": "round" },
-      paint: { "line-color": "#1a2740", "line-width": 3, "line-dasharray": [1, 0.75] },
-    });
-
-    pts.forEach((p, i) => {
-      const li = document.createElement("li");
-      li.className = "route-list__item";
-      li.innerHTML = `
-        <span class="route-list__num">${i + 1}</span>
-        <span class="route-list__name">${escapeHtml(p.name)}</span>
-        <span class="route-list__dist">${formatter.format(p.distance_from_start_km)} ${I18N.km}</span>`;
-      li.addEventListener("click", () => openPlaceCard(p.id));
-      routeList.appendChild(li);
-    });
-
-    routeTotal.textContent = `${I18N.route_total}: ${formatter.format(data.total_km)} ${I18N.km} · ${I18N.route_hint}`;
-    routeTotal.hidden = false;
-    routePanel.hidden = false;
-  }
-
-  btnRoute.addEventListener("click", () => {
-    if (!routePanel.hidden && routeSourceId) {
-      routePanel.hidden = true;
-      if (routeSourceId) {
-        map.removeLayer(routeSourceId);
-        map.removeSource(routeSourceId);
-        routeSourceId = null;
-      }
-      return;
-    }
-    loadSimpleRoute();
-  });
-
-  document.getElementById("route-close").addEventListener("click", () => {
-    routePanel.hidden = true;
-    if (routeSourceId) {
-      map.removeLayer(routeSourceId);
-      map.removeSource(routeSourceId);
-      routeSourceId = null;
-    }
-  });
-
-  /* ---------- готовые многодневные маршруты (Этап 3, задача 2) ---------- */
-  const btnRoutes = document.getElementById("btn-routes");
-  const routesPanel = document.getElementById("routes-panel");
-  const routesList = document.getElementById("routes-list");
-  const routesDetail = document.getElementById("routes-detail");
-  let multidayLineId = null;
-
-  function drawMultidayLine(coords) {
-    if (multidayLineId) {
-      map.removeLayer(multidayLineId);
-      map.removeSource(multidayLineId);
-      multidayLineId = null;
-    }
-    if (!coords.length) return;
-    multidayLineId = "multiday-line";
-    map.addSource(multidayLineId, {
-      type: "geojson",
-      data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: coords } },
-    });
-    map.addLayer({
-      id: multidayLineId,
-      type: "line",
-      source: multidayLineId,
-      layout: { "line-cap": "round", "line-join": "round" },
-      paint: { "line-color": "#c98a2c", "line-width": 4 },
-    });
-  }
-
-  async function loadMultiRoutes() {
-    try {
-      const resp = await fetch("/api/routes/", { headers: { Accept: "application/json" } });
-      if (!resp.ok) throw new Error(resp.status);
-      const routes = await resp.json();
-      routesList.innerHTML = "";
-      if (!routes.length) {
-        routesList.innerHTML = `<li class="route-list__item">${I18N.route_empty}</li>`;
-      }
-      routes.forEach((r) => {
-        const li = document.createElement("li");
-        li.className = "route-list__item";
-        li.innerHTML = `
-          <span class="route-list__name">${escapeHtml(r.name)}</span>
-          <span class="route-list__dist">${r.duration_days} ${I18N.days} · ${r.stops_count} ${I18N.points_noun}</span>`;
-        li.addEventListener("click", () => openMultiRoute(r.id));
-        routesList.appendChild(li);
+    if (!map.getSource(TERRAIN)) {
+      map.addSource(TERRAIN, {
+        type: "raster-dem",
+        url: `https://api.maptiler.com/tiles/terrain-rgb-v2/tiles.json?key=${encodeURIComponent(apiKey)}`,
       });
-      routesDetail.hidden = true;
-      routesPanel.hidden = false;
-    } catch (err) {
-      console.error("loadMultiRoutes:", err);
     }
+    map.setTerrain({ source: TERRAIN, exaggeration: 1.2 });
+    map.easeTo({ pitch: 60, zoom: Math.max(map.getZoom(), 10.5) });
+  });
+
+  /* ---------- поиск ---------- */
+  const searchInput = el("search-input");
+  const searchResults = el("search-results");
+  // «Хисор», «Ҳисор» и «Hisor» должны находиться одинаково легко.
+  const FOLD = { ғ: "г", ӣ: "и", қ: "к", ӯ: "у", ҳ: "х", ҷ: "ч", ё: "е", й: "и" };
+  const fold = (text) => text.toLowerCase().replace(/[ғӣқӯҳҷёй]/g, (c) => FOLD[c]);
+  let active = -1;
+
+  function closeSearch() {
+    searchResults.hidden = true;
+    searchInput.setAttribute("aria-expanded", "false");
+    active = -1;
   }
-
-  async function openMultiRoute(id) {
-    try {
-      const resp = await fetch(`/api/routes/${id}/`, { headers: { Accept: "application/json" } });
-      if (!resp.ok) throw new Error(resp.status);
-      const r = await resp.json();
-      renderMultiRoute(r);
-    } catch (err) {
-      console.error("openMultiRoute:", err);
-    }
-  }
-
-  function renderMultiRoute(r) {
-    const coords = [];
-    r.days.forEach((d) => d.stops.forEach((s) => coords.push([s.lng, s.lat])));
-    drawMultidayLine(coords);
-
-    const daysHtml = r.days
-      .map(
-        (d) => `
-        <li class="multiday-day">
-          <h4>${I18N.day_label} ${d.day}</h4>
-          <ol class="route-list">
-            ${d.stops
-              .map(
-                (s) => `
-                <li class="route-list__item" data-place="${s.place_id}">
-                  <span class="route-list__num">${s.order + 1}</span>
-                  <span class="route-list__name">${escapeHtml(s.place_name)}</span>
-                  <span class="route-list__dist">${s.minutes ? `${formatter.format(s.minutes)} ${I18N.min}` : ""}</span>
-                </li>`,
-              )
-              .join("")}
-          </ol>
-        </li>`,
-      )
-      .join("");
-
-    routesDetail.innerHTML = `
-      <h4 class="multiday-title">${escapeHtml(r.name)}</h4>
-      <p class="multiday-region">${escapeHtml(r.region || "")} · ${r.duration_days} ${I18N.days}</p>
-      <ul class="multiday-list">${daysHtml}</ul>`;
-    routesDetail.hidden = false;
-    routesPanel.hidden = false;
-
-    routesDetail.querySelectorAll("[data-place]").forEach((el) => {
-      el.addEventListener("click", () => openPlaceCard(el.dataset.place));
-    });
-  }
-
-  btnRoutes.addEventListener("click", () => {
-    if (!routesPanel.hidden) {
-      routesPanel.hidden = true;
-      drawMultidayLine([]);
+  function renderSearch() {
+    const needle = fold(searchInput.value.trim());
+    if (!needle) {
+      closeSearch();
       return;
     }
-    loadMultiRoutes();
-  });
-
-  document.getElementById("routes-close").addEventListener("click", () => {
-    routesPanel.hidden = true;
-    drawMultidayLine([]);
-  });
-
-  /* ---------- навигация по дорогам/тропам через OSRM (Этап 3, задача 3) ---------- */
-  const navPanel = document.getElementById("nav-panel");
-  const navInfo = document.getElementById("nav-info");
-  const navProfile = document.getElementById("nav-profile");
-  let navSourceId = null;
-  let navigationDestination = null;
-
-  function drawNavLine(coords) {
-    if (navSourceId) {
-      map.removeLayer(navSourceId);
-      map.removeSource(navSourceId);
-      navSourceId = null;
-    }
-    if (!coords.length) return;
-    navSourceId = "nav-line";
-    map.addSource(navSourceId, {
-      type: "geojson",
-      data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: coords } },
-    });
-    map.addLayer({
-      id: navSourceId,
-      type: "line",
-      source: navSourceId,
-      layout: { "line-cap": "round", "line-join": "round" },
-      paint: { "line-color": "#24365a", "line-width": 4 },
-    });
+    const found = state.places.filter((p) => (p.names || [p.name]).some((n) => fold(n).includes(needle))).slice(0, 8);
+    active = -1;
+    searchResults.innerHTML = found.length
+      ? found.map((p) => `<li role="option" data-id="${p.id}">${esc(p.name)}<small>${esc(p.category)}</small></li>`).join("")
+      : `<li class="muted">${esc(T.search_empty)}</li>`;
+    searchResults.hidden = false;
+    searchInput.setAttribute("aria-expanded", "true");
   }
-
-  async function loadNavigation(endLat, endLng) {
-    const origin = state.userPoint || map.getCenter();
-    navigationDestination = { lat: endLat, lng: endLng };
-    try {
-      const url = new URL("/api/route/navigation/", window.location.origin);
-      url.searchParams.set("start", `${origin.lat},${origin.lng}`);
-      url.searchParams.set("end", `${endLat},${endLng}`);
-      url.searchParams.set("profile", navProfile.value);
-      const resp = await fetch(url, { headers: { Accept: "application/json" } });
-      if (!resp.ok) throw new Error(resp.status);
-      const data = await resp.json();
-      drawNavLine(data.geometry.coordinates);
-      const fallbackNote = data.source === "fallback" ? ` (${I18N.nav_fallback})` : "";
-      navInfo.innerHTML = `
-        <p><strong>${formatter.format(data.distance_km)} ${I18N.km}</strong> · ${formatter.format(data.duration_min)} ${I18N.min}${escapeHtml(fallbackNote)}</p>`;
-      navPanel.hidden = false;
-    } catch (err) {
-      console.error("loadNavigation:", err);
-    }
+  function pick(item) {
+    if (!item?.dataset.id) return;
+    closeSearch();
+    searchInput.value = "";
+    searchInput.blur();
+    openPlace(Number(item.dataset.id), true);
   }
-
-  navProfile.addEventListener("change", () => {
-    if (navigationDestination) {
-      loadNavigation(navigationDestination.lat, navigationDestination.lng);
+  searchInput.addEventListener("input", renderSearch);
+  searchInput.addEventListener("focus", renderSearch);
+  searchInput.addEventListener("keydown", (event) => {
+    const items = [...searchResults.querySelectorAll("[data-id]")];
+    if (event.key === "Escape") closeSearch();
+    else if (event.key === "Enter") pick(items[Math.max(active, 0)]);
+    else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      if (!items.length) return;
+      active = (active + (event.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+      items.forEach((item, i) => item.setAttribute("aria-selected", i === active));
+      items[active].scrollIntoView({ block: "nearest" });
     }
   });
+  searchResults.addEventListener("mousedown", (event) => event.preventDefault()); // не терять фокус до клика
+  searchResults.addEventListener("click", (event) => pick(event.target.closest("li")));
+  searchInput.addEventListener("blur", closeSearch);
 
-  document.getElementById("nav-close").addEventListener("click", () => {
-    navPanel.hidden = true;
-    drawNavLine([]);
-    navigationDestination = null;
-  });
+  /* ---------- офлайн-регионы ---------- */
+  const OFFLINE = "kuh.offline.v1.";
+  const PAGES_CACHE = "kuh-pages-v1";
+  const DATA_CACHE = "kuh-data-v1";
 
-  /* ---------- офлайн-режим (Этап 6) ---------- */
-  const OFFLINE_PREFIX = "kuh.offline.v1.";
-  const btnOffline = document.getElementById("btn-offline");
-  const offlinePanel = document.getElementById("offline-panel");
-  const offlineRegions = document.getElementById("offline-regions");
-  const offlineCacheInfo = document.getElementById("offline-cache-info");
-  const offlineBadge = document.getElementById("offline-badge");
-
-  function offlineSaved() {
+  function savedRegions() {
     const saved = [];
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
-      if (key && key.startsWith(OFFLINE_PREFIX)) {
-        try {
-          saved.push(JSON.parse(localStorage.getItem(key)));
-        } catch { /* ignore */ }
-      }
+      if (!key.startsWith(OFFLINE)) continue;
+      try {
+        saved.push(JSON.parse(localStorage.getItem(key)));
+      } catch { /* повреждённая запись */ }
     }
     return saved;
   }
 
-  function offlineCachedPlaces() {
-    return offlineSaved().flatMap((b) => b.places || []);
-  }
-
-  function updateOfflineBadge() {
-    const saved = offlineSaved();
-    if (saved.length) {
-      const names = saved.map((b) => b.region.name).join(", ");
-      offlineBadge.textContent = `${I18N.offline_cached}: ${names}`;
-      offlineBadge.hidden = false;
-    } else {
-      offlineBadge.hidden = true;
+  /* Сохраняем данные, страницы мест и фото региона. Карту отдельно не выкачиваем:
+     условия MapTiler это запрещают, но просмотренные участки остаются в кэше сами. */
+  async function saveRegion(id) {
+    const bundle = await Kuh.getJson(`/api/offline/regions/${id}/`);
+    localStorage.setItem(OFFLINE + bundle.region.code, JSON.stringify(bundle));
+    if (!("caches" in window)) return;
+    const pages = await caches.open(PAGES_CACHE);
+    const data = await caches.open(DATA_CACHE);
+    // Без cookies, чтобы в сохранённые страницы не попало имя пользователя.
+    const options = { credentials: "omit", headers: { "Accept-Language": lang } };
+    const put = async (cache, url) => {
+      const response = await fetch(url, options);
+      if (response.ok) await cache.put(new URL(url, location.origin).pathname, response);
+    };
+    for (const place of bundle.places) {
+      await Promise.allSettled([
+        put(pages, place.url),
+        put(data, `/api/places/${place.id}/`),
+        ...place.photos.map((photo) => put(data, new URL(photo.url, location.origin).pathname)),
+      ]);
     }
-    return saved;
   }
 
-  async function downloadRegion(region) {
+  async function removeRegion(code) {
+    const bundle = savedRegions().find((b) => b.region.code === code);
+    localStorage.removeItem(OFFLINE + code);
+    if (!bundle || !("caches" in window)) return;
+    const pages = await caches.open(PAGES_CACHE);
+    const data = await caches.open(DATA_CACHE);
+    for (const place of bundle.places) {
+      await pages.delete(`/places/${place.id}/`);
+      await data.delete(`/api/places/${place.id}/`);
+      for (const photo of place.photos) await data.delete(new URL(photo.url, location.origin).pathname);
+    }
+  }
+
+  async function openOffline() {
+    openPanel("offline", `<h2>${esc(T.offline_btn)}</h2><p>${esc(T.offline_hint)}</p><ul class="list" id="offline-list"><li class="muted">${esc(T.loading)}</li></ul>`);
+    const saved = savedRegions();
+    let regions;
     try {
-      const resp = await fetch(`/api/offline/regions/${region.id}/`, { headers: { Accept: "application/json" } });
-      if (!resp.ok) throw new Error(resp.status);
-      const bundle = await resp.json();
-      localStorage.setItem(OFFLINE_PREFIX + region.code, JSON.stringify(bundle));
-      precacheRegionTiles(bundle).catch(() => {});
-      renderOffline();
-    } catch (err) {
-      console.error("downloadRegion:", err);
-    }
-  }
-
-  async function precacheRegionTiles(bundle) {
-    if (!bundle.bounds || !apiKey || typeof caches === "undefined") return;
-    const cache = await caches.open(`kuh.tiles.${bundle.region.code}`);
-    const { lat_min, lat_max, lng_min, lng_max } = bundle.bounds;
-    const zoomLevels = [5, 8, 10];
-    for (const z of zoomLevels) {
-      const x1 = Math.floor(((lng_min + 180) / 360) * 2 ** z);
-      const x2 = Math.floor(((lng_max + 180) / 360) * 2 ** z);
-      const y1 = Math.floor(((1 - Math.log(Math.tan((lat_max * Math.PI) / 180) + 1 / Math.cos((lat_max * Math.PI) / 180)) / Math.PI) / 2) * 2 ** z);
-      const y2 = Math.floor(((1 - Math.log(Math.tan((lat_min * Math.PI) / 180) + 1 / Math.cos((lat_min * Math.PI) / 180)) / Math.PI) / 2) * 2 ** z);
-      for (let x = Math.min(x1, x2); x <= Math.max(x1, x2); x++) {
-        for (let y = Math.min(y1, y2); y <= Math.max(y1, y2); y++) {
-          const url = `https://api.maptiler.com/maps/streets-v2/${z}/${x}/${y}.png?key=${apiKey}`;
-          try { await cache.add(url); } catch { /* пропускаем недоступный тайл */ }
-        }
-      }
-    }
-  }
-
-  function removeRegion(code) {
-    localStorage.removeItem(OFFLINE_PREFIX + code);
-    renderOffline();
-  }
-
-  function renderOffline() {
-    const saved = updateOfflineBadge();
-    if (saved.length) {
-      const names = saved.map((b) => `${b.region.name} (${b.places.length} ${I18N.offline_places})`).join(", ");
-      offlineCacheInfo.textContent = names;
-      offlineCacheInfo.hidden = false;
-    } else {
-      offlineCacheInfo.hidden = true;
-    }
-    if (offlinePanel.hidden) return;
-
-    offlineRegions.innerHTML = "";
-    fetch("/api/offline/regions/", { headers: { Accept: "application/json" } })
-      .then((resp) => resp.json())
-      .catch(() => [])
-      .then((regions) => {
-        if (!regions.length) {
-          offlineRegions.innerHTML = `<li class="route-list__item muted">${I18N.offline_empty}</li>`;
-          return;
-        }
-        regions.forEach((r) => {
-          const li = document.createElement("li");
-          li.className = "route-list__item";
-          const isSaved = saved.some((b) => b.region.code === r.code);
-          li.innerHTML = `
-            <span class="route-list__name">${escapeHtml(r.name)} · ${r.places_count} ${I18N.offline_places}</span>`;
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "btn small " + (isSaved ? "ghost" : "ochre");
-          btn.textContent = isSaved ? I18N.offline_remove : `${I18N.offline_download} ${isSaved ? "" : "↧"}`;
-          btn.addEventListener("click", () => {
-            if (isSaved) {
-              removeRegion(r.code);
-            } else {
-              btn.textContent = I18N.offline_downloading;
-              downloadRegion(r).then(() => {
-                if (btn.isConnected) btn.textContent = I18N.offline_saved_ok;
-              });
-            }
-          });
-          li.appendChild(btn);
-          offlineRegions.appendChild(li);
-        });
-      });
-  }
-
-  btnOffline.addEventListener("click", () => {
-    if (!offlinePanel.hidden) {
-      offlinePanel.hidden = true;
-      return;
-    }
-    offlinePanel.hidden = false;
-    renderOffline();
-  });
-
-  document.getElementById("offline-close").addEventListener("click", () => {
-    offlinePanel.hidden = true;
-  });
-
-  if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("/static/js/sw.js").catch(() => {});
-  }
-
-  window.addEventListener("offline", () => {
-    offlinePanel.hidden = true;
-    loadPlaces();
-  });
-  window.addEventListener("online", () => {
-    loadPlaces();
-  });
-
-  /* ---------- вспомогательное ---------- */
-  function parseStrings() {
-    const node = document.getElementById("i18n-strings");
-    try {
-      return node ? JSON.parse(node.textContent) : {};
+      regions = await Kuh.getJson("/api/offline/regions/");
     } catch {
-      return {};
+      regions = saved.map((b) => b.region);
     }
+    if (state.panel !== "offline") return;
+    el("offline-list").innerHTML = regions.length ? regions.map((r) => {
+      const has = saved.some((b) => b.region.code === r.code);
+      return `<li><span>${esc(r.name)}<br><small>${esc(T.offline_places)}: ${r.places_count}</small></span>
+        <button type="button" class="btn small ${has ? "ghost" : "ochre"}" data-region="${r.id}" data-code="${esc(r.code)}" data-saved="${has ? 1 : ""}">${esc(has ? T.offline_remove : T.offline_download)}</button></li>`;
+    }).join("") : `<li class="muted">${esc(T.offline_empty)}</li>`;
+    el("offline-list").addEventListener("click", async (event) => {
+      const button = event.target.closest("[data-region]");
+      if (!button) return;
+      button.disabled = true;
+      try {
+        if (button.dataset.saved) {
+          await removeRegion(button.dataset.code);
+        } else {
+          button.textContent = T.offline_downloading;
+          await saveRegion(button.dataset.region);
+          Kuh.toast(T.offline_saved_ok);
+        }
+      } catch (error) {
+        console.error("offline:", error);
+        Kuh.toast(error.name === "QuotaExceededError" ? T.offline_storage_full : T.request_error);
+      }
+      if (state.panel === "offline") openOffline();
+    });
   }
 
-  function formatRating(r) {
-    if (r == null) return "–";
-    return formatter.format(r);
+  /* ---------- кнопки панелей ---------- */
+  const openers = { near: openNear, routes: openRoutes, offline: openOffline };
+  for (const [mode, button] of Object.entries(panelButtons)) {
+    button.addEventListener("click", () => (state.panel === mode ? closePanel() : openers[mode]()));
   }
 
-  function escapeHtml(s) {
-    return String(s ?? "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
+  window.addEventListener("online", loadPlaces);
+
+  loadPlaces().then(() => {
+    const id = Number(new URLSearchParams(location.search).get("place"));
+    if (id) openPlace(id, true);
+  });
 })();

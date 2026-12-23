@@ -1,12 +1,30 @@
-from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import TestCase
-from django.urls import reverse
+import shutil
+import tempfile
+from importlib import import_module
+from io import BytesIO
+from unittest import mock
 
+from django.apps import apps
+from django.core.cache import cache
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase, override_settings
+from django.urls import reverse
+from PIL import Image
+
+from kuhiston import routing
+from kuhiston.testing import make_place
 from users.models import User
 
-from .models import Place, PlaceCategory, Region
+from .models import Place, PlaceCategory, PlacePhoto, Region, Review
+
+MEDIA = tempfile.mkdtemp(prefix="test-media-")
 
 
+def tearDownModule():
+    shutil.rmtree(MEDIA, ignore_errors=True)
+
+
+@override_settings(MEDIA_ROOT=MEDIA)
 class VolunteerPlaceAddTests(TestCase):
     def setUp(self):
         self.category = PlaceCategory.objects.create(
@@ -32,7 +50,7 @@ class VolunteerPlaceAddTests(TestCase):
             "latitude": "39.500000", "longitude": "67.600000",
             "opening_hours": "09:00–18:00", "entrance_fee": "25.00",
             "access_difficulty": Place.AccessDifficulty.EASY_WALK,
-            "recommended_seasons": '["весна", "осень"]',
+            "recommended_seasons": ["spring", "autumn"],
         }
 
     def test_only_volunteer_can_open_form(self):
@@ -55,6 +73,7 @@ class VolunteerPlaceAddTests(TestCase):
         self.assertEqual(place.added_by, self.volunteer)
         self.assertEqual(place.moderation_status, Place.ModerationStatus.PENDING)
         self.assertEqual(place.photos.count(), 1)
+        self.assertEqual(place.recommended_seasons, ["spring", "autumn"])
 
     def test_forbidden_content_is_not_published(self):
         self.client.login(username="test-volunteer", password="safe-pass-123")
@@ -70,3 +89,105 @@ class VolunteerPlaceAddTests(TestCase):
         place = Place.objects.get(name_ru="Тестовая крепость")
         self.client.logout()
         self.assertEqual(self.client.get(f"/api/places/{place.pk}/").status_code, 404)
+
+
+@override_settings(MEDIA_ROOT=MEDIA)
+class PhotoTests(TestCase):
+    def test_photo_is_resized_rotated_and_loses_metadata(self):
+        """EXIF хранит координаты съёмки — чужие снимки публикуем без него."""
+        exif = Image.Exif()
+        exif[0x0112] = 6  # повёрнуто на 90°
+        exif[0x010F] = "Camera"
+        buffer = BytesIO()
+        Image.new("RGB", (3000, 1500), "green").save(buffer, "JPEG", exif=exif)
+        photo = PlacePhoto.objects.create(
+            place=make_place(), image=SimpleUploadedFile("big.jpg", buffer.getvalue(), "image/jpeg"),
+        )
+        with Image.open(photo.image.path) as saved:
+            self.assertEqual(saved.size, (800, 1600))
+            self.assertFalse(dict(saved.getexif()))
+
+
+class ApiTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.addCleanup(cache.clear)
+        self.near = make_place("Ближнее", 38.5, 68.8)
+        self.far = make_place("Дальнее", 40.0, 70.0)
+
+    def test_places_sorted_by_distance(self):
+        data = self.client.get("/api/places/", {"lat": "39.9", "lng": "70"}).json()
+        self.assertEqual([p["id"] for p in data], [self.far.pk, self.near.pk])
+
+    def test_bad_coordinates_are_client_errors(self):
+        for url in ["/api/places/", f"/api/places/{self.near.pk}/", "/api/route/simple/", "/api/route/navigation/"]:
+            for lat in ["abc", "nan", "999"]:
+                with self.subTest(url=url, lat=lat):
+                    response = self.client.get(url, {"lat": lat, "lng": "68", "start_lat": lat, "start_lng": "68"})
+                    self.assertEqual(response.status_code, 400)
+
+    def test_list_query_count_does_not_grow(self):
+        with self.assertNumQueries(1):
+            self.client.get("/api/places/")
+
+    def test_route_path_survives_network_failure(self):
+        with mock.patch.object(routing, "_get_json", side_effect=OSError):
+            response = self.client.get("/api/route/path/", {"points": "38.5,68.8;40,70"})
+        self.assertEqual(response.json()["source"], "fallback")
+        self.assertEqual(self.client.get("/api/route/path/", {"points": "38.5,68.8"}).status_code, 400)
+
+
+class CatalogueTests(TestCase):
+    def setUp(self):
+        self.lake = make_place("Озеро Искандеркуль", category="nature", recommended_seasons=["summer"])
+        self.fort = make_place("Крепость Гиссар")
+        self.draft = make_place("Черновик", moderation_status="pending")
+
+    def found(self, **params):
+        return {p.pk for p in self.client.get("/places/", params).context["page"]}
+
+    def test_search_ignores_case_in_cyrillic(self):
+        """SQLite не умеет сравнивать кириллицу без учёта регистра."""
+        self.assertEqual(self.found(q="ИСКАНДЕР"), {self.lake.pk})
+        self.assertEqual(self.found(q="гиссар en"), {self.fort.pk})
+
+    def test_filters(self):
+        self.assertEqual(self.found(category="nature"), {self.lake.pk})
+        self.assertEqual(self.found(), {self.lake.pk, self.fort.pk})
+        self.assertEqual(self.found(page="abc"), {self.lake.pk, self.fort.pk})
+
+    def test_draft_page_is_hidden(self):
+        self.assertEqual(self.client.get(self.draft.get_absolute_url()).status_code, 404)
+
+    def test_user_text_is_escaped(self):
+        author = User.objects.create_user("author", password="x")
+        Review.objects.create(place=self.lake, author=author, rating=5, text="<script>alert(1)</script>")
+        page = self.client.get(self.lake.get_absolute_url())
+        self.assertNotContains(page, "<script>alert(1)")
+
+
+class ModerationAdminTests(TestCase):
+    def test_volunteer_with_admin_access_cannot_publish(self):
+        from django.contrib.auth.models import Permission
+
+        volunteer = User.objects.create_user("v", password="x", role=User.Role.VOLUNTEER, is_staff=True)
+        volunteer.user_permissions.set(Permission.objects.filter(content_type__app_label="places"))
+        place = make_place(moderation_status="pending")
+        self.client.force_login(volunteer)
+        page = self.client.get(f"/admin/places/place/{place.pk}/change/")
+        self.assertNotContains(page, 'name="moderation_status"')
+        self.assertNotContains(self.client.get("/admin/places/place/"), "form-0-moderation_status")
+        self.client.force_login(User.objects.create_superuser("boss", password="x"))
+        self.assertContains(self.client.get(f"/admin/places/place/{place.pk}/change/"), 'name="moderation_status"')
+
+
+class SeasonMigrationTests(TestCase):
+    def test_words_become_codes_and_back(self):
+        migration = import_module("places.migrations.0005_season_codes")
+        place = make_place(recommended_seasons=["весна", "Осень"])
+        migration.forwards(apps, None)
+        place.refresh_from_db()
+        self.assertEqual(place.recommended_seasons, ["spring", "autumn"])
+        migration.backwards(apps, None)
+        place.refresh_from_db()
+        self.assertEqual(place.recommended_seasons, ["весна", "осень"])

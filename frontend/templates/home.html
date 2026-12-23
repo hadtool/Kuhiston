@@ -1,78 +1,52 @@
 {% extends "base.html" %}
 {% load i18n static %}
 {% block title %}{{ brand_name }} — {% trans "Карта мест" %}{% endblock %}
-
+{% block body_class %}map-body{% endblock %}
 {% block extra_head %}
 <link rel="stylesheet" href="https://cdn.maptiler.com/maptiler-sdk-js/v2.5.1/maptiler-sdk.css">
-<link rel="stylesheet" href="{% static 'css/map.css' %}?v=2">
+<link rel="stylesheet" href="{% static 'css/map.css' %}">
 {% endblock %}
+{% block footer %}{% endblock %}
 
 {% block content %}
-<div id="map-page" data-maptiler-key="{{ maptiler_api_key }}" data-auth="{{ is_authenticated|yesno:'1,0' }}">
+<h1 class="visually-hidden">{% trans "Карта мест" %}</h1>
+<div id="map-page" data-maptiler-key="{{ maptiler_api_key }}" data-season="{{ current_season }}">
   <div id="map"></div>
 
   {% if not maptiler_api_key %}
-  <div id="map-notice">{% trans "Карта ещё не подключена: не задан ключ MapTiler в настройках." %}</div>
+  <div id="map-notice">{% trans "Карта ещё не подключена: не задан ключ MapTiler в настройках." %} <a href="{% url 'places:list' %}">{% trans "Открыть список мест" %}</a></div>
   {% endif %}
 
-  <div id="category-bar">
-    <button class="chip active" data-code="">{% trans "Все" %}</button>
-    {% for c in categories %}
-    <button class="chip" data-code="{{ c.code }}">{{ c.name }}</button>
-    {% endfor %}
+  <div id="map-top">
+    <div id="search">
+      <input type="search" id="search-input" placeholder="{% trans 'Найти место' %}" aria-label="{% trans 'Найти место' %}" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="search-results">
+      <ul id="search-results" role="listbox" hidden></ul>
+    </div>
+    <div id="category-bar">
+      <button type="button" class="chip" data-code="" aria-pressed="true">{% trans "Все" %}</button>
+      {% for c in categories %}<button type="button" class="chip" data-code="{{ c.code }}" aria-pressed="false"><svg class="icon"><use href="#i-{{ c.code }}"/></svg>{{ c.name }}</button>{% endfor %}
+    </div>
   </div>
 
   <div id="scene-actions">
-    <button id="btn-locate" title="{% trans 'Определить моё местоположение' %}">⌖</button>
-    <button id="btn-route" title="{% trans 'Маршрут' %}">🗺</button>
-    <button id="btn-routes" title="{% trans 'Готовые маршруты' %}">🎒</button>
-    <button id="btn-3d" title="{% trans '3D-рельеф' %}">🏔</button>
-    <button id="btn-offline" title="{% trans 'Офлайн-режим' %}">📶</button>
+    <button type="button" id="btn-locate"><svg class="icon"><use href="#i-locate"/></svg>{% trans "Где я" %}</button>
+    <button type="button" id="btn-near" aria-pressed="false"><svg class="icon"><use href="#i-near"/></svg>{% trans "Рядом" %}</button>
+    <button type="button" id="btn-routes" aria-pressed="false"><svg class="icon"><use href="#i-days"/></svg>{% trans "Маршруты" %}</button>
+    <button type="button" id="btn-3d" aria-pressed="false"><svg class="icon"><use href="#i-nature"/></svg>{% trans "Рельеф" %}</button>
+    <button type="button" id="btn-offline" aria-pressed="false"><svg class="icon"><use href="#i-offline"/></svg>{% trans "Офлайн" %}</button>
   </div>
 
   <div id="user-marker-hint" hidden>{% trans "Точка выбрана — нажмите ещё раз, чтобы убрать" %}</div>
 
-  <aside id="routes-panel" hidden>
-    <button class="place-card__close" id="routes-close">×</button>
-    <h3 class="route-panel__title">{% trans "Готовые маршруты" %}</h3>
-    <ul id="routes-list"></ul>
-    <div id="routes-detail" hidden></div>
+  <aside class="panel" id="panel" aria-live="polite" hidden>
+    <button type="button" class="panel__close" id="panel-close" aria-label="{% trans 'Закрыть' %}"><svg class="icon"><use href="#i-x"/></svg></button>
+    <div id="panel-body"></div>
   </aside>
-
-  <aside id="route-panel" hidden>
-    <button class="place-card__close" id="route-close">×</button>
-    <h3 class="route-panel__title">{% trans "Ближайшие места" %}</h3>
-    <ol class="route-list" id="route-list"></ol>
-    <div class="route-panel__total" id="route-total" hidden></div>
-  </aside>
-
-  <aside id="nav-panel" hidden>
-    <button class="place-card__close" id="nav-close">×</button>
-    <h3 class="route-panel__title">{% trans "Маршрут" %}</h3>
-    <label class="nav-profile" for="nav-profile">{% trans "Способ передвижения" %}
-      <select id="nav-profile">
-        <option value="driving">{% trans "На автомобиле" %}</option>
-        <option value="foot">{% trans "Пешком" %}</option>
-        <option value="bike">{% trans "На велосипеде" %}</option>
-      </select>
-    </label>
-    <div id="nav-info"></div>
-  </aside>
-
-  <aside id="offline-panel" hidden>
-    <button class="place-card__close" id="offline-close">×</button>
-    <h3 class="route-panel__title">{% trans "Офлайн-режим" %}</h3>
-    <p class="route-panel__hint">{% trans "Скачайте карту и данные региона — они будут доступны без интернета." %}</p>
-    <div id="offline-cache-info" class="offline-cache-info" hidden></div>
-    <ul id="offline-regions" class="route-list"></ul>
-  </aside>
-
-  <div id="offline-badge" hidden></div>
-
-  <aside id="place-card" hidden></aside>
 </div>
 
-{{ js_strings|json_script:"i18n-strings" }}
+{{ js_strings|json_script:"page-strings" }}
+{% endblock %}
+{% block scripts %}
 <script src="https://cdn.maptiler.com/maptiler-sdk-js/v2.5.1/maptiler-sdk.umd.min.js"></script>
-<script src="{% static 'js/map.js' %}?v=3" defer></script>
+<script src="{% static 'js/map.js' %}"></script>
 {% endblock %}

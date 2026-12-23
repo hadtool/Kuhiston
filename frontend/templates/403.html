@@ -1,0 +1,5 @@
+{% extends "_error.html" %}
+{% load i18n %}
+{% block title %}{% trans "Нет доступа" %} — {{ brand_name }}{% endblock %}
+{% block error_title %}{% trans "Нет доступа" %}{% endblock %}
+{% block error_text %}{{ exception|default:"" }}{% endblock %}

@@ -1,0 +1,5 @@
+{% extends "_error.html" %}
+{% load i18n %}
+{% block title %}{% trans "Страница не найдена" %} — {{ brand_name }}{% endblock %}
+{% block error_title %}{% trans "Страница не найдена" %}{% endblock %}
+{% block error_text %}{% trans "Возможно, место сняли с публикации или в адресе опечатка." %}{% endblock %}

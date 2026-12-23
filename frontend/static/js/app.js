@@ -1,0 +1,178 @@
+/* Общее для всех страниц: избранное и «паспорт», уведомления, офлайн, service worker.
+   Избранное и посещённые места лежат в localStorage — работают без регистрации и без сети. */
+window.Kuh = (() => {
+  "use strict";
+
+  const FAVORITES = "kuh.fav.v1";
+  const VISITED = "kuh.visited.v1";
+  const PAGES_CACHE = "kuh-pages-v1"; // то же имя, что в sw.js
+
+  function readJson(id) {
+    try {
+      return JSON.parse(document.getElementById(id)?.textContent || "{}");
+    } catch {
+      return {};
+    }
+  }
+  const strings = readJson("app-strings");
+
+  /* ---------- хранилище: id места → дата отметки ---------- */
+  function read(key) {
+    try {
+      const value = JSON.parse(localStorage.getItem(key));
+      return value && typeof value === "object" && !Array.isArray(value) ? value : {};
+    } catch {
+      return {};
+    }
+  }
+  function today() { // по местному времени: toISOString до 5 утра дал бы вчерашний день
+    const now = new Date();
+    return [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
+  }
+  function store(key) {
+    return {
+      all: () => read(key),
+      ids: () => Object.keys(read(key)).map(Number),
+      has: (id) => String(id) in read(key),
+      toggle(id) {
+        const data = read(key);
+        const added = !(id in data);
+        if (added) data[id] = today();
+        else delete data[id];
+        try {
+          localStorage.setItem(key, JSON.stringify(data));
+        } catch { /* приватный режим: отметка проживёт до перезагрузки */ }
+        document.dispatchEvent(new CustomEvent("kuh:change"));
+        return added;
+      },
+    };
+  }
+  const favorites = store(FAVORITES);
+  const visited = store(VISITED);
+
+  /* ---------- уведомления ---------- */
+  let toastTimer;
+  function toast(text) {
+    let node = document.querySelector(".toast");
+    if (!node) {
+      node = document.createElement("div");
+      node.className = "toast";
+      node.setAttribute("role", "status");
+      document.body.append(node);
+    }
+    node.textContent = text;
+    node.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { node.hidden = true; }, 2600);
+  }
+
+  /* ---------- кнопки «в избранное» и «я здесь был» ---------- */
+  function syncButtons(root = document) {
+    root.querySelectorAll("[data-fav]").forEach((b) => b.setAttribute("aria-pressed", favorites.has(b.dataset.fav)));
+    root.querySelectorAll("[data-visited]").forEach((b) => b.setAttribute("aria-pressed", visited.has(b.dataset.visited)));
+  }
+
+  document.addEventListener("click", (event) => {
+    const fav = event.target.closest("[data-fav]");
+    const visit = event.target.closest("[data-visited]");
+    if (fav) toast(favorites.toggle(fav.dataset.fav) ? strings.favAdded : strings.favRemoved);
+    else if (visit) toast(visited.toggle(visit.dataset.visited) ? strings.visited : strings.unvisited);
+    else if (event.target.closest("[data-share]")) share(location.href.split("#")[0], document.title);
+  });
+  document.addEventListener("kuh:change", () => syncButtons());
+  window.addEventListener("storage", () => document.dispatchEvent(new CustomEvent("kuh:change")));
+
+  /* ---------- мелочи ---------- */
+  async function copy(text, message) {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const area = document.createElement("textarea");
+      area.value = text;
+      document.body.append(area);
+      area.select();
+      document.execCommand("copy");
+      area.remove();
+    }
+    toast(message || strings.copied);
+  }
+
+  async function share(url, title, message) {
+    if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+      try {
+        await navigator.share({ url, title });
+      } catch { /* пользователь закрыл окно */ }
+      return;
+    }
+    copy(url, message);
+  }
+
+  function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  }
+
+  function icon(name) {
+    return `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+  }
+
+  async function getJson(url) {
+    const response = await fetch(url, { headers: { Accept: "application/json" } });
+    if (!response.ok) {
+      const error = new Error(`HTTP ${response.status}`);
+      error.status = response.status;
+      error.body = await response.json().catch(() => ({}));
+      throw error;
+    }
+    return response.json();
+  }
+
+  function csrfToken() {
+    return document.cookie.match(/csrftoken=([^;]+)/)?.[1]
+      || document.querySelector("[name=csrfmiddlewaretoken]")?.value || "";
+  }
+
+  function locate() {
+    return new Promise((resolve, reject) => {
+      if (!navigator.geolocation) {
+        reject(new Error("no geolocation"));
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, timeout: 20000, maximumAge: 30000 });
+    });
+  }
+
+  /* ---------- сеть и офлайн ---------- */
+  const strip = document.getElementById("offline-strip");
+  function syncOnline() {
+    if (strip) strip.hidden = navigator.onLine;
+  }
+  window.addEventListener("online", syncOnline);
+  window.addEventListener("offline", syncOnline);
+
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/sw.js").catch((error) => console.warn("service worker:", error));
+    // Старый worker из /static/js/ ничего не обслуживал — убираем за собой.
+    navigator.serviceWorker.getRegistrations().then((all) => all.forEach((r) => {
+      if (new URL(r.scope).pathname === "/static/js/") r.unregister();
+    })).catch(() => {});
+  }
+  if ("caches" in window) {
+    // После выхода в кэше не должно остаться страниц с именем пользователя.
+    document.querySelector('form[action*="logout"]')?.addEventListener("submit", () => {
+      caches.delete(PAGES_CACHE);
+      localStorage.removeItem("kuh.lang"); // следующая страница заново сохранит SOS
+    });
+    // Сменился язык или был выход — обновляем страницы, которые нужны без сети.
+    const language = document.documentElement.lang;
+    if (localStorage.getItem("kuh.lang") !== language) {
+      Promise.all(["/sos/", "/me/", "/offline/", "/plan/"].map(async (url) => {
+        const response = await fetch(url);
+        if (response.ok) await (await caches.open(PAGES_CACHE)).put(url, response);
+      })).then(() => localStorage.setItem("kuh.lang", language)).catch(() => {});
+    }
+  }
+
+  syncOnline();
+  syncButtons();
+  return { favorites, visited, toast, copy, share, escapeHtml, icon, getJson, csrfToken, locate, readJson, syncButtons };
+})();

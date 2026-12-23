@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{% trans "Собрать поездку" %} — {{ brand_name }}{% endblock %}
+{% block description %}{% trans "Скажите, сколько у вас дней, и получите маршрут по Таджикистану с временем в дороге, сезонами и файлом для навигатора." %}{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/page.css' %}">
+{% if maptiler_api_key %}<link rel="stylesheet" href="https://cdn.maptiler.com/maptiler-sdk-js/v2.5.1/maptiler-sdk.css">{% endif %}
+{% endblock %}
+{% block content %}
+<h1 class="page-title">{% trans "Собрать поездку" %}</h1>
+<p class="page-meta">{% trans "Укажите, сколько у вас дней и что любите. Подберём места, разложим их по дням и посчитаем дорогу." %}</p>
+<div class="plan-layout">
+  <form class="form-card plan-form" id="plan-form" data-api="{% url 'trips:api_plan' %}" data-gpx="{% url 'trips:plan_gpx' %}" data-share-label="{% trans 'Поделиться планом' %}" data-print-label="{% trans 'Распечатать' %}">
+    <div class="field"><label for="p-start">{% trans "Откуда стартуем" %}</label>
+      <select id="p-start" name="start">
+        {% for c in cities %}<option value="{{ c.code }}">{{ c.name }}</option>{% endfor %}
+        <option value="geo">{% trans "Моё местоположение" %}</option>
+      </select></div>
+    <div class="field"><label for="p-days">{% trans "Сколько дней" %}</label>
+      <div class="stepper"><button class="btn ghost" type="button" data-step="-1" aria-label="{% trans 'Меньше' %}">−</button><input type="number" id="p-days" name="days" min="1" max="{{ max_days }}" value="3" inputmode="numeric"><button class="btn ghost" type="button" data-step="1" aria-label="{% trans 'Больше' %}">+</button></div></div>
+    <div class="field"><label for="p-month">{% trans "Когда едем" %}</label>
+      <select id="p-month" name="month"><option value="0">{% trans "Ещё не знаю" %}</option>{% for n, label in months %}<option value="{{ n }}"{% if n == current_month %} selected{% endif %}>{{ label|capfirst }}</option>{% endfor %}</select></div>
+    <fieldset class="field"><legend>{% trans "Что интересно" %}</legend><div class="option-row">
+      {% for i in interests %}<label class="option"><input type="checkbox" name="interests" value="{{ i.code }}"><span>{{ i.name }}</span></label>{% endfor %}</div></fieldset>
+    <fieldset class="field"><legend>{% trans "Темп" %}</legend><div class="option-row">
+      <label class="option"><input type="radio" name="pace" value="relaxed"><span>{% trans "Спокойный" %}</span></label>
+      <label class="option"><input type="radio" name="pace" value="normal" checked><span>{% trans "Обычный" %}</span></label>
+      <label class="option"><input type="radio" name="pace" value="intense"><span>{% trans "Насыщенный" %}</span></label></div></fieldset>
+    <fieldset class="field"><legend>{% trans "Куда готовы добираться" %}</legend><div class="option-row">
+      {% for code, label in difficulties %}<label class="option"><input type="checkbox" name="difficulty" value="{{ code }}"><span>{{ label|capfirst }}</span></label>{% endfor %}</div></fieldset>
+    <div class="field checkbox"><input type="checkbox" id="p-return" name="return" checked><label for="p-return">{% trans "Вернуться в точку старта" %}</label></div>
+    <div class="field checkbox" id="fav-row"><input type="checkbox" id="p-fav" name="fav"><label for="p-fav">{% trans "Обязательно включить избранное" %} (<span id="fav-count">0</span>)</label></div>
+    <button class="btn ochre" type="submit"><svg class="icon"><use href="#i-route"/></svg>{% trans "Составить план" %}</button>
+  </form>
+  <section id="plan-result" aria-live="polite" data-maptiler-key="{{ maptiler_api_key }}">
+    <div class="plan-empty">{% trans "Здесь появится план по дням: дорога, места, ночёвки и профиль высот." %}</div>
+  </section>
+</div>
+{{ js_strings|json_script:"page-strings" }}
+{% endblock %}
+{% block scripts %}
+{% if maptiler_api_key %}<script src="https://cdn.maptiler.com/maptiler-sdk-js/v2.5.1/maptiler-sdk.umd.min.js"></script>{% endif %}
+<script src="{% static 'js/plan.js' %}"></script>
+{% endblock %}

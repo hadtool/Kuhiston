@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Нет сети" %} — {{ brand_name }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<h1 class="page-title">{% trans "Нет сети" %}</h1>
+<p class="page-meta">{% trans "Эту страницу вы ещё не открывали, поэтому без интернета её не показать. Работают карта с просмотренными участками, сохранённые регионы и SOS." %}</p>
+<div class="actions"><a class="btn" href="{% url 'home' %}">{% trans "На карту" %}</a><a class="btn danger" href="{% url 'sos' %}">SOS</a></div>
+{% endblock %}

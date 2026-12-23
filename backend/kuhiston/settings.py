@@ -11,9 +11,11 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 import os
+import sys
 from pathlib import Path
 
 import dj_database_url
+from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -30,15 +32,17 @@ load_dotenv(BASE_DIR / '.env')
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-# Never store real keys in code — only via environment variables.
-SECRET_KEY = os.environ.get(
-    'DJANGO_SECRET_KEY',
-    'django-insecure-dev-only-change-me-in-production',
-)
-
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get('DJANGO_DEBUG', '1') == '1'
+
+# SECURITY WARNING: keep the secret key used in production secret!
+# Never store real keys in code — only via environment variables.
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', '')
+if not SECRET_KEY:
+    if not DEBUG:
+        # С общеизвестным ключом кто угодно подделает сессию администратора.
+        raise ImproperlyConfigured('В продакшене обязателен DJANGO_SECRET_KEY.')
+    SECRET_KEY = 'django-insecure-dev-only-change-me-in-production'
 
 ALLOWED_HOSTS = [h.strip() for h in os.environ.get('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',') if h.strip()]
 # Render (бесплатный хостинг) даёт внешний хост переменной окружения.
@@ -46,6 +50,16 @@ if os.environ.get('RENDER_EXTERNAL_HOSTNAME'):
     ALLOWED_HOSTS += [os.environ['RENDER_EXTERNAL_HOSTNAME']]
 if DEBUG:
     ALLOWED_HOSTS += ['testserver']
+
+# Render завершает HTTPS на своём прокси. Без этих настроек Django считает
+# соединение незащищённым и отклоняет все формы (вход, заявки) с ошибкой CSRF.
+CSRF_TRUSTED_ORIGINS = [o.strip() for o in os.environ.get('DJANGO_CSRF_TRUSTED_ORIGINS', '').split(',') if o.strip()]
+if os.environ.get('RENDER_EXTERNAL_HOSTNAME'):
+    CSRF_TRUSTED_ORIGINS += [f"https://{os.environ['RENDER_EXTERNAL_HOSTNAME']}"]
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
 
 
 # Application definition
@@ -57,11 +71,13 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django.contrib.sitemaps',
     'rest_framework',
     'users',
     'places',
     'booking',
     'routes',
+    'trips',
 ]
 
 MIDDLEWARE = [
@@ -151,6 +167,21 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 
+LOGIN_URL = 'users:login'
+LOGIN_REDIRECT_URL = 'home'
+
+# API публичный, поэтому прокси к чужим бесплатным сервисам (OSRM, погода)
+# ограничены по частоте — иначе через сайт можно исчерпать их лимиты.
+REST_FRAMEWORK = {
+    'DEFAULT_THROTTLE_RATES': {
+        'routing': '40/min',
+        'weather': '60/min',
+    },
+    # За прокси Render адрес клиента приходит в X-Forwarded-For.
+    'NUM_PROXIES': None if DEBUG else 1,
+}
+
+
 # Internationalization
 # https://docs.djangoproject.com/en/6.1/topics/i18n/
 
@@ -218,3 +249,10 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+
+# Тесты: быстрый хэш паролей, а статика — без манифеста, чтобы тесты не требовали
+# предварительного collectstatic.
+if 'test' in sys.argv:
+    PASSWORD_HASHERS = ['django.contrib.auth.hashers.MD5PasswordHasher']
+    STORAGES['staticfiles'] = {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'}

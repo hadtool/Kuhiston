@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kuhiston 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-15 22:36+0500\n"
+"POT-Creation-Date: 2026-12-24 03:35+0500\n"
 "PO-Revision-Date: 2026-09-14\n"
 "Last-Translator: Kuhiston team <noreply@kuhiston.local>\n"
 "Language-Team: English <noreply@kuhiston.local>\n"
@@ -15,435 +15,1027 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: backend/booking/forms.py:14
-msgid "Иван Иванов"
-msgstr "John Doe"
+msgid "Имя"
+msgstr "Name"
 
-#: backend/booking/forms.py:15
 msgid "Телефон или email"
 msgstr "Phone or email"
 
-#: backend/booking/forms.py:26
+msgid "Дата заезда"
+msgstr "Check-in date"
+
+msgid "Дата выезда"
+msgstr "Check-out date"
+
+msgid "Комментарий"
+msgstr "Comment"
+
+msgid "Оплата на месте"
+msgstr "Pay on site"
+
+msgid "Иван Иванов"
+msgstr "Jane Smith"
+
+msgid "Дата заезда уже прошла."
+msgstr "The check-in date has already passed."
+
 msgid "Дата выезда не может быть раньше даты заезда."
 msgstr "Check-out date cannot be earlier than the check-in date."
 
-#: backend/booking/views.py:42
+msgid "новая"
+msgstr "new"
+
+msgid "подтверждена"
+msgstr "confirmed"
+
+msgid "отклонена"
+msgstr "declined"
+
+msgid "отменена туристом"
+msgstr "cancelled by traveller"
+
 msgid "Заявка отправлена! Владелец свяжется с вами."
 msgstr "Request sent! The owner will contact you."
 
-#: backend/booking/views.py:67
+msgid "Заявка отменена."
+msgstr "Request cancelled."
+
 #, python-format
 msgid "Заявка: %s."
 msgstr "Request: %s."
 
-#: backend/places/views.py:23 frontend/templates/home.html:26
-msgid "Определить моё местоположение"
-msgstr "Find my location"
+msgid "весна"
+msgstr "spring"
 
-#: backend/places/views.py:24 frontend/templates/home.html:33
-msgid "Точка выбрана — нажмите ещё раз, чтобы убрать"
-msgstr "Point selected — click again to remove"
+msgid "лето"
+msgstr "summer"
 
-#: backend/places/views.py:25
-msgid "Загрузка…"
-msgstr "Loading…"
+msgid "осень"
+msgstr "autumn"
 
-#: backend/places/views.py:26
-msgid "Рядом пока нет мест"
-msgstr "No places nearby"
+msgid "зима"
+msgstr "winter"
 
-#: backend/places/views.py:27
-msgid "Не удалось получить данные"
-msgstr "Could not load data"
+msgid "ясно"
+msgstr "clear"
 
-#: backend/places/views.py:28
-msgid "Закрыть"
-msgstr "Close"
+msgid "переменная облачность"
+msgstr "partly cloudy"
 
-#: backend/places/views.py:29
-msgid "Сложность доступа"
-msgstr "Access difficulty"
+msgid "пасмурно"
+msgstr "overcast"
 
-#: backend/places/views.py:30
-msgid "Часы работы"
-msgstr "Opening hours"
+msgid "туман"
+msgstr "fog"
 
-#: backend/places/views.py:31
-msgid "Входная цена"
-msgstr "Entrance fee"
+msgid "дождь"
+msgstr "rain"
 
-#: backend/places/views.py:32
-msgid "Рекомендуемое время"
-msgstr "Recommended season"
+msgid "снег"
+msgstr "snow"
 
-#: backend/places/views.py:33
+msgid "гроза"
+msgstr "thunderstorm"
+
+msgid "Лучшее время года"
+msgstr "Best season"
+
+msgid "Фотографии"
+msgstr "Photos"
+
+msgid "Можно выбрать несколько фотографий."
+msgstr "You can choose several photos."
+
+msgid "Название (русский)"
+msgstr "Name (Russian)"
+
+msgid "Название (английский)"
+msgstr "Name (English)"
+
+msgid "Название (таджикский)"
+msgstr "Name (Tajik)"
+
+msgid "Описание (русский)"
+msgstr "Description (Russian)"
+
+msgid "Описание (английский)"
+msgstr "Description (English)"
+
+msgid "Описание (таджикский)"
+msgstr "Description (Tajik)"
+
+msgid "Категория"
+msgstr "Category"
+
 msgid "Регион"
 msgstr "Region"
 
-#: backend/places/views.py:34
-msgid "сомони"
-msgstr "somoni"
-
-#: backend/places/views.py:35
-msgid "Кликните по точке маршрута, чтобы открыть место"
-msgstr "Click a route point to open the place"
-
-#: backend/places/views.py:36
-msgid "Итого"
-msgstr "Total"
-
-#: backend/places/views.py:37
-msgid "Рядом не найдено мест"
-msgstr "No places nearby"
-
-#: backend/places/views.py:38
-msgid "км"
-msgstr "km"
-
-#: backend/places/views.py:39
-msgid "дн."
-msgstr "days"
-
-#: backend/places/views.py:40
-msgid "точек"
-msgstr "stops"
-
-#: backend/places/views.py:41
-msgid "День"
-msgstr "Day"
-
-#: backend/places/views.py:42
-msgid "мин"
-msgstr "min"
-
-#: backend/places/views.py:43
-msgid "Построить маршрут"
-msgstr "Guided routes"
-
-#: backend/places/views.py:44
-msgid "Забронировать рядом"
-msgstr "Book nearby"
-
-#: backend/places/views.py:45
-msgid "Расстояние"
-msgstr "Distance"
-
-#: backend/places/views.py:46
-msgid "Время"
-msgstr "Time"
-
-#: backend/places/views.py:47
-msgid "Маршрут по прямой (сервис недоступен)"
-msgstr "Straight-line route (service unavailable)"
-
-#: backend/places/views.py:48
-msgid "Отзывы"
-msgstr "Reviews"
-
-#: backend/places/views.py:49
-msgid "Пока нет отзывов"
-msgstr "No reviews yet"
-
-#: backend/places/views.py:50
-msgid "Ваш отзыв"
-msgstr "Your review"
-
-#: backend/places/views.py:51
-msgid "Оставить отзыв"
-msgstr "Guided routes"
-
-#: backend/places/views.py:52
-msgid "Оценка"
-msgstr "Rating"
-
-#: backend/places/views.py:53
-msgid "Поделитесь впечатлениями…"
-msgstr "Share your impressions…"
-
-#: backend/places/views.py:54
-msgid "Отправить отзыв"
-msgstr "Send request"
-
-#: backend/places/views.py:55
-msgid "Войдите, чтобы оставить отзыв"
-msgstr "Log in to leave a review"
-
-#: backend/places/views.py:56
-msgid "Спасибо! Отзыв сохранён"
-msgstr "Thank you! Review saved"
-
-#: backend/places/views.py:57
-msgid "Не удалось сохранить отзыв"
-msgstr "Could not load data"
-
-#: backend/places/views.py:58 frontend/templates/home.html:30
-#: frontend/templates/home.html:57
-msgid "Офлайн-режим"
-msgstr "Offline mode"
-
-#: backend/places/views.py:59 frontend/templates/home.html:58
-msgid "Скачайте карту и данные региона — они будут доступны без интернета."
-msgstr "Download the map and data for a region — it will work offline."
-
-#: backend/places/views.py:60
-msgid "Скачать"
-msgstr "Download"
-
-#: backend/places/views.py:61
-#, fuzzy
-msgid "Скачивание…"
-msgstr "Downloading…"
-
-#: backend/places/views.py:62
-msgid "Сохранено офлайн"
-msgstr "Saved offline"
-
-#: backend/places/views.py:63
-msgid "Удалить"
-msgstr "Delete"
-
-#: backend/places/views.py:64
-msgid "Доступно офлайн"
-msgstr "Available offline"
-
-#: backend/places/views.py:65
-#, fuzzy
-msgid "Регионы не найдены"
-msgstr "No regions found"
-
-#: backend/places/views.py:66
-msgid "мест(а)"
-msgstr "place(s)"
-
-#: backend/places/views.py:67
-msgid "Продвинутое"
-msgstr "Featured"
-
-#: backend/places/views.py:68 frontend/templates/donate.html:3
-#: frontend/templates/donate.html:10
-msgid "Поддержать проект"
-msgstr "Support the project"
-
-#: frontend/templates/base.html:18
-msgid "Карта"
-msgstr "Map of places"
-
-#: frontend/templates/base.html:19 frontend/templates/booking/objects.html:3
-#: frontend/templates/booking/objects.html:10
-msgid "Бронирование"
-msgstr "Booking"
-
-#: frontend/templates/base.html:20
-msgid "Поддержать"
-msgstr "Support"
-
-#: frontend/templates/base.html:22
-msgid "Кабинет"
-msgstr "Owner dashboard"
-
-#: frontend/templates/base.html:23
-msgid "Выйти"
-msgstr "Log out"
-
-#: frontend/templates/base.html:25 frontend/templates/booking/objects.html:28
-#: frontend/templates/registration/login.html:3
-#: frontend/templates/registration/login.html:10
-msgid "Вход"
-msgstr "Log in"
-
-#: frontend/templates/base.html:26 frontend/templates/booking/objects.html:29
-#: frontend/templates/registration/signup.html:3
-#: frontend/templates/registration/signup.html:10
-msgid "Регистрация"
-msgstr "Sign up"
-
-#: frontend/templates/booking/my_panel.html:3
-#: frontend/templates/booking/my_panel.html:10
-#: frontend/templates/booking/objects.html:23
-msgid "Мой кабинет"
-msgstr "My dashboard"
-
-#: frontend/templates/booking/my_panel.html:11
-msgid "Заявки на ваши объекты бронирования"
-msgstr "Requests for your booking objects"
-
-#: frontend/templates/booking/my_panel.html:17
-msgid "Ваши объекты"
-msgstr "Your objects"
-
-#: frontend/templates/booking/my_panel.html:25
-msgid "У вас пока нет объектов бронирования"
-msgstr "You have no booking objects yet"
-
-#: frontend/templates/booking/my_panel.html:29
-msgid "Заявки"
-msgstr "Requests"
-
-#: frontend/templates/booking/my_panel.html:34
-msgid "Объект"
-msgstr "Object"
-
-#: frontend/templates/booking/my_panel.html:35
-msgid "Турист"
-msgstr "Tourist"
-
-#: frontend/templates/booking/my_panel.html:36
-msgid "Контакт"
-msgstr "Contact"
-
-#: frontend/templates/booking/my_panel.html:37
-msgid "Даты"
-msgstr "Dates"
-
-#: frontend/templates/booking/my_panel.html:38
-msgid "Статус"
-msgstr "Status"
-
-#: frontend/templates/booking/my_panel.html:39
-msgid "Действия"
-msgstr "Actions"
-
-#: frontend/templates/booking/my_panel.html:46
-msgid "оплата на месте"
-msgstr "Map of places"
-
-#: frontend/templates/booking/my_panel.html:52
-msgid "Подтвердить"
-msgstr "Confirm"
-
-#: frontend/templates/booking/my_panel.html:53
-msgid "Отклонить"
-msgstr "Reject"
-
-#: frontend/templates/booking/my_panel.html:63
-msgid "Заявок пока нет"
-msgstr "No places nearby"
-
-#: frontend/templates/booking/object_detail.html:10
-msgid "Назад к списку"
-msgstr "Back to list"
-
-#: frontend/templates/booking/object_detail.html:19
-msgid "Места не указаны"
-msgstr "No places specified"
-
-#: frontend/templates/booking/object_detail.html:23
-msgid "Оставить заявку"
-msgstr "Guided routes"
-
-#: frontend/templates/booking/object_detail.html:24
-msgid "Заявка без онлайн-оплаты — владелец свяжется с вами для подтверждения."
-msgstr ""
-"Request with no online payment — the owner will contact you to confirm."
-
-#: frontend/templates/booking/object_detail.html:31
-msgid "Вы вошли как"
-msgstr "You are logged in as"
-
-#: frontend/templates/booking/object_detail.html:63
-msgid "Отправить заявку"
-msgstr "Send request"
-
-#: frontend/templates/booking/objects.html:11
-msgid "Жильё, гиды, транспорт и рестораны рядом с местами"
-msgstr "Accommodation, guides, transport and restaurants near places"
-
-#: frontend/templates/booking/objects.html:15
-msgid "Рядом с местом:"
-msgstr "No places nearby"
-
-#: frontend/templates/booking/objects.html:17
-msgid "Рядом с местом"
-msgstr "No places nearby"
-
-#: frontend/templates/booking/objects.html:17
-msgid "объектов пока нет"
-msgstr "No places nearby"
-
-#: frontend/templates/booking/objects.html:27
-msgid "Чтобы оставлять заявки и отзывы, войдите или зарегистрируйтесь:"
-msgstr "To leave requests and reviews, log in or sign up:"
-
-#: frontend/templates/booking/objects.html:42
-msgid "Пока нет доступных объектов бронирования"
-msgstr "No booking objects available yet"
-
-#: frontend/templates/donate.html:11
-msgid ""
-"Kuhiston — бесплатное приложение для путешествий по Таджикистану: карта "
-"достопримечательностей, маршруты, бронирование жилья, гидов и транспорта."
-msgstr "Kuhiston is a free app for traveling in Tajikistan: a map of sights, routes,"
-"booking of stays, guides and transport."
-
-#: frontend/templates/donate.html:14
-msgid "Почему донаты важны"
-msgstr "Why donations matter"
-
-#: frontend/templates/donate.html:15
-msgid ""
-"Проект без рекламы и комиссий с бронирований. Ваш добровольный вклад "
-"помогает покрывать хостинг, развитие карт и новые регионы."
-msgstr "The project has no ads or booking fees. Your voluntary contribution helps"
-"cover hosting, map development and new regions."
-
-#: frontend/templates/donate.html:17
-#, fuzzy
-msgid "Сделать донат"
-msgstr "Make a donation"
-
-#: frontend/templates/donate.html:19
-msgid "Ссылка для донатов появится в ближайшее время."
-msgstr "A donation link will appear soon."
-
-#: frontend/templates/donate.html:23
-msgid "Вернуться на карту"
-msgstr "Back to the map"
-
-#: frontend/templates/home.html:3
-msgid "Карта мест"
-msgstr "Map of places"
-
-#: frontend/templates/home.html:15
-msgid "Карта ещё не подключена: не задан ключ MapTiler в настройках."
-msgstr "Map not configured: MapTiler key is missing in settings."
-
-#: frontend/templates/home.html:19
-msgid "Все"
-msgstr "All"
-
-#: frontend/templates/home.html:27 frontend/templates/home.html:51
-msgid "Маршрут"
-msgstr "Route"
-
-#: frontend/templates/home.html:28 frontend/templates/home.html:37
-msgid "Готовые маршруты"
-msgstr "Guided routes"
-
-#: frontend/templates/home.html:29
-msgid "3D-рельеф"
-msgstr "3D terrain"
-
-#: frontend/templates/home.html:44
+msgid "Широта"
+msgstr "Latitude"
+
+msgid "Долгота"
+msgstr "Longitude"
+
+msgid "Высота, м"
+msgstr "Elevation, m"
+
+msgid "Время на посещение, мин"
+msgstr "Visit time, min"
+
+msgid "Часы работы"
+msgstr "Opening hours"
+
+msgid "Входная цена, сомони"
+msgstr "Entrance fee, somoni"
+
+msgid "Сложность доступа"
+msgstr "Access difficulty"
+
+msgid "Широта должна быть в диапазоне от −90 до 90."
+msgstr "Latitude must be between −90 and 90."
+
+msgid "Долгота должна быть в диапазоне от −180 до 180."
+msgstr "Longitude must be between −180 and 180."
+
+msgid "лёгкая пешая прогулка"
+msgstr "easy walk"
+
+msgid "нужен внедорожник"
+msgstr "4x4 needed"
+
+msgid "горный поход"
+msgstr "mountain hike"
+
+msgid "другое"
+msgstr "other"
+
+msgid "на проверке"
+msgstr "under review"
+
+msgid "опубликовано"
+msgstr "published"
+
+msgid "отклонено"
+msgstr "rejected"
+
+msgid "Круглосуточно"
+msgstr "Open 24 hours"
+
+msgid "В избранное"
+msgstr "Save"
+
+msgid "Я здесь был"
+msgstr "I was here"
+
 msgid "Ближайшие места"
 msgstr "Nearest places"
 
-#: frontend/templates/registration/login.html:24
-#: frontend/templates/registration/signup.html:35
+msgid "Собрать из них поездку"
+msgstr "Plan a trip from these"
+
+msgid "Готовые маршруты"
+msgstr "Guided routes"
+
+msgid "Собрать свою поездку"
+msgstr "Plan your own trip"
+
+msgid "Открыть в планировщике"
+msgstr "Open in planner"
+
+msgid "Нажмите на карту, чтобы указать, откуда вы едете"
+msgstr "Tap the map to set your starting point"
+
+msgid "В навигаторе"
+msgstr "In a maps app"
+
+msgid "Назад"
+msgstr "Back"
+
+msgid "ч"
+msgstr "h"
+
+msgid "Сохраните регион: описания, координаты и фото откроются без интернета. Карта запоминает участки, которые вы уже посмотрели."
+msgstr "Save a region and its descriptions, coordinates and photos will open without internet. The map remembers areas you have already viewed."
+
+msgid "Не удалось определить местоположение"
+msgstr "Could not find your location"
+
+msgid "Подробнее"
+msgstr "Details"
+
+msgid "Высота"
+msgstr "Elevation"
+
+msgid "м"
+msgstr "m"
+
+msgid "Добавить в поездку"
+msgstr "Add to a trip"
+
+msgid "Ничего не найдено"
+msgstr "Nothing found"
+
+msgid "Сейчас сезон"
+msgstr "In season now"
+
+msgid "Скачать GPX"
+msgstr "Download GPX"
+
+msgid "Не хватило места на устройстве"
+msgstr "Not enough space on your device"
+
+msgid "Загрузка…"
+msgstr "Loading…"
+
+msgid "Рядом пока нет мест"
+msgstr "No places nearby"
+
+msgid "Карта загружается дольше обычного."
+msgstr "The map is taking longer than usual to load."
+
+msgid "Обновить"
+msgstr "Reload"
+
+msgid "Открыть список мест"
+msgstr "Open the list of places"
+
+msgid "Не удалось получить данные"
+msgstr "Could not load data"
+
+msgid "Входная цена"
+msgstr "Entrance fee"
+
+msgid "Рекомендуемое время"
+msgstr "Recommended season"
+
+msgid "сомони"
+msgstr "somoni"
+
+msgid "Рядом не найдено мест"
+msgstr "No places found nearby"
+
+msgid "км"
+msgstr "km"
+
+msgid "дн."
+msgstr "days"
+
+msgid "точек"
+msgstr "stops"
+
+msgid "День"
+msgstr "Day"
+
+msgid "мин"
+msgstr "min"
+
+msgid "Построить маршрут"
+msgstr "Get directions"
+
+msgid "Забронировать рядом"
+msgstr "Book nearby"
+
+msgid "Маршрут по прямой (сервис недоступен)"
+msgstr "Straight-line route (service unavailable)"
+
+msgid "Способ передвижения"
+msgstr "Travel mode"
+
+msgid "На автомобиле"
+msgstr "By car"
+
+msgid "Пешком"
+msgstr "On foot"
+
+msgid "На велосипеде"
+msgstr "By bike"
+
+msgid "Офлайн-режим"
+msgstr "Offline mode"
+
+msgid "Скачать"
+msgstr "Download"
+
+msgid "Скачивание…"
+msgstr "Downloading…"
+
+msgid "Сохранено офлайн"
+msgstr "Saved offline"
+
+msgid "Удалить"
+msgstr "Delete"
+
+msgid "Регионы не найдены"
+msgstr "No regions found"
+
+msgid "мест(а)"
+msgstr "Places"
+
+msgid "Продвинутое"
+msgstr "Featured"
+
+msgid "Определяю координаты…"
+msgstr "Finding your coordinates…"
+
+msgid "Не удалось получить координаты. Включите геолокацию и выйдите на открытое место."
+msgstr "Could not get your coordinates. Turn on location and move to an open area."
+
+#, python-format
+msgid "Точность: ±%s м"
+msgstr "Accuracy: ±%s m"
+
+#, python-format
+msgid "Высота: %s м"
+msgstr "Elevation: %s m"
+
+msgid "Координаты скопированы"
+msgstr "Coordinates copied"
+
+#, python-format
+msgid "Мне нужна помощь. Мои координаты: %s"
+msgstr "I need help. My coordinates: %s"
+
+msgid "из"
+msgstr "of"
+
+msgid "Отмечайте места сердечком — они появятся здесь, и из них можно собрать поездку."
+msgstr "Tap the heart on places you like. They will appear here, ready to turn into a trip."
+
+msgid "Побывали где-то? Нажмите «Я здесь был» на странице места и получите штамп."
+msgstr "Been somewhere? Tap “I was here” on its page to get a stamp."
+
+msgid "Не удалось загрузить места. Проверьте интернет."
+msgstr "Could not load places. Check your connection."
+
+msgid "Первый штамп"
+msgstr "First stamp"
+
+msgid "Пять мест"
+msgstr "Five places"
+
+msgid "Знаток истории: 5 исторических мест"
+msgstr "History buff: 5 historical sites"
+
+msgid "Выше 3000 метров"
+msgstr "Above 3,000 metres"
+
+msgid "Крыша мира: выше 4000 метров"
+msgstr "Roof of the World: above 4,000 metres"
+
+msgid "Во всех регионах страны"
+msgstr "Every region of the country"
+
+msgid "Прогноз сейчас недоступен"
+msgstr "Forecast unavailable right now"
+
+msgid "Спасибо! Отзыв сохранён"
+msgstr "Thank you! Review saved"
+
+msgid "Не удалось сохранить отзыв"
+msgstr "Could not save the review"
+
+msgid "Выберите оценку"
+msgstr "Choose a rating"
+
+msgid "мм"
+msgstr "mm"
+
+msgid "Добавлять места могут только волонтёры."
+msgstr "Only volunteers can add places."
+
+msgid "Заявка сохранена, но требует ручной проверки модератором."
+msgstr "Saved, but a moderator needs to check it manually."
+
+msgid "Место отправлено на проверку."
+msgstr "The place has been sent for review."
+
+msgid "Душанбе"
+msgstr "Dushanbe"
+
+msgid "Худжанд"
+msgstr "Khujand"
+
+msgid "Пенджикент"
+msgstr "Panjakent"
+
+msgid "Бохтар"
+msgstr "Bokhtar"
+
+msgid "Куляб"
+msgstr "Kulob"
+
+msgid "Хорог"
+msgstr "Khorog"
+
+msgid "Не удалось понять точку старта."
+msgstr "Could not read the starting point."
+
+msgid "Моя точка"
+msgstr "My point"
+
+msgid "Маршрут проходит по ГБАО (Памир): иностранцам нужен пропуск. Его оформляют вместе с электронной визой или в ОВИР — проверьте актуальные правила до поездки."
+msgstr "This route enters GBAO (the Pamirs), where foreigners need a permit. You can get it with your e-visa or at an OVIR office. Check the current rules before you travel."
+
+msgid "К некоторым местам нужен внедорожник."
+msgstr "Some places need a 4x4."
+
+msgid "Есть дни, где больше 6 часов за рулём. Выезжайте с рассветом: горные дороги опасны в темноте."
+msgstr "Some days have more than 6 hours of driving. Leave at dawn: mountain roads are dangerous after dark."
+
+msgid "Высота ночёвки растёт слишком быстро. Выше 3000 м врачи советуют подниматься не более чем на 500 м за ночь — добавьте день на акклиматизацию."
+msgstr "Your sleeping altitude rises too fast. Above 3,000 m doctors advise climbing no more than 500 m per night, so add a day to acclimatise."
+
+msgid "Считаю дороги и подбираю места…"
+msgstr "Checking roads and choosing places…"
+
+msgid "Не удалось составить план. Проверьте интернет и попробуйте ещё раз."
+msgstr "Could not build a plan. Check your connection and try again."
+
+msgid "Слишком много запросов подряд. Подождите минуту."
+msgstr "Too many requests in a row. Please wait a minute."
+
+msgid "Под эти условия ничего не нашлось. Уберите часть фильтров или добавьте дни."
+msgstr "Nothing fits these settings. Remove some filters or add days."
+
+#, python-format
+msgid "Дорога: %s"
+msgstr "Drive to %s"
+
+#, python-format
+msgid "В пути, ночёвка по дороге. Направление: %s"
+msgstr "On the road, overnight on the way to %s"
+
+#, python-format
+msgid "Ночёвка рядом: %s"
+msgstr "Overnight near %s"
+
+msgid "Ночёвка в пути"
+msgstr "Overnight on the way"
+
+msgid "Жильё, гиды и транспорт рядом"
+msgstr "Stays, guides and transport nearby"
+
+msgid "Мест"
+msgstr "Places"
+
+msgid "Дорога"
+msgstr "Distance"
+
+msgid "За рулём"
+msgstr "Driving"
+
+msgid "Высшая точка"
+msgstr "Highest point"
+
+msgid "Билеты"
+msgstr "Tickets"
+
+msgid "Не лучший сезон для этого места"
+msgstr "Not the best season for this place"
+
+#, python-format
+msgid "Не лучший сезон: %s"
+msgstr "Not the best season for: %s"
+
+msgid "Быстрый набор высоты"
+msgstr "Rapid altitude gain"
+
+#, python-format
+msgid "Не поместилось в поездку: %s. Добавьте дни или выберите темп быстрее."
+msgstr "Did not fit into the trip: %s. Add days or choose a faster pace."
+
+#, python-format
+msgid "Получается дней: %s — больше, чем вы хотели."
+msgstr "This takes %s days, more than you wanted."
+
+#, python-format
+msgid "Подходящих мест хватило на дней: %s. Чтобы заполнить остальные, выберите другой месяц или уберите фильтры."
+msgstr "Matching places fill %s days. To use the rest, choose another month or remove filters."
+
+msgid "Сервис дорог недоступен, время посчитано приблизительно по прямой."
+msgstr "The road service is unavailable, so times are rough straight-line estimates."
+
+msgid "Нет сети: показываем последний сохранённый план."
+msgstr "You are offline: showing your last saved trip."
+
+msgid "Убрать из маршрута"
+msgstr "Remove from the trip"
+
+msgid "Раньше"
+msgstr "Earlier"
+
+msgid "Позже"
+msgstr "Later"
+
+msgid "Ссылка на план скопирована"
+msgstr "Trip link copied"
+
+msgid "Моё местоположение"
+msgstr "My location"
+
+msgid "Старт"
+msgstr "Start"
+
+msgid "Возвращение"
+msgstr "Return"
+
+msgid "В избранном пока пусто: отметьте места сердечком."
+msgstr "Nothing saved yet: tap the heart on places you like."
+
+msgid "Поездка по Таджикистану"
+msgstr "Trip around Tajikistan"
+
+msgid "Слишком много попыток входа. Подождите 10 минут."
+msgstr "Too many login attempts. Please wait 10 minutes."
+
+msgid "Нет доступа"
+msgstr "Access denied"
+
+msgid "Страница не найдена"
+msgstr "Page not found"
+
+msgid "Возможно, место сняли с публикации или в адресе опечатка."
+msgstr "The place may have been unpublished, or the address has a typo."
+
+msgid "На карту"
+msgstr "To the map"
+
+msgid "Разделы"
+msgstr "Sections"
+
+msgid "Карта"
+msgstr "Map"
+
+msgid "Места"
+msgstr "Places"
+
+msgid "Собрать поездку"
+msgstr "Plan a trip"
+
+msgid "Паспорт"
+msgstr "Passport"
+
+msgid "Бронирование"
+msgstr "Booking"
+
+msgid "Добавить место"
+msgstr "Add a place"
+
+msgid "Кабинет"
+msgstr "Owner dashboard"
+
+msgid "Мои заявки"
+msgstr "My requests"
+
+msgid "Выйти"
+msgstr "Log out"
+
+msgid "Вход"
+msgstr "Log in"
+
+msgid "Регистрация"
+msgstr "Sign up"
+
+msgid "Язык"
+msgstr "Language"
+
+msgid "Нет сети. Показываем то, что сохранено на устройстве."
+msgstr "You are offline. Showing what is saved on this device."
+
+msgid "Ещё"
+msgstr "More"
+
+msgid "Экстренная помощь"
+msgstr "Emergency help"
+
+msgid "Поддержать"
+msgstr "Support"
+
+msgid "Поездка"
+msgstr "Trip"
+
+msgid "Добавлено в избранное"
+msgstr "Saved"
+
+msgid "Убрано из избранного"
+msgstr "Removed from saved"
+
+msgid "Штамп поставлен в паспорт"
+msgstr "Stamp added to your passport"
+
+msgid "Штамп убран"
+msgstr "Stamp removed"
+
+msgid "Ссылка скопирована"
+msgstr "Link copied"
+
+msgid "Мой кабинет"
+msgstr "My dashboard"
+
+msgid "Заявки на ваши объекты бронирования"
+msgstr "Requests for your booking objects"
+
+msgid "Объект"
+msgstr "Object"
+
+msgid "Турист"
+msgstr "Tourist"
+
+msgid "Контакт"
+msgstr "Contact"
+
+msgid "Даты"
+msgstr "Dates"
+
+msgid "Статус"
+msgstr "Status"
+
+msgid "оплата на месте"
+msgstr "pay on site"
+
+msgid "Подтвердить"
+msgstr "Confirm"
+
+msgid "Отклонить"
+msgstr "Reject"
+
+msgid "Заявок пока нет"
+msgstr "No requests yet"
+
+msgid "Ваши объекты"
+msgstr "Your objects"
+
+msgid "У вас пока нет объектов бронирования"
+msgstr "You have no booking objects yet"
+
+msgid "Даты не указаны"
+msgstr "No dates given"
+
+msgid "Отменить заявку"
+msgstr "Cancel request"
+
+msgid "Вы ещё не отправляли заявок."
+msgstr "You have not sent any requests yet."
+
+msgid "Найти жильё или гида"
+msgstr "Find a stay or a guide"
+
+msgid "Назад к списку"
+msgstr "Back to list"
+
+msgid "Сайт"
+msgstr "Website"
+
+msgid "Рядом:"
+msgstr "Nearby:"
+
+msgid "Оставить заявку"
+msgstr "Send a request"
+
+msgid "Заявка без онлайн-оплаты — владелец свяжется с вами для подтверждения."
+msgstr "Request with no online payment — the owner will contact you to confirm."
+
+msgid "Отправить заявку"
+msgstr "Send request"
+
+msgid "Войти и оставить заявку"
+msgstr "Log in to send a request"
+
+msgid "Рядом с местом:"
+msgstr "Near:"
+
+msgid "Показать всё"
+msgstr "Show all"
+
+msgid "Жильё, гиды, транспорт и рестораны рядом с местами"
+msgstr "Accommodation, guides, transport and restaurants near places"
+
+msgid "Все"
+msgstr "All"
+
+msgid "Здесь пока нет предложений. Загляните позже или посмотрите всю страну."
+msgstr "Nothing here yet. Check back later or browse the whole country."
+
+msgid "Поддержать проект"
+msgstr "Support the project"
+
+msgid "бесплатное приложение для путешествий по Таджикистану: карта, маршруты, бронирование жилья, гидов и транспорта."
+msgstr "a free app for travelling in Tajikistan, with a map, routes and booking of stays, guides and transport."
+
+msgid "Почему донаты важны"
+msgstr "Why donations matter"
+
+msgid "Проект без рекламы и комиссий с бронирований. Ваш добровольный вклад помогает покрывать хостинг, развитие карт и новые регионы."
+msgstr "The project has no ads or booking fees. Your voluntary contribution helpscover hosting, map development and new regions."
+
+msgid "Сделать донат"
+msgstr "Make a donation"
+
+msgid "Ссылка для донатов появится в ближайшее время."
+msgstr "A donation link will appear soon."
+
+msgid "Вернуться на карту"
+msgstr "Back to the map"
+
+msgid "Карта мест"
+msgstr "Map of places"
+
+msgid "Карта ещё не подключена: не задан ключ MapTiler в настройках."
+msgstr "Map not configured: MapTiler key is missing in settings."
+
+msgid "Найти место"
+msgstr "Find a place"
+
+msgid "Где я"
+msgstr "Locate me"
+
+msgid "Рядом"
+msgstr "Nearby"
+
+msgid "Маршруты"
+msgstr "Routes"
+
+msgid "Рельеф"
+msgstr "Terrain"
+
+msgid "Офлайн"
+msgstr "Offline"
+
+msgid "Точка выбрана — нажмите ещё раз, чтобы убрать"
+msgstr "Point selected — click again to remove"
+
+msgid "Закрыть"
+msgstr "Close"
+
+msgid "Нет сети"
+msgstr "No connection"
+
+msgid "Эту страницу вы ещё не открывали, поэтому без интернета её не показать. Работают карта с просмотренными участками, сохранённые регионы и SOS."
+msgstr "You have not opened this page before, so it cannot be shown offline. The map areas you have viewed, your saved regions and SOS still work."
+
+msgid "Паспорт путешественника"
+msgstr "Traveller's passport"
+
+msgid "Отмечайте, где побывали, и открывайте страну регион за регионом."
+msgstr "Mark where you have been and discover the country region by region."
+
+msgid "Штампы"
+msgstr "Stamps"
+
+msgid "Хочу посетить"
+msgstr "Want to visit"
+
+msgid "Собрать поездку из избранного"
+msgstr "Plan a trip from saved places"
+
+msgid "Избранное и штампы хранятся только на этом устройстве."
+msgstr "Saved places and stamps are kept only on this device."
+
+msgid "На карте"
+msgstr "On the map"
+
+msgid "Поделиться"
+msgstr "Share"
+
+msgid "Место находится в ГБАО (Памир). Иностранцам нужен отдельный пропуск: его оформляют вместе с электронной визой или в ОВИР. Правила меняются, проверьте их до поездки."
+msgstr "This place is in GBAO (the Pamirs). Foreigners need a separate permit, issued with the e-visa or at an OVIR office. Rules change, so check them before you travel."
+
+msgid "Выше 3000 метров возможна горная болезнь. Поднимайтесь постепенно, пейте больше воды; при сильной головной боли, рвоте или одышке в покое сразу спускайтесь ниже."
+msgstr "Altitude sickness is possible above 3,000 metres. Climb gradually and drink plenty of water. If you get a severe headache, vomiting or breathlessness at rest, descend at once."
+
+msgid "Отзывы"
+msgstr "Reviews"
+
+msgid "Ваша оценка"
+msgstr "Your rating"
+
+msgid "Что стоит знать другим?"
+msgstr "What should others know?"
+
+msgid "Отправить отзыв"
+msgstr "Post review"
+
+msgid "Войдите, чтобы оставить отзыв"
+msgstr "Log in to leave a review"
+
+msgid "Пока нет отзывов"
+msgstr "No reviews yet"
+
+msgid "Погода"
+msgstr "Weather"
+
+msgid "Как добраться"
+msgstr "Getting there"
+
+msgid "Лучшее время"
+msgstr "Best time"
+
+msgid "Заложить времени"
+msgstr "Time to allow"
+
+msgid "Координаты"
+msgstr "Coordinates"
+
+msgid "Все предложения рядом"
+msgstr "All offers nearby"
+
+msgid "Что посмотреть в Таджикистане"
+msgstr "What to see in Tajikistan"
+
+msgid "Озёра, крепости, горячие источники и музеи Таджикистана с координатами, высотой и лучшим сезоном."
+msgstr "Lakes, fortresses, hot springs and museums of Tajikistan with coordinates, elevation and the best season."
+
+#, python-format
+msgid "Нашлось %(n)s место"
+msgid_plural "Нашлось мест: %(n)s"
+msgstr[0] "%(n)s place found"
+msgstr[1] "%(n)s places found"
+
+msgid "Название или описание"
+msgstr "Name or description"
+
+msgid "Поиск"
+msgstr "Search"
+
+msgid "Все категории"
+msgstr "All categories"
+
+msgid "Вся страна"
+msgstr "Whole country"
+
+msgid "Сезон"
+msgstr "Season"
+
+msgid "Любой сезон"
+msgstr "Any season"
+
+msgid "Найти"
+msgstr "Search"
+
+msgid "Страницы"
+msgstr "Pages"
+
+msgid "Дальше"
+msgstr "Next"
+
+msgid "Ничего не нашлось. Попробуйте другое слово или снимите фильтры."
+msgstr "Nothing found. Try another word or clear the filters."
+
+msgid "Показать все места"
+msgstr "Show all places"
+
+msgid "Новое место"
+msgstr "New place"
+
+msgid "Заявка будет сохранена со статусом «на проверке» и станет видна туристам после модерации."
+msgstr "Your place will be saved as “under review” and shown to travellers after moderation."
+
+msgid "Я сейчас здесь: подставить координаты"
+msgstr "I am here now: fill in coordinates"
+
+msgid "Отправить на проверку"
+msgstr "Send for review"
+
+msgid "Ваши места"
+msgstr "Your places"
+
 msgid "Войти"
 msgstr "Log in"
 
-#: frontend/templates/registration/login.html:28
 msgid "Нет аккаунта?"
 msgstr "No account?"
 
-#: frontend/templates/registration/login.html:28
-#: frontend/templates/registration/signup.html:32
 msgid "Зарегистрироваться"
 msgstr "Sign up"
 
-#: frontend/templates/registration/signup.html:35
+msgid "Аккаунт нужен только для отзывов и заявок. Карта, маршруты и избранное работают без него."
+msgstr "You only need an account for reviews and requests. The map, routes and saved places work without one."
+
 msgid "Уже есть аккаунт?"
 msgstr "Already have an account?"
 
-#~ msgid "Туристическое приложение по Таджикистану"
-#~ msgstr "Tourism app for Tajikistan"
+msgid "Эта страница открывается и без интернета. Операторы обычно говорят по-таджикски и по-русски."
+msgstr "This page opens without internet too. Operators usually speak Tajik and Russian."
+
+msgid "Единый номер"
+msgstr "All emergencies"
+
+msgid "Скорая"
+msgstr "Ambulance"
+
+msgid "Милиция"
+msgstr "Police"
+
+msgid "Пожарные"
+msgstr "Fire"
+
+msgid "Где я нахожусь"
+msgstr "Where I am"
+
+msgid "Спутниковая навигация работает без интернета, но на открытом месте."
+msgstr "Satellite positioning works without internet, but only under open sky."
+
+msgid "Определить координаты"
+msgstr "Get my coordinates"
+
+msgid "Скопировать"
+msgstr "Copy"
+
+msgid "Отправить по СМС"
+msgstr "Send by SMS"
+
+msgid "Горная болезнь"
+msgstr "Altitude sickness"
+
+msgid "Первые признаки: головная боль, тошнота, слабость, плохой сон. Остановитесь и не поднимайтесь выше."
+msgstr "Early signs: headache, nausea, weakness, poor sleep. Stop and do not go any higher."
+
+msgid "Шатает, путаются мысли, одышка в покое или кашель с пеной: это опасно для жизни. Немедленно спускайтесь и вызывайте помощь."
+msgstr "Loss of balance, confusion, breathlessness at rest or a frothy cough are life-threatening. Descend immediately and call for help."
+
+msgid "Выше 3000 метров поднимайте ночёвку не более чем на 500 метров за сутки и каждые 1000 метров делайте день отдыха."
+msgstr "Above 3,000 metres, raise your sleeping altitude by no more than 500 metres a day and rest for a day every 1,000 metres."
+
+msgid "Как сказать по-таджикски"
+msgstr "How to say it in Tajik"
+
+msgid "Помогите!"
+msgstr "Help!"
+
+msgid "Мне нужен врач"
+msgstr "I need a doctor"
+
+msgid "Вызовите скорую"
+msgstr "Call an ambulance"
+
+msgid "Где больница?"
+msgstr "Where is the hospital?"
+
+msgid "У меня болит здесь"
+msgstr "It hurts here"
+
+msgid "Я заблудился"
+msgstr "I am lost"
+
+msgid "Памятка не заменяет врача. Перед поездкой запишите телефон своего посольства и страховой."
+msgstr "This page does not replace a doctor. Before you travel, write down the phone numbers of your embassy and insurer."
+
+msgid "Скажите, сколько у вас дней, и получите маршрут по Таджикистану с временем в дороге, сезонами и файлом для навигатора."
+msgstr "Say how many days you have and get a Tajikistan itinerary with driving times, seasons and a file for your navigation app."
+
+msgid "Укажите, сколько у вас дней и что любите. Подберём места, разложим их по дням и посчитаем дорогу."
+msgstr "Tell us how many days you have and what you enjoy. We will choose places, arrange them by day and work out the driving."
+
+msgid "Поделиться планом"
+msgstr "Share this trip"
+
+msgid "Распечатать"
+msgstr "Print"
+
+msgid "Откуда стартуем"
+msgstr "Starting from"
+
+msgid "Сколько дней"
+msgstr "How many days"
+
+msgid "Меньше"
+msgstr "Fewer"
+
+msgid "Больше"
+msgstr "More days"
+
+msgid "Когда едем"
+msgstr "When"
+
+msgid "Ещё не знаю"
+msgstr "Not sure yet"
+
+msgid "Что интересно"
+msgstr "Interests"
+
+msgid "Темп"
+msgstr "Pace"
+
+msgid "Спокойный"
+msgstr "Relaxed"
+
+msgid "Обычный"
+msgstr "Normal"
+
+msgid "Насыщенный"
+msgstr "Packed"
+
+msgid "Куда готовы добираться"
+msgstr "How far off-road"
+
+msgid "Вернуться в точку старта"
+msgstr "Return to the start"
+
+msgid "Обязательно включить избранное"
+msgstr "Always include saved places"
+
+msgid "Составить план"
+msgstr "Build my trip"
+
+msgid "Здесь появится план по дням: дорога, места, ночёвки и профиль высот."
+msgstr "Your day-by-day plan will appear here: driving, places, overnight stops and an elevation profile."

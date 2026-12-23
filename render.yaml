@@ -6,9 +6,11 @@ services:
     runtime: python
     plan: free
     buildCommand: |
+      set -e
       pip install -r backend/requirements.txt
-      cd backend && python manage.py collectstatic --noinput
-      cd backend && python manage.py migrate --noinput
+      cd backend
+      python manage.py collectstatic --noinput
+      python manage.py migrate --noinput
     startCommand: gunicorn kuhiston.wsgi --chdir backend --bind 0.0.0.0:$PORT
     healthCheckPath: /api/categories/
     envVars:

@@ -1,4 +1,7 @@
 from django import forms
+from django.utils.translation import gettext_lazy as _
+
+from kuhiston.seasons import SEASONS
 
 from .models import Place
 
@@ -22,11 +25,17 @@ class MultipleImageField(forms.ImageField):
 class VolunteerPlaceForm(forms.ModelForm):
     """Форма, через которую волонтёр отправляет место на модерацию."""
 
+    recommended_seasons = forms.MultipleChoiceField(
+        label=_("Лучшее время года"),
+        choices=SEASONS,
+        required=False,
+        widget=forms.CheckboxSelectMultiple,
+    )
     photos = MultipleImageField(
-        label="Фотографии",
+        label=_("Фотографии"),
         required=False,
         widget=MultipleFileInput(attrs={"accept": "image/*"}),
-        help_text="Можно выбрать несколько фотографий.",
+        help_text=_("Можно выбрать несколько фотографий."),
     )
 
     class Meta:
@@ -34,17 +43,31 @@ class VolunteerPlaceForm(forms.ModelForm):
         fields = [
             "name_ru", "name_en", "name_tg",
             "description_ru", "description_en", "description_tg",
-            "category", "latitude", "longitude", "region", "opening_hours",
-            "entrance_fee", "access_difficulty", "recommended_seasons",
+            "category", "region", "latitude", "longitude", "elevation_m", "visit_minutes",
+            "opening_hours", "entrance_fee", "access_difficulty", "recommended_seasons",
         ]
+        labels = {
+            "name_ru": _("Название (русский)"),
+            "name_en": _("Название (английский)"),
+            "name_tg": _("Название (таджикский)"),
+            "description_ru": _("Описание (русский)"),
+            "description_en": _("Описание (английский)"),
+            "description_tg": _("Описание (таджикский)"),
+            "category": _("Категория"),
+            "region": _("Регион"),
+            "latitude": _("Широта"),
+            "longitude": _("Долгота"),
+            "elevation_m": _("Высота, м"),
+            "visit_minutes": _("Время на посещение, мин"),
+            "opening_hours": _("Часы работы"),
+            "entrance_fee": _("Входная цена, сомони"),
+            "access_difficulty": _("Сложность доступа"),
+        }
         widgets = {
             "description_ru": forms.Textarea(attrs={"rows": 4}),
             "description_en": forms.Textarea(attrs={"rows": 4}),
             "description_tg": forms.Textarea(attrs={"rows": 4}),
             "opening_hours": forms.Textarea(attrs={"rows": 2}),
-            "recommended_seasons": forms.TextInput(
-                attrs={"placeholder": '["весна", "осень"]'}
-            ),
             "latitude": forms.NumberInput(attrs={"step": "0.000001"}),
             "longitude": forms.NumberInput(attrs={"step": "0.000001"}),
         }
@@ -57,15 +80,20 @@ class VolunteerPlaceForm(forms.ModelForm):
             "description_ru", "description_en", "description_tg",
         ):
             self.fields[field_name].required = True
+        self.fields["visit_minutes"].required = False
+
+    def clean_visit_minutes(self):
+        """Волонтёр может не знать, сколько длится визит, — берём обычное значение."""
+        return self.cleaned_data["visit_minutes"] or Place._meta.get_field("visit_minutes").default
 
     def clean_latitude(self):
         value = self.cleaned_data["latitude"]
         if not -90 <= value <= 90:
-            raise forms.ValidationError("Широта должна быть в диапазоне от −90 до 90.")
+            raise forms.ValidationError(_("Широта должна быть в диапазоне от −90 до 90."))
         return value
 
     def clean_longitude(self):
         value = self.cleaned_data["longitude"]
         if not -180 <= value <= 180:
-            raise forms.ValidationError("Долгота должна быть в диапазоне от −180 до 180.")
+            raise forms.ValidationError(_("Долгота должна быть в диапазоне от −180 до 180."))
         return value

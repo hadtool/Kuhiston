@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{% trans "Экстренная помощь" %} — {{ brand_name }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<h1 class="page-title">{% trans "Экстренная помощь" %}</h1>
+<p class="page-meta">{% trans "Эта страница открывается и без интернета. Операторы обычно говорят по-таджикски и по-русски." %}</p>
+
+<div class="sos-numbers">
+  <a class="main" href="tel:112"><b>112</b>{% trans "Единый номер" %}</a>
+  <a href="tel:103"><b>103</b>{% trans "Скорая" %}</a>
+  <a href="tel:102"><b>102</b>{% trans "Милиция" %}</a>
+  <a href="tel:101"><b>101</b>{% trans "Пожарные" %}</a>
+</div>
+
+<section class="form-card">
+  <h2 class="section-title" style="margin-top:0">{% trans "Где я нахожусь" %}</h2>
+  <p class="coords" id="coords">—</p>
+  <p class="muted" id="coords-info">{% trans "Спутниковая навигация работает без интернета, но на открытом месте." %}</p>
+  <div class="actions">
+    <button class="btn danger" type="button" id="btn-coords"><svg class="icon"><use href="#i-locate"/></svg>{% trans "Определить координаты" %}</button>
+    <button class="btn ghost" type="button" id="btn-copy" hidden>{% trans "Скопировать" %}</button>
+    <a class="btn ghost" id="btn-sms" hidden>{% trans "Отправить по СМС" %}</a>
+  </div>
+</section>
+
+<h2 class="section-title">{% trans "Горная болезнь" %}</h2>
+<ul>
+  <li>{% trans "Первые признаки: головная боль, тошнота, слабость, плохой сон. Остановитесь и не поднимайтесь выше." %}</li>
+  <li>{% trans "Шатает, путаются мысли, одышка в покое или кашель с пеной: это опасно для жизни. Немедленно спускайтесь и вызывайте помощь." %}</li>
+  <li>{% trans "Выше 3000 метров поднимайте ночёвку не более чем на 500 метров за сутки и каждые 1000 метров делайте день отдыха." %}</li>
+</ul>
+
+<h2 class="section-title">{% trans "Как сказать по-таджикски" %}</h2>
+<div class="table-wrap phrases"><table><tbody>
+  <tr><td>{% trans "Помогите!" %}</td><td lang="tg">Ёрӣ диҳед!</td></tr>
+  <tr><td>{% trans "Мне нужен врач" %}</td><td lang="tg">Ба ман духтур лозим аст</td></tr>
+  <tr><td>{% trans "Вызовите скорую" %}</td><td lang="tg">Ёрии таъҷилиро даъват кунед</td></tr>
+  <tr><td>{% trans "Где больница?" %}</td><td lang="tg">Беморхона дар куҷост?</td></tr>
+  <tr><td>{% trans "У меня болит здесь" %}</td><td lang="tg">Ин ҷоям дард мекунад</td></tr>
+  <tr><td>{% trans "Я заблудился" %}</td><td lang="tg">Ман роҳгум задам</td></tr>
+</tbody></table></div>
+<p class="muted"><small>{% trans "Памятка не заменяет врача. Перед поездкой запишите телефон своего посольства и страховой." %}</small></p>
+{{ js_strings|json_script:"page-strings" }}
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/sos.js' %}"></script>{% endblock %}

@@ -1,6 +1,13 @@
 from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from django.urls import reverse
+from django.utils.translation import gettext, gettext_noop
+from django.utils.translation import gettext_lazy as _
+
+from kuhiston.geo import haversine_km
+
+from .images import shrink_image
 
 
 class Region(models.Model):
@@ -53,6 +60,18 @@ class PlaceCategory(models.Model):
         return self.name_ru
 
 
+class PlaceQuerySet(models.QuerySet):
+    def published(self):
+        return self.filter(moderation_status=Place.ModerationStatus.PUBLISHED)
+
+    def with_ratings(self):
+        """Рейтинг и число отзывов одним запросом вместо двух на каждое место."""
+        return self.annotate(
+            rating_avg=models.Avg("reviews__rating"),
+            rating_count=models.Count("reviews"),
+        )
+
+
 class Place(models.Model):
     """Достопримечательность (культурная, историческая, природная и т.д.).
 
@@ -61,15 +80,15 @@ class Place(models.Model):
     """
 
     class AccessDifficulty(models.TextChoices):
-        EASY_WALK = "easy_walk", "лёгкая пешая прогулка"
-        NEED_OFFROAD = "need_offroad", "нужен внедорожник"
-        MOUNTAIN_HIKE = "mountain_hike", "горный поход"
-        OTHER = "other", "другое"
+        EASY_WALK = "easy_walk", _("лёгкая пешая прогулка")
+        NEED_OFFROAD = "need_offroad", _("нужен внедорожник")
+        MOUNTAIN_HIKE = "mountain_hike", _("горный поход")
+        OTHER = "other", _("другое")
 
     class ModerationStatus(models.TextChoices):
-        PENDING = "pending", "на проверке"
-        PUBLISHED = "published", "опубликовано"
-        REJECTED = "rejected", "отклонено"
+        PENDING = "pending", _("на проверке")
+        PUBLISHED = "published", _("опубликовано")
+        REJECTED = "rejected", _("отклонено")
 
     name_ru = models.CharField(max_length=200, verbose_name="название (ru)")
     name_en = models.CharField(max_length=200, verbose_name="название (en)")
@@ -95,6 +114,8 @@ class Place(models.Model):
     latitude = models.DecimalField(max_digits=9, decimal_places=6, verbose_name="широта")
     longitude = models.DecimalField(max_digits=9, decimal_places=6, verbose_name="долгота")
 
+    elevation_m = models.SmallIntegerField(null=True, blank=True, verbose_name="высота над уровнем моря, м")
+
     opening_hours = models.TextField(blank=True, verbose_name="часы работы")
     entrance_fee = models.DecimalField(
         max_digits=10, decimal_places=2, null=True, blank=True, verbose_name="входная цена, сомони"
@@ -104,6 +125,11 @@ class Place(models.Model):
         choices=AccessDifficulty.choices,
         default=AccessDifficulty.EASY_WALK,
         verbose_name="сложность доступа",
+    )
+    visit_minutes = models.PositiveSmallIntegerField(
+        default=90,
+        validators=[MinValueValidator(10), MaxValueValidator(1440)],
+        verbose_name="время на посещение, мин",
     )
     recommended_seasons = models.JSONField(
         default=list, blank=True, verbose_name="рекомендуемое время года"
@@ -128,6 +154,8 @@ class Place(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    objects = PlaceQuerySet.as_manager()
+
     class Meta:
         ordering = ["-is_promoted", "name_ru"]
         verbose_name = "место"
@@ -142,30 +170,30 @@ class Place(models.Model):
     def get_coordinates(self):
         return (float(self.latitude), float(self.longitude))
 
+    def get_absolute_url(self):
+        return reverse("places:detail", args=[self.pk])
+
+    ALWAYS_OPEN = gettext_noop("Круглосуточно")
+
+    def get_opening_hours(self):
+        """Часы работы — одно поле на все языки; переводим единственное слово, что там встречается."""
+        return gettext(self.ALWAYS_OPEN) if self.opening_hours.strip() == self.ALWAYS_OPEN else self.opening_hours
+
     @property
     def average_rating(self):
+        if "rating_avg" in self.__dict__:  # аннотация из with_ratings()
+            return self.rating_avg
         return self.reviews.aggregate(avg=models.Avg("rating"))["avg"]
 
     @property
     def reviews_count(self):
+        if "rating_count" in self.__dict__:
+            return self.rating_count
         return self.reviews.count()
 
     def distance_to(self, other):
         """Расстояние по прямой (хаверсин) до другого места, в км."""
-        import math
-
-        lat1, lng1 = self.get_coordinates()
-        lat2, lng2 = other.get_coordinates()
-        R = 6371.0
-        dlat = math.radians(lat2 - lat1)
-        dlng = math.radians(lng2 - lng1)
-        a = (
-            math.sin(dlat / 2) ** 2
-            + math.cos(math.radians(lat1))
-            * math.cos(math.radians(lat2))
-            * math.sin(dlng / 2) ** 2
-        )
-        return R * 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
+        return haversine_km(*self.get_coordinates(), *other.get_coordinates())
 
     def __str__(self):
         return self.name_ru
@@ -235,6 +263,12 @@ class PlacePhoto(models.Model):
         ordering = ["sort_order", "id"]
         verbose_name = "фотография места"
         verbose_name_plural = "фотографии мест"
+
+    def save(self, *args, **kwargs):
+        # Только что загруженный файл: уменьшаем и убираем EXIF (там бывает GPS волонтёра).
+        if self.image and not self.image._committed:
+            self.image = shrink_image(self.image)
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return f"{self.place} — фото #{self.pk}"

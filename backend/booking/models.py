@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 
 
 class BookingCategory(models.Model):
@@ -106,10 +107,10 @@ class BookingRequest(models.Model):
     """
 
     class Status(models.TextChoices):
-        NEW = "new", "новая"
-        CONFIRMED = "confirmed", "подтверждена"
-        REJECTED = "rejected", "отклонена"
-        CANCELLED = "cancelled", "отменена туристом"
+        NEW = "new", _("новая")
+        CONFIRMED = "confirmed", _("подтверждена")
+        REJECTED = "rejected", _("отклонена")
+        CANCELLED = "cancelled", _("отменена туристом")
 
     booking_object = models.ForeignKey(
         BookingObject,

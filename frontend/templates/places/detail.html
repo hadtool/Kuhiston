@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% load i18n static l10n localize covers %}
+{% block title %}{{ name }} — {{ brand_name }}{% endblock %}
+{% block description %}{{ description|truncatechars:155 }}{% endblock %}
+{% block og %}<meta property="og:title" content="{{ name }}">
+<meta property="og:description" content="{{ description|truncatechars:155 }}">
+<meta property="og:type" content="place">
+<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% if place.photos.all.0 %}{{ place.photos.all.0.image.url }}{% else %}{% static 'img/icon-512.png' %}{% endif %}">{% endblock %}
+{% block content %}
+<div class="hero">{% with photo=place.photos.all.0 %}{% if photo %}<img src="{{ photo.image.url }}" alt="{{ name }}">{% else %}{% place_cover place %}{% endif %}{% endwith %}</div>
+{% if place.photos.all|length > 1 %}
+<div class="photo-strip">{% for photo in place.photos.all|slice:"1:" %}<a href="{{ photo.image.url }}"><img src="{{ photo.image.url }}" alt="{{ name }}" loading="lazy"></a>{% endfor %}</div>
+{% endif %}
+
+<div class="place-head">
+  <span class="badge">{{ place.category|get_name:LANGUAGE_CODE }}</span>
+  {% if good_now %}<span class="badge season">{% trans "Сейчас сезон" %}</span>{% endif %}
+  {% if place.is_promoted %}<span class="badge promoted">★ {% trans "Продвинутое" %}</span>{% endif %}
+  <h1 class="page-title">{{ name }}</h1>
+  <span class="muted">{{ place.region|get_name:LANGUAGE_CODE }}{% if place.average_rating %} · <span class="stars">★</span> {{ place.average_rating|floatformat:1 }} ({{ place.reviews_count }}){% endif %}</span>
+</div>
+
+<div class="actions">
+  <a class="btn" href="{% url 'home' %}?place={{ place.pk }}"><svg class="icon"><use href="#i-map"/></svg>{% trans "На карте" %}</a>
+  <a class="btn ochre" href="{% url 'trips:plan' %}?must={{ place.pk }}"><svg class="icon"><use href="#i-route"/></svg>{% trans "Добавить в поездку" %}</a>
+  <button class="btn ghost" type="button" data-fav="{{ place.pk }}" aria-pressed="false"><svg class="icon"><use href="#i-heart"/></svg>{% trans "В избранное" %}</button>
+  <button class="btn ghost" type="button" data-visited="{{ place.pk }}" aria-pressed="false"><svg class="icon"><use href="#i-check"/></svg>{% trans "Я здесь был" %}</button>
+  <button class="btn ghost" type="button" data-share><svg class="icon"><use href="#i-share"/></svg>{% trans "Поделиться" %}</button>
+</div>
+
+<div class="place-layout">
+  <div>
+    <p class="lead">{{ description|linebreaksbr }}</p>
+    {% if needs_permit %}<p class="notice">{% trans "Место находится в ГБАО (Памир). Иностранцам нужен отдельный пропуск: его оформляют вместе с электронной визой или в ОВИР. Правила меняются, проверьте их до поездки." %}</p>{% endif %}
+    {% if high_altitude %}<p class="notice">{% trans "Выше 3000 метров возможна горная болезнь. Поднимайтесь постепенно, пейте больше воды; при сильной головной боли, рвоте или одышке в покое сразу спускайтесь ниже." %}</p>{% endif %}
+
+    <h2 class="section-title">{% trans "Отзывы" %}</h2>
+    {% if user.is_authenticated %}
+    <form class="form-card" id="review-form" data-url="{% url 'api-place-reviews' place.pk %}">
+      <fieldset class="field"><legend>{% trans "Ваша оценка" %}</legend>
+        <div class="star-input">{% for n in "54321" %}<input type="radio" name="rating" id="star{{ n }}" value="{{ n }}"><label for="star{{ n }}" title="{{ n }}/5">★<span class="visually-hidden">{{ n }}/5</span></label>{% endfor %}</div>
+      </fieldset>
+      <div class="field"><label for="review-text">{% trans "Что стоит знать другим?" %}</label><textarea id="review-text" name="text" rows="3" maxlength="2000"></textarea></div>
+      <button class="btn" type="submit">{% trans "Отправить отзыв" %}</button>
+    </form>
+    {% else %}
+    <p><a href="{% url 'users:login' %}?next={{ request.path|urlencode }}">{% trans "Войдите, чтобы оставить отзыв" %}</a></p>
+    {% endif %}
+    {% for review in reviews %}
+    <div class="review-item">
+      <strong>{{ review.author.username|default:"—" }}</strong>
+      <span class="stars" aria-label="{{ review.rating }}/5">{% for n in "12345" %}{% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}{% endfor %}</span>
+      <span class="muted">{{ review.created_at|date:"d.m.Y" }}</span>
+      {% if review.text %}<p>{{ review.text|linebreaksbr }}</p>{% endif %}
+    </div>
+    {% empty %}<p class="muted">{% trans "Пока нет отзывов" %}</p>{% endfor %}
+  </div>
+
+  <aside>
+    <div class="card" id="weather-card" data-url="{% url 'api-place-weather' place.pk %}">
+      <h2>{% trans "Погода" %}</h2>
+      <ul class="weather" id="weather"><li class="muted">…</li></ul>
+      <p><small>Open-Meteo.com</small></p>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <dl class="facts">
+        {% if place.elevation_m %}<dt>{% trans "Высота" %}</dt><dd>{{ place.elevation_m }} {% trans "м" %}</dd>{% endif %}
+        <dt>{% trans "Как добраться" %}</dt><dd>{{ place.get_access_difficulty_display }}</dd>
+        {% if seasons %}<dt>{% trans "Лучшее время" %}</dt><dd>{{ seasons|join:", " }}</dd>{% endif %}
+        <dt>{% trans "Заложить времени" %}</dt><dd>{{ place.visit_minutes }} {% trans "мин" %}</dd>
+        {% if place.opening_hours %}<dt>{% trans "Часы работы" %}</dt><dd>{{ place.get_opening_hours }}</dd>{% endif %}
+        {% if place.entrance_fee %}<dt>{% trans "Входная цена" %}</dt><dd>{{ place.entrance_fee|floatformat:"-2" }} {% trans "сомони" %}</dd>{% endif %}
+        <dt>{% trans "Координаты" %}</dt><dd><a href="geo:{{ place.latitude|unlocalize }},{{ place.longitude|unlocalize }}">{{ place.latitude|unlocalize }}, {{ place.longitude|unlocalize }}</a></dd>
+      </dl>
+    </div>
+    {% if booking_objects %}
+    <h2 class="section-title">{% trans "Жильё, гиды и транспорт рядом" %}</h2>
+    {% for obj in booking_objects %}<a class="card" style="margin-bottom:10px" href="{% url 'booking:object_detail' obj.pk %}"><span class="badge">{{ obj.category|get_name:LANGUAGE_CODE }}</span><h3>{{ obj|get_name:LANGUAGE_CODE }}</h3></a>{% endfor %}
+    <a href="{% url 'booking:object_list' %}?place={{ place.pk }}">{% trans "Все предложения рядом" %}</a>
+    {% endif %}
+  </aside>
+</div>
+
+{% if nearby %}
+<h2 class="section-title">{% trans "Рядом" %}</h2>
+<div class="grid">{% for place in nearby %}{% include "places/_tile.html" %}{% endfor %}</div>
+{% endif %}
+{{ js_strings|json_script:"page-strings" }}
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/place.js' %}"></script>{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{% trans "Паспорт путешественника" %} — {{ brand_name }}{% endblock %}
+{% block content %}
+{% if user.is_authenticated %}
+{# На телефоне в шапке нет места для этих ссылок, поэтому кабинет открывается отсюда. #}
+<nav class="actions" aria-label="{{ user.username }}">
+  <a class="btn ghost" href="{% url 'booking:my_requests' %}">{% trans "Мои заявки" %}</a>
+  {% if user.is_place_owner %}<a class="btn ghost" href="{% url 'booking:my_panel' %}">{% trans "Кабинет" %}</a>{% endif %}
+  {% if user.is_volunteer %}<a class="btn ghost" href="{% url 'places:volunteer_place_add' %}">{% trans "Добавить место" %}</a>{% endif %}
+</nav>
+{% endif %}
+<section class="passport">
+  <h1>{% trans "Паспорт путешественника" %}</h1>
+  <p class="page-meta" id="passport-summary">{% trans "Отмечайте, где побывали, и открывайте страну регион за регионом." %}</p>
+  <div class="region-progress" id="region-progress"></div>
+  <ul class="badges" id="badges"></ul>
+</section>
+<h2 class="section-title">{% trans "Штампы" %}</h2>
+<div class="stamps" id="stamps"></div>
+<h2 class="section-title">{% trans "Хочу посетить" %}</h2>
+<ul class="fav-list" id="favorites"></ul>
+<div class="actions"><a class="btn ochre" id="plan-favorites" href="{% url 'trips:plan' %}" hidden><svg class="icon"><use href="#i-route"/></svg>{% trans "Собрать поездку из избранного" %}</a></div>
+<p class="muted"><small>{% trans "Избранное и штампы хранятся только на этом устройстве." %}</small></p>
+{{ regions|json_script:"regions" }}{{ js_strings|json_script:"page-strings" }}
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/passport.js' %}"></script>{% endblock %}
