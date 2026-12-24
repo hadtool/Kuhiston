@@ -4,6 +4,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import redirect_to_login
 from django.db import transaction
+from django.http import QueryDict
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone, translation
@@ -12,10 +13,11 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from places.models import Place, Region
+from trips.service import share_query
 from users.models import User
 
-from .forms import BookingObjectForm, BookingRequestForm
-from .models import BookingCategory, BookingObject, BookingRequest
+from .forms import BookingObjectForm, BookingRequestForm, GuestReviewForm
+from .models import BookingCategory, BookingObject, BookingRequest, GuestReview
 from .notify import notify_owner, notify_tourist
 
 MAX_WAITING = 10
@@ -32,7 +34,7 @@ def _url_maker(request):
 
 def object_list(request):
     """Список активных объектов бронирования (с фильтром по месту и категории)."""
-    qs = BookingObject.objects.visible().select_related("category", "region__country").order_by("-is_promoted", "name_ru")
+    qs = BookingObject.objects.visible().with_ratings().select_related("category", "region__country").order_by("-is_promoted", "name_ru")
     place_id = request.GET.get("place", "")
     category = request.GET.get("category", "")
     place = None
@@ -55,11 +57,16 @@ def object_list(request):
 
 def object_detail(request, pk):
     """Карточка объекта бронирования + форма заявки (только для вошедших)."""
-    obj = get_object_or_404(BookingObject.objects.visible().select_related("category", "region__country"), pk=pk)
+    obj = get_object_or_404(BookingObject.objects.visible().with_ratings().select_related("category", "region__country"), pk=pk)
     if request.method == "POST" and not request.user.is_authenticated:
         # PROJECT.md раздел 3: бронирование требует регистрации.
-        return redirect_to_login(request.path, "users:login")
-    form = BookingRequestForm(request.POST or None)
+        return redirect_to_login(request.get_full_path(), "users:login")
+    plan = share_query(QueryDict(request.GET.get("plan", "")))
+    initial = {}
+    if plan:
+        address = request.build_absolute_uri(reverse("trips:plan"))
+        initial["notes"] = _("Хочу поехать по этому плану: %s") % f"{address}?{plan}"
+    form = BookingRequestForm(request.POST or None, initial=initial)
     if request.method == "POST" and form.is_valid():
         request.user.remember_language()
         with transaction.atomic():
@@ -84,13 +91,15 @@ def object_detail(request, pk):
         "object_name": obj.get_name(get_language()),
         "places": obj.places.published(),
         "form": form,
+        "with_plan": bool(plan),
+        "reviews": GuestReview.objects.visible().filter(request__booking_object=obj).select_related("request")[:20],
     })
 
 
 @login_required
 def my_requests(request):
     """Заявки, которые отправил сам турист."""
-    requests = request.user.booking_requests.select_related("booking_object", "booking_object__category")
+    requests = request.user.booking_requests.select_related("booking_object", "booking_object__category", "review")
     return render(request, "booking/my_requests.html", {"requests": requests})
 
 
@@ -116,6 +125,20 @@ def remind_owner(request, pk):
         else:
             messages.info(request, _("У владельца не указана почта. Позвоните ему или посмотрите другие предложения рядом."))
     return redirect("booking:my_requests")
+
+
+@login_required
+def review_add(request, pk):
+    """Отзыв гостя о состоявшейся поездке."""
+    req_obj = get_object_or_404(BookingRequest.objects.select_related("booking_object"), pk=pk, tourist=request.user)
+    if not req_obj.can_review:
+        return redirect("booking:my_requests")
+    form = GuestReviewForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        GuestReview.objects.get_or_create(request=req_obj, defaults=form.cleaned_data)
+        messages.success(request, _("Спасибо! Отзыв сохранён"))
+        return redirect("booking:my_requests")
+    return render(request, "booking/review_form.html", {"form": form, "object": req_obj.booking_object})
 
 
 def object_add(request):

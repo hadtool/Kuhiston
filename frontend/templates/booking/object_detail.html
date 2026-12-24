@@ -12,7 +12,7 @@
 <span class="badge">{{ object.category|get_name:LANGUAGE_CODE }}</span>
 <h1 class="page-title">{{ object_name }}</h1>
 <p class="page-meta">{{ object.region|get_name:LANGUAGE_CODE }}{% if object.phone %} · <a href="tel:{{ object.phone }}">{{ object.phone }}</a>{% endif %}{% if object.email %} · <a href="mailto:{{ object.email }}">{{ object.email }}</a>{% endif %}{% if object.website %} · <a href="{{ object.website }}" rel="noopener nofollow" target="_blank">{% trans "Сайт" %}</a>{% endif %}</p>
-{% with obj=object %}<p>{% include "booking/_price.html" %}</p>{% endwith %}
+{% with obj=object %}<p>{% include "booking/_price.html" %} {% include "booking/_rating.html" %}</p>{% endwith %}
 <div class="actions">
   {% if object.has_whatsapp %}{% with link=object.phone|whatsapp:object_name %}{% if link %}<a class="btn ghost" href="{{ link }}" rel="noopener nofollow" target="_blank">{% trans "Написать в WhatsApp" %}</a>{% endif %}{% endwith %}{% endif %}
   <button class="btn ghost" type="button" data-share><svg class="icon"><use href="#i-share"/></svg>{% trans "Поделиться" %}</button>
@@ -20,7 +20,21 @@
 <p>{{ object|get_description:LANGUAGE_CODE|linebreaksbr }}</p>
 {% if places %}<p>{% trans "Рядом:" %} {% for place in places %}<a href="{{ place.get_absolute_url }}">{{ place|get_name:LANGUAGE_CODE }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
 
-<h2 class="section-title">{% trans "Оставить заявку" %}</h2>
+{% if reviews %}
+<h2 class="section-title">{% trans "Отзывы гостей" %}</h2>
+<p class="muted">{% trans "Пишут только те, чью заявку владелец подтвердил." %}</p>
+{% for review in reviews %}
+<div class="review-item">
+  <strong>{{ review.request.tourist_name|truncatewords:1 }}</strong>
+  <span class="stars" role="img" aria-label="{{ review.rating }}/5">{{ review.get_rating_display }}</span>
+  <span class="muted">{{ review.created_at|date:"d.m.Y" }}</span>
+  {% if review.text %}<p>{{ review.text|linebreaksbr }}</p>{% endif %}
+</div>
+{% endfor %}
+{% endif %}
+
+<h2 class="section-title" id="request">{% trans "Оставить заявку" %}</h2>
+{% if with_plan %}<p class="notice">{% trans "Ваш план поездки приложим к заявке: владелец увидит места, дни и дорогу." %}</p>{% endif %}
 <p class="muted">{% trans "Заявка без онлайн-оплаты — владелец свяжется с вами для подтверждения." %}</p>
 {% if user.is_authenticated %}
 <form method="post" class="form-card">
@@ -30,8 +44,8 @@
 </form>
 {% else %}
 <div class="actions">
-  <a class="btn" href="{% url 'users:login' %}?next={{ request.path|urlencode }}">{% trans "Войти и оставить заявку" %}</a>
-  <a class="btn ghost" href="{% url 'users:signup' %}?next={{ request.path|urlencode }}">{% trans "Регистрация" %}</a>
+  <a class="btn" href="{% url 'users:login' %}?next={{ request.get_full_path|urlencode:"" }}">{% trans "Войти и оставить заявку" %}</a>
+  <a class="btn ghost" href="{% url 'users:signup' %}?next={{ request.get_full_path|urlencode:"" }}">{% trans "Регистрация" %}</a>
 </div>
 {% endif %}
 {% endblock %}

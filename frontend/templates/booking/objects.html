@@ -29,7 +29,7 @@
     {% if obj.is_promoted %}<span class="badge promoted">★ {% trans "Продвинутое" %}</span>{% endif %}
     <h3>{{ obj|get_name:LANGUAGE_CODE }}</h3>
     <p>{{ obj|get_description:LANGUAGE_CODE|default:""|truncatechars:120 }}</p>
-    <p>{{ obj.region|get_name:LANGUAGE_CODE }}</p>
+    <p>{{ obj.region|get_name:LANGUAGE_CODE }} {% include "booking/_rating.html" %}</p>
     {% include "booking/_price.html" %}
   </a>
   {% endfor %}

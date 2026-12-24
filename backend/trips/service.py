@@ -1,8 +1,10 @@
 """Связывает планировщик с базой: отбор мест, матрица дорог, предупреждения."""
 
+import re
 from dataclasses import dataclass, field
+from urllib.parse import urlencode
 
-from django.db.models import Count
+from django.db.models import Count, Q
 from django.urls import reverse
 from django.utils.translation import gettext as _
 
@@ -19,6 +21,9 @@ MAX_DAYS = 21
 MAX_CANDIDATES = 45  # публичный OSRM принимает до 100 точек в матрице
 MAX_FIXED = 40
 LONG_DRIVE_MINUTES = 6 * 60
+HELPER_CATEGORIES = ["guide", "transport"]
+MAX_HELPERS = 4
+PLAN_KEYS = ["start", "days", "month", "pace", "return", "fixed"]
 
 # Правило акклиматизации (Wilderness Medical Society / CDC Yellow Book): выше
 # 3000 м поднимать высоту ночёвки не более чем на 500 м за сутки.
@@ -180,6 +185,30 @@ def _altitude_warning(previous, current):
     return current >= ALTITUDE_THRESHOLD and current - previous > ALTITUDE_STEP
 
 
+def _helpers(places, language):
+    """Гиды и водители, работающие на этом маршруте. Кто охватывает больше мест, тот выше: продвижение не влияет."""
+    found = (
+        BookingObject.objects.visible().filter(category__code__in=HELPER_CATEGORIES, places__in=places)
+        .annotate(covers=Count("places", filter=Q(places__in=places), distinct=True))
+        .select_related("category", "region__country").order_by("-covers", "pk")[:MAX_HELPERS]
+    )
+    return [{
+        "name": obj.get_name(language),
+        "category": obj.category.get_name(language),
+        "url": obj.get_absolute_url(),
+        "covers": obj.covers,
+        "price": " ".join([
+            _("от"), f"{obj.price_from.normalize():f}", obj.region.country.get_currency(language), str(obj.get_price_unit_display()),
+        ]) if obj.price_from else "",
+    } for obj in found]
+
+
+def share_query(query):
+    """Параметры плана для ссылки в заявке: только известные и только простые символы."""
+    clean = {key: query[key] for key in PLAN_KEYS if re.fullmatch(r"[\w.,-]{1,300}", query.get(key, ""))}
+    return urlencode(clean, safe=",") if clean.get("fixed") else ""
+
+
 def make_plan(params, language):
     """Готовый план поездки словарём для JSON."""
     places = _load_places(params)
@@ -285,6 +314,7 @@ def make_plan(params, language):
         "skipped": [{"id": p.pk, "name": p.get_name(language)} for p in places if p.pk in skipped],
         "warnings": _warnings(params, chosen, days, language),
         "source": source,
+        "helpers": _helpers(chosen, language),
         "totals": {
             "places": len(chosen),
             "km": round(sum(d["drive_km"] for d in days)),

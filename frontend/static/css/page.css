@@ -206,3 +206,4 @@ td form { display: inline; }
 
 .photo-credits { margin: 6px 0 0; font-size: 0.8rem; color: var(--muted); }
 .photo-credits a { color: inherit; }
+.cell { overflow-wrap: anywhere; min-width: 0; }

@@ -12,9 +12,9 @@
     <tr>
       <td data-label="{% trans 'Объект' %}">{{ r.booking_object|get_name:LANGUAGE_CODE }}</td>
       <td data-label="{% trans 'Турист' %}">{{ r.tourist_name }}{% if r.pay_on_site %}<br><small class="muted">{% trans "оплата на месте" %}</small>{% endif %}</td>
-      <td data-label="{% trans 'Контакт' %}">{{ r.tourist_contact }}{% with link=r.tourist_contact|whatsapp %}{% if link %}<br><a href="{{ link }}" rel="noopener" target="_blank">{% trans "Ответить в WhatsApp" %}</a>{% endif %}{% endwith %}</td>
+      <td data-label="{% trans 'Контакт' %}"><div class="cell">{{ r.tourist_contact }}{% with link=r.tourist_contact|whatsapp %}{% if link %}<br><a href="{{ link }}" rel="noopener" target="_blank">{% trans "Ответить в WhatsApp" %}</a>{% endif %}{% endwith %}</div></td>
       <td data-label="{% trans 'Даты' %}">{% if r.check_in %}{{ r.check_in|date:"d.m.Y" }}{% if r.check_out %} – {{ r.check_out|date:"d.m.Y" }}{% endif %}{% else %}—{% endif %}</td>
-      <td data-label="{% trans 'Комментарий' %}">{{ r.notes|linebreaksbr|default:"—" }}</td>
+      <td data-label="{% trans 'Комментарий' %}"><div class="cell">{{ r.notes|urlizetrunc:32|linebreaksbr|default:"—" }}</div></td>
       <td data-label="{% trans 'Статус' %}">
         {% if r.status == "new" %}
         <form method="post" action="{% url 'booking:set_status' r.pk 'confirmed' %}">{% csrf_token %}<button class="btn small" type="submit">{% trans "Подтвердить" %}</button></form>

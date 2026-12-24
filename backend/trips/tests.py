@@ -172,6 +172,23 @@ class PlanApiTests(TestCase):
         house.save()
         self.assertEqual(set(links()), {None})
 
+    def test_plan_can_be_sent_to_a_guide(self):
+        guide = BookingObject.objects.create(
+            name_ru="Гид", name_en="Guide", name_tg="Роҳбалад", category=BookingCategory.objects.get(code="guide"),
+            region=self.near.region, latitude=38.57, longitude=68.79, price_from="300.00", price_unit="day",
+        )
+        guide.places.add(self.near, self.fort)
+        plan = self.plan(fixed=f"{self.near.pk},{self.fort.pk}")
+        self.assertEqual([(h["name"], h["covers"], h["price"]) for h in plan["helpers"]], [("Гид", 2, "от 300 сомони за день")])
+        self.assertEqual(self.plan(fixed=self.high.pk)["helpers"], [])
+        self.client.force_login(User.objects.create_user("guest", password="x"))
+        address = guide.get_absolute_url()
+        page = self.client.get(address, {"plan": f"start=dushanbe&days=3&fixed={self.near.pk},{self.fort.pk}&evil=1"})
+        self.assertContains(page, f"http://testserver/plan/?start=dushanbe&amp;days=3&amp;fixed={self.near.pk},{self.fort.pk}")
+        self.assertNotContains(page, "evil=1</textarea>")
+        for bad in ("fixed=<script>", "days=3", "x"):
+            self.assertNotContains(self.client.get(address, {"plan": bad}), "Хочу поехать")
+
     def test_gpx_is_valid_xml_with_escaped_names(self):
         type(self.near).objects.filter(pk=self.near.pk).update(name_ru="Музей <А&Б>")
         response = self.client.get("/plan/gpx/", {"fixed": self.near.pk})

@@ -10,10 +10,10 @@ from kuhiston.testing import make_place
 from places.models import Country
 from users.models import User
 
-from .models import BookingCategory, BookingObject, BookingRequest
+from .models import BookingCategory, BookingObject, BookingRequest, GuestReview
 
 
-class BookingTests(TestCase):
+class BookingTestCase(TestCase):
     def setUp(self):
         self.owner = User.objects.create_user("owner", password="x", role=User.Role.PLACE_OWNER)
         self.tourist = User.objects.create_user("tourist", password="x")
@@ -30,6 +30,8 @@ class BookingTests(TestCase):
     def request(self, **extra):
         return BookingRequest.objects.create(booking_object=self.object, tourist=self.tourist, **self.data, **extra)
 
+
+class BookingTests(BookingTestCase):
     def test_request_requires_login(self):
         self.assertEqual(self.client.get(self.url).status_code, 200)
         response = self.client.post(self.url, self.data)
@@ -164,6 +166,39 @@ class BookingTests(TestCase):
         self.assertNotContains(page, "<h3>Дом</h3>")
         self.assertContains(page, "?category=stay&amp;region=gbao")
         self.assertContains(self.client.get(reverse("booking:object_list"), {"region": "nowhere"}), "<h3>Дом</h3>")
+
+
+class GuestReviewTests(BookingTestCase):
+    def review(self, request, **data):
+        return self.client.post(reverse("booking:review_add", args=[request.pk]), {"rating": 5, "text": "Тепло и вкусно", **data})
+
+    def test_only_a_guest_who_really_went_can_review(self):
+        today = timezone.localdate()
+        self.client.force_login(self.tourist)
+        for extra in ({"status": "new"}, {"status": "rejected", "check_in": today}, {"status": "confirmed", "check_in": today + timedelta(1)},
+                      {"status": "confirmed"}, {"status": "cancelled", "check_in": today}):
+            with self.subTest(extra):
+                self.review(self.request(**extra))
+        self.assertFalse(GuestReview.objects.exists())
+        done = self.request(status="confirmed", check_in=today - timedelta(3))
+        self.review(done)
+        self.review(done, rating=1)
+        self.assertEqual(GuestReview.objects.get().rating, 5)
+        page = self.client.get(self.url)
+        self.assertContains(page, "Тепло и вкусно")
+        self.assertEqual((page.context["object"].rating, page.context["object"].reviews_count), (5, 1))
+        GuestReview.objects.update(is_hidden=True)
+        page = self.client.get(self.url)
+        self.assertNotContains(page, "Тепло и вкусно")
+        self.assertEqual(page.context["object"].reviews_count, 0)
+
+    def test_nobody_reviews_themselves_or_for_others(self):
+        today = timezone.localdate()
+        own = BookingRequest.objects.create(booking_object=self.object, tourist=self.owner, status="confirmed", check_in=today, **self.data)
+        self.client.force_login(self.owner)
+        self.review(own)
+        self.assertEqual(self.review(self.request(status="confirmed", check_in=today)).status_code, 404)
+        self.assertFalse(GuestReview.objects.exists())
 
 
 class OwnerListingTests(TestCase):

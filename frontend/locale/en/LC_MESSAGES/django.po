@@ -1410,3 +1410,32 @@ msgstr "No reply from the owner for over a day."
 
 msgid "Напомнить владельцу"
 msgstr "Remind the owner"
+
+#, python-format
+msgid "Хочу поехать по этому плану: %s"
+msgstr "I would like to follow this trip plan: %s"
+
+msgid "Ваш план поездки приложим к заявке: владелец увидит места, дни и дорогу."
+msgstr "Your trip plan will be attached, so the host sees the places, days and driving."
+
+msgid "Кто может провести или отвезти"
+msgstr "Guides and drivers for this trip"
+
+msgid "План поездки приложим к заявке. Без комиссии."
+msgstr "Your plan is attached to the request. No commission."
+
+msgid "Отправить план"
+msgstr "Send my plan"
+
+#, python-format
+msgid "Мест на маршруте: %s"
+msgstr "Places on your route: %s"
+
+msgid "Оставить отзыв"
+msgstr "Leave a review"
+
+msgid "Отзывы гостей"
+msgstr "Guest reviews"
+
+msgid "Пишут только те, чью заявку владелец подтвердил."
+msgstr "Only guests whose request was confirmed can write here."

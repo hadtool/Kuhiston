@@ -37,6 +37,13 @@ class BookingCategory(models.Model):
 
 
 class BookingObjectQuerySet(models.QuerySet):
+    def with_ratings(self):
+        shown = models.Q(requests__review__is_hidden=False)
+        return self.annotate(
+            rating=models.Avg("requests__review__rating", filter=shown),
+            reviews_count=models.Count("requests__review", filter=shown),
+        )
+
     def visible(self):
         """То, что видят туристы: одобрено и не снято владельцем."""
         return self.filter(
@@ -168,6 +175,35 @@ class BookingObject(models.Model):
         return self.name_ru
 
 
+class GuestReviewQuerySet(models.QuerySet):
+    def visible(self):
+        return self.filter(is_hidden=False)
+
+
+class GuestReview(models.Model):
+    """Отзыв о жилье или гиде. Оставить его может только тот, чью заявку владелец подтвердил."""
+
+    request = models.OneToOneField(
+        "BookingRequest", on_delete=models.CASCADE, related_name="review", verbose_name="заявка",
+    )
+    rating = models.PositiveSmallIntegerField(
+        choices=[(n, "★" * n) for n in range(5, 0, -1)], verbose_name="оценка",
+    )
+    text = models.TextField(blank=True, max_length=2000, verbose_name="отзыв")
+    is_hidden = models.BooleanField(default=False, verbose_name="скрыт модератором")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    objects = GuestReviewQuerySet.as_manager()
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "отзыв гостя"
+        verbose_name_plural = "отзывы гостей"
+
+    def __str__(self):
+        return f"{self.request.booking_object}: {self.rating}/5"
+
+
 REMIND_AFTER = timedelta(days=1)
 
 
@@ -229,6 +265,15 @@ class BookingRequest(models.Model):
         changed = BookingRequest.objects.filter(pk=self.pk, status__in=allowed_from).update(**values)
         self.refresh_from_db(fields=list(values))
         return bool(changed)
+
+    @property
+    def can_review(self):
+        """Поездка уже началась: до этого гостю нечего рассказать. Себе отзыв не пишут."""
+        started = self.check_in or (self.answered_at and timezone.localdate(self.answered_at) + timedelta(days=1))
+        return bool(
+            self.status == self.Status.CONFIRMED and started and started <= timezone.localdate()
+            and self.tourist_id != self.booking_object.owner_id and not hasattr(self, "review")
+        )
 
     @property
     def can_remind(self):

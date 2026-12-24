@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import BookingCategory, BookingObject, BookingRequest
+from .models import BookingCategory, BookingObject, BookingRequest, GuestReview
 
 
 @admin.register(BookingCategory)
@@ -37,6 +37,15 @@ class BookingObjectAdmin(admin.ModelAdmin):
         ("Цена и фото", {"fields": ("price_from", "price_unit", "image")}),
         ("Владелец и статус", {"fields": ("owner", "moderation_status", "is_active", "is_promoted")}),
     )
+
+
+@admin.register(GuestReview)
+class GuestReviewAdmin(admin.ModelAdmin):
+    list_display = ["request", "rating", "text", "is_hidden", "created_at"]
+    list_editable = ["is_hidden"]
+    list_filter = ["is_hidden", "rating"]
+    list_select_related = ["request__booking_object"]
+    readonly_fields = ["request", "created_at"]
 
 
 class BookingRequestInline(admin.TabularInline):

@@ -9,7 +9,7 @@ from kuhiston.geo import haversine_km
 from kuhiston.moderation import FORBIDDEN_WORDS, find_forbidden_words
 from places.models import Country, Place
 
-from .models import BookingObject, BookingRequest
+from .models import BookingObject, BookingRequest, GuestReview
 
 # Дальше этого расстояния от любого известного места координаты почти наверняка ошибочны.
 MAX_DISTANCE_KM = 250
@@ -119,6 +119,14 @@ class BookingObjectForm(forms.ModelForm):
         obj.save()
         obj.link_nearby_places()
         return obj
+
+
+class GuestReviewForm(forms.ModelForm):
+    class Meta:
+        model = GuestReview
+        fields = ["rating", "text"]
+        labels = {"rating": _("Ваша оценка"), "text": _("Что стоит знать другим?")}
+        widgets = {"text": forms.Textarea(attrs={"rows": 4, "maxlength": 2000})}
 
 
 class BookingRequestForm(forms.ModelForm):

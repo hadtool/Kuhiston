@@ -167,6 +167,26 @@
     return `<p class="night">🌙 ${esc(where + height)}${warn}${stay}</p>`;
   }
 
+  /* В ссылке фиксируем порядок: у друга или гида откроется ровно этот план,
+     даже если в каталог добавят новые места. */
+  function sharedQuery() {
+    const query = params();
+    query.delete("must");
+    query.set("fixed", plan.order.join(","));
+    return query.toString().replaceAll("%2C", ",");
+  }
+
+  function helpersHtml() {
+    if (!plan.helpers?.length) return "";
+    const attached = encodeURIComponent(sharedQuery());
+    return `<section class="helpers"><h2 class="section-title">${esc(T.helpers)}</h2><p class="muted">${esc(T.helpers_hint)}</p>
+      <div class="grid">${plan.helpers.map((h) => `<div class="card">
+        <span class="badge">${esc(h.category)}</span><h3>${esc(h.name)}</h3>
+        <p class="muted">${esc(T.covers.replace("%s", h.covers))}${h.price ? ` · ${esc(h.price)}` : ""}</p>
+        <a class="btn small" href="${esc(h.url)}?plan=${attached}#request">${esc(T.send_plan)}<span class="visually-hidden">: ${esc(h.name)}</span></a>
+      </div>`).join("")}</div></section>`;
+  }
+
   /* Профиль поездки: высота каждой остановки по накопленным километрам. */
   function profileHtml() {
     const points = [];
@@ -230,14 +250,10 @@
           <div class="day__head"><h2>${esc(T.day)} ${day.day}</h2>${day.drive_min ? `<span>${duration(day.drive_min)} · ${number.format(Math.round(day.drive_km))} ${T.km}</span>` : ""}</div>
           <ol class="timeline">${day.events.map((event) => eventHtml(event, event.kind === "visit" ? ++counter : 0)).join("")}</ol>
           ${nightHtml(day)}
-        </section>`).join("")}`;
+        </section>`).join("")}
+      ${helpersHtml()}`;
     document.getElementById("plan-share").addEventListener("click", () => {
-      // В ссылке фиксируем порядок: у друга откроется ровно этот план,
-      // даже если в каталог добавят новые места.
-      const query = params();
-      query.delete("must");
-      query.set("fixed", plan.order.join(","));
-      Kuh.share(`${location.origin}${location.pathname}?${query.toString().replaceAll("%2C", ",")}`, document.title, T.copied);
+      Kuh.share(`${location.origin}${location.pathname}?${sharedQuery()}`, document.title, T.copied);
     });
     renderMap();
   }
