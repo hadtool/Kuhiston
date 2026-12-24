@@ -18,17 +18,18 @@ class LiveTestCase(LanguageTestCase):
         cache.clear()
         self.addCleanup(cache.clear)
         self.place = make_place("Озеро")
-        self.people = [User.objects.create_user(f"person{n}", password="x") for n in range(12)]
+        long_ago = timezone.now() - timedelta(days=30)
+        self.people = [User.objects.create_user(f"person{n}", password="x", date_joined=long_ago) for n in range(12)]
 
-    def check_in(self, people, place=None, hours=2, **extra):
+    def check_in(self, people, place=None, hours=4, **extra):
         for person in people:
             Checkin.objects.create(**{
                 "user": person, "place": place or self.place, "is_public": True,
                 "created_at": timezone.now() - timedelta(hours=hours), **extra,
             })
 
-    def shown(self):
-        data = feed.build()
+    def shown(self, later=0):
+        data = feed.build(timezone.now() + timedelta(hours=later))
         return {p["names"]["ru"]: p["people"] for p in data["places"]}, {r["names"]["ru"]: r["people"] for r in data["regions"]}
 
 
@@ -45,26 +46,30 @@ class PublicMapTests(LiveTestCase):
 
     def test_numbers_are_rounded_and_the_time_is_delayed(self):
         self.check_in(self.people[:9])
-        self.check_in(self.people[9:], hours=0.5)
+        self.check_in(self.people[9:], hours=0.9)
         self.assertEqual(self.shown()[0], {"Озеро": "5+"})
-        Checkin.objects.update(created_at=timezone.now() - timedelta(hours=2))
-        self.assertEqual(self.shown()[0], {"Озеро": "10+"})
-        Checkin.objects.update(created_at=timezone.now() - timedelta(hours=7))
+        self.assertEqual(self.shown(later=3)[0], {"Озеро": "10+"})
+        self.assertEqual(self.shown(later=8), ({}, {}))
+
+    def test_fresh_accounts_do_not_help_to_find_a_person(self):
+        self.check_in(self.people[:1])
+        self.check_in([User.objects.create_user(f"fake{n}") for n in range(6)])
         self.assertEqual(self.shown(), ({}, {}))
 
     def test_a_person_is_counted_only_in_the_last_place(self):
         other = make_place("Крепость")
-        self.check_in(self.people[:5], hours=3)
-        self.check_in(self.people[:1], place=other, hours=2)
+        self.check_in(self.people[:5], hours=5)
+        self.check_in(self.people[:1], place=other, hours=4)
         places, regions = self.shown()
         self.assertEqual((places, regions), ({}, {"sugd": "5+"}))
 
     def test_pamir_is_a_day_late_and_only_by_region_and_the_border_is_never_shown(self):
         murghab = make_place("Мургаб", 38.17, 73.97, region="gbao")
         border = make_place("Вахан", 37.04, 72.68, region="gbao")
-        self.check_in(self.people[:5], place=murghab, hours=2)
+        self.check_in(self.people[:5], place=murghab, hours=23)
         self.assertEqual(self.shown(), ({}, {}))
-        Checkin.objects.update(created_at=timezone.now() - timedelta(hours=25))
+        Checkin.objects.all().delete()
+        self.check_in(self.people[:5], place=murghab, hours=37)
         self.assertEqual(self.shown(), ({}, {"gbao": "5+"}))
         Checkin.objects.update(place=border)
         self.assertEqual(self.shown(), ({}, {}))
@@ -80,11 +85,16 @@ class PublicMapTests(LiveTestCase):
         with self.assertNumQueries(0):
             self.client.get(reverse("api-live"))
 
+    def test_only_one_visitor_counts_after_a_restart(self):
+        cache.add("live:turn", 1, 300)  # сводку уже считает другой запрос
+        response = self.client.get(reverse("api-live"))
+        self.assertEqual((response.json()["places"], response["Cache-Control"]), ([], "public, max-age=5, s-maxage=5"))
+
     def test_example_is_marked_and_only_for_development(self):
-        self.assertNotIn("example", feed.current())
+        self.assertNotIn("example", feed.current()[0])
         cache.clear()
         with override_settings(DEBUG=True):
-            self.assertTrue(feed.current()["example"])
+            self.assertTrue(feed.current()[0]["example"])
 
 
 class CheckinTests(LiveTestCase):

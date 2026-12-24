@@ -3,7 +3,7 @@ from datetime import timedelta
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import redirect_to_login
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -79,7 +79,7 @@ def _send_request(request, tour, form):
             return redirect("booking:my_requests")
         request_obj = form.save(commit=False)
         request_obj.tour, request_obj.tourist = tour, request.user
-        request_obj.start_date = form.cleaned_data.get("start_date")
+        request_obj.start_date, request_obj.departure = form.cleaned_data.get("start_date"), form.cleaned_data.get("departure")
         request_obj.save()
     notify_agency(request_obj, False, url_maker(request))
     messages.success(request, _("Заявка отправлена! Агентство свяжется с вами."))
@@ -157,7 +157,13 @@ def dates(request, pk):
     tour = get_object_or_404(_own_agency(request).tours, pk=pk)
     form = DepartureForm(request.POST or None, tour=tour)
     if request.method == "POST" and form.is_valid():
-        form.save()
+        try:
+            with transaction.atomic():
+                departure = form.save()
+                # Кто уже просился на этот день, едет этим выездом.
+                tour.requests.filter(departure=None, start_date=departure.start_date).update(departure=departure)
+        except IntegrityError:  # ту же дату в эту же секунду добавили в другой вкладке
+            messages.info(request, _("Такая дата уже есть."))
         return redirect("tours:dates", tour.pk)
     return render(request, "tours/dates.html", {
         "tour": tour, "form": form,
@@ -168,11 +174,12 @@ def dates(request, pk):
 @login_required
 @require_POST
 def date_delete(request, pk):
-    departure = get_object_or_404(TourDeparture.objects.filter(tour__agency=_own_agency(request)), pk=pk)
-    if departure.requests.filter(status=TourRequest.Status.CONFIRMED).exists():
-        messages.warning(request, _("На эту дату уже едут люди. Сначала договоритесь с ними."))
-    else:
-        departure.delete()
+    with transaction.atomic():  # подтверждение заявки ждёт эту же блокировку
+        departure = get_object_or_404(TourDeparture.objects.select_for_update().filter(tour__agency=_own_agency(request)), pk=pk)
+        if departure.taken:
+            messages.warning(request, _("На эту дату уже едут люди. Сначала договоритесь с ними."))
+        else:
+            departure.delete()
     return redirect("tours:dates", departure.tour_id)
 
 
@@ -194,9 +201,9 @@ def request_answer(request, pk, answer):
         request_obj = get_object_or_404(TourRequest.objects.select_related("tour__agency", "tourist"), pk=pk, tour__agency=agency)
         if answer == "confirm" and request_obj.departure_id:
             # Блокируем выезд: два подтверждения сразу не должны продать одно место дважды.
-            TourDeparture.objects.select_for_update().get(pk=request_obj.departure_id)
-            free = TourDeparture.objects.with_free_seats().get(pk=request_obj.departure_id).free
-            if request_obj.people > free:
+            locked = TourDeparture.objects.select_for_update().filter(pk=request_obj.departure_id).first()
+            free = TourDeparture.objects.with_free_seats().get(pk=locked.pk).free if locked else None
+            if locked and request_obj.people > free:
                 messages.warning(request, _("Свободных мест осталось %s. Заявка не подтверждена.") % free)
                 return redirect("tours:cabinet")
         status = Status.CONFIRMED if answer == "confirm" else Status.REJECTED

@@ -227,6 +227,9 @@ class Place(models.Model):
         default=ModerationStatus.PENDING,
         verbose_name="статус модерации",
     )
+    moderation_note = models.CharField(
+        max_length=500, blank=True, verbose_name="ответ волонтёру", help_text="Что исправить или почему отклонено. Волонтёр увидит это.",
+    )
     is_promoted = models.BooleanField(default=False, verbose_name="продвижение в топе (Этап 7)")
     added_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,

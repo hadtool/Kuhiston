@@ -2794,3 +2794,20 @@ msgstr "4x4"
 
 msgid "маршрутка"
 msgstr "minibus"
+
+msgid "Место появляется, только если там отметились хотя бы пять человек с аккаунтами старше трёх дней. Показываем с опозданием от одного до трёх часов, на Памире на сутки и больше и только областью. Места у границы не показываем никогда. Так по карте трудно выследить одного человека."
+msgstr "A place appears only if at least five people with accounts older than three days have checked in there. We show it one to three hours late; in the Pamirs a day or more late and only by region. Places near the border are never shown. This makes it hard to track one person with the map."
+
+msgid "Есть выезды, где мест больше. Сначала удалите эти даты."
+msgstr "There are departures with more seats. Delete those dates first."
+
+#, python-format
+msgid "На этот день уже подтверждено человек: %s."
+msgstr "People already confirmed for this day: %s."
+
+msgid "Ответ модератора:"
+msgstr "Moderator's reply:"
+
+#, python-format
+msgid "Совсем рядом уже есть «%s». Если это то же место, модератор объединит их."
+msgstr "“%s” is already very close by. If it is the same place, the moderator will merge them."

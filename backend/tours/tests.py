@@ -98,6 +98,29 @@ class TourRequestTests(TourTestCase):
         self.ask(departure="", start_date=timezone.localdate() - timedelta(days=1))
         self.assertEqual(TourRequest.objects.count(), 1)
 
+    def test_own_date_on_a_departure_day_takes_the_same_seats(self):
+        self.ask(departure="", start_date=self.day, people=3)
+        request_obj = TourRequest.objects.get()
+        self.assertEqual(request_obj.departure, self.departure)
+        self.answer(request_obj)
+        self.assertContains(self.ask(departure="", start_date=self.day, people=1), "Свободно: 0")
+
+    def test_new_departure_counts_people_already_going_that_day(self):
+        day = self.day + timedelta(days=3)
+        self.ask(departure="", start_date=day, people=4)
+        self.answer(TourRequest.objects.get())
+        dates = reverse("tours:dates", args=[self.tour.pk])
+        self.assertContains(self.client.post(dates, {"start_date": day, "seats": 3}), "уже подтверждено человек: 4")
+        self.assertContains(self.client.post(dates, {"start_date": day, "seats": 6}), "не больше 5 человек")
+        self.client.post(dates, {"start_date": day, "seats": 5})
+        self.assertEqual(self.tour.departures.with_free_seats().get(start_date=day).free, 1)
+        self.assertIsNotNone(TourRequest.objects.get().departure)
+
+    def test_blocked_owner_gets_no_requests(self):
+        User.objects.filter(pk=self.agent.pk).update(is_active=False)
+        self.assertEqual(self.client.get(self.tour.get_absolute_url()).status_code, 404)
+        self.assertEqual(self.client.get(self.agency.get_absolute_url()).status_code, 404)
+
     def test_strangers_cannot_answer_or_cancel(self):
         self.ask()
         request_obj = TourRequest.objects.get()
@@ -170,6 +193,10 @@ class AgencyCabinetTests(TourTestCase):
         self.client.post(reverse("tours:agency_edit"), self.form())
         self.agency.refresh_from_db()
         self.assertEqual((self.agency.is_verified, self.agency.moderation_status), (False, "pending"))
+        Agency.objects.update(is_verified=True, moderation_status="published")
+        self.client.post(reverse("tours:agency_edit"), self.form(phone="+992 900 00 00 04"))
+        self.agency.refresh_from_db()
+        self.assertEqual((self.agency.is_verified, self.agency.moderation_status), (False, "published"))
 
     def test_other_agencies_are_closed(self):
         Agency.objects.create(owner=self.tourist, name="Чужая", city=self.agency.city)

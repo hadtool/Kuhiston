@@ -4,7 +4,7 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.core.cache import cache
-from django.db.models import Count, F, OuterRef, Q, Subquery
+from django.db.models import Avg, Count, F, OuterRef, Q, Subquery
 from django.utils import timezone
 
 from places.models import Place, Region
@@ -14,9 +14,7 @@ from .models import Checkin
 MIN_PEOPLE = 5  # меньше не показываем: по одной отметке можно выследить человека
 STEPS = (1000, 500, 250, 100, 50, 25, 10, MIN_PEOPLE)
 REFRESH = 300
-# (через сколько показываем, сколько держим). На Памире людей мало, поэтому дольше и только областью.
-USUAL = (timedelta(hours=1), timedelta(hours=6))
-REMOTE = (timedelta(hours=24), timedelta(hours=48))
+TRUST_AFTER = timedelta(days=3)  # только что созданные аккаунты не считаем: ими легко набрать «пять человек»
 
 
 def rounded(count):
@@ -24,20 +22,16 @@ def rounded(count):
     return next(f"{step}+" for step in STEPS if count >= step)
 
 
-def _window(window, now):
-    delay, life = window
-    return Q(created_at__lte=now - delay, created_at__gt=now - life)
-
-
 def _names(obj):
     return {code: obj.get_name(code) for code, _ in settings.LANGUAGES}
 
 
-def _latest(condition):
-    """Последняя подходящая отметка каждого человека: один человек считается один раз."""
+def _latest(now):
+    """Последняя видимая отметка каждого человека: один человек считается один раз."""
     # Дорогу у границы на карту не выносим вовсе: туда туристам нельзя.
     allowed = Checkin.objects.filter(
-        condition, is_public=True, user__is_active=True, place__near_border=False,
+        is_public=True, visible_from__lte=now, visible_until__gt=now,
+        user__is_active=True, user__date_joined__lte=now - TRUST_AFTER, place__near_border=False,
         place__moderation_status=Place.ModerationStatus.PUBLISHED, place__region__country__is_active=True,
     )
     newest = allowed.filter(user=OuterRef("user")).order_by("-created_at", "-pk").values("pk")[:1]
@@ -49,19 +43,25 @@ def _count(checkins, field):
     return {row["key"]: row["n"] for row in rows}
 
 
+def _regions(ids):
+    """Области с центром по их местам."""
+    shown = Q(places__moderation_status=Place.ModerationStatus.PUBLISHED)
+    return Region.objects.annotate(
+        lat=Avg("places__latitude", filter=shown), lng=Avg("places__longitude", filter=shown),
+    ).in_bulk(ids)
+
+
 def _center(region):
-    points = [place.get_coordinates() for place in region.places.published()]
-    return [round(sum(axis) / len(points), 2) for axis in zip(*points)]
+    return [round(float(region.lat), 2), round(float(region.lng), 2)]
 
 
 def build(now=None):
     now = now or timezone.now()
-    usual = _latest(_window(USUAL, now) & Q(place__region__needs_permit=False))
-    remote = _latest(_window(REMOTE, now) & Q(place__region__needs_permit=True))
-    in_places = _count(usual, "place")
-    in_regions = {**_count(usual, "place__region"), **_count(remote, "place__region")}
+    marks = _latest(now)
+    in_places = _count(marks.filter(place__region__needs_permit=False), "place")
+    in_regions = _count(marks, "place__region")
     places = Place.objects.select_related("region__country").in_bulk(in_places)
-    regions = Region.objects.in_bulk(in_regions)
+    regions = _regions(in_regions)
     return {
         "updated": now.isoformat(timespec="minutes"),
         "places": [
@@ -80,7 +80,7 @@ def example():
     places = Place.objects.published().filter(near_border=False, region__needs_permit=False, region__country__code="tj")
     places = list(places.select_related("region").order_by("longitude"))
     places = places[::max(len(places) // 6, 1)][:6]
-    regions = {place.region for place in places}
+    regions = _regions({place.region_id for place in places}).values()
     return {
         "updated": timezone.now().isoformat(timespec="minutes"), "example": True,
         "places": [
@@ -92,13 +92,13 @@ def example():
 
 
 def current():
-    """Сводка из кэша. Пересчитывает её один запрос, остальные в это время получают прошлую."""
+    """(сводка, сколько секунд её хранить). Пересчитывает один запрос, остальные получают прошлую."""
     data = cache.get("live:feed")
-    if data and not cache.add("live:turn", 1, REFRESH):
-        return data
+    if not cache.add("live:turn", 1, REFRESH):
+        # Прошлой сводки нет только сразу после запуска: отвечаем пустой и просим зайти чуть позже.
+        return (data, REFRESH) if data else ({"updated": timezone.now().isoformat(), "places": [], "regions": []}, 5)
     data = build()
     if settings.DEBUG and not data["regions"]:
         data = example()
     cache.set("live:feed", data, None)
-    cache.add("live:turn", 1, REFRESH)
-    return data
+    return data, REFRESH

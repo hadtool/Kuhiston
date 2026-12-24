@@ -70,12 +70,12 @@ class PlaceAdmin(admin.ModelAdmin):
         ("Классификация", {"fields": ("category", "region")}),
         ("Координаты", {"fields": ("latitude", "longitude", "elevation_m", "near_border"), "classes": ("wide",)}),
         ("Доступность", {"fields": ("opening_hours", "entrance_fee", "visit_minutes", "access_difficulty", "recommended_seasons")}),
-        ("Модерация", {"fields": ("moderation_status", "is_promoted", "added_by")}),
+        ("Модерация", {"fields": ("moderation_status", "moderation_note", "is_promoted", "added_by")}),
     )
 
     # Публикует и продвигает только администратор: иначе волонтёр с доступом в
     # админку одобрял бы собственные места в обход модерации.
-    ADMIN_ONLY = ["moderation_status", "is_promoted", "added_by"]
+    ADMIN_ONLY = ["moderation_status", "moderation_note", "is_promoted", "added_by"]
 
     def get_readonly_fields(self, request, obj=None):
         fields = list(super().get_readonly_fields(request, obj))

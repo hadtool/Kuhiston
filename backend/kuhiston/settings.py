@@ -255,8 +255,9 @@ DONATE_URL = os.environ.get('DONATE_URL', '')
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-# Без EMAIL_HOST письма пишутся в консоль — для разработки этого достаточно.
-MAILERS = {'default': {'BACKEND': 'django.core.mail.backends.console.EmailBackend'}}
+# Без EMAIL_HOST письма при разработке пишутся в консоль. На сайте консоль — это журнал сервера,
+# а в письмах имена и телефоны, поэтому там они просто не отправляются.
+MAILERS = {'default': {'BACKEND': f"django.core.mail.backends.{'console' if DEBUG else 'dummy'}.EmailBackend"}}
 if os.environ.get('EMAIL_HOST'):
     MAILERS['default'] = {
         'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',

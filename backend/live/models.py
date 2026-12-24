@@ -16,6 +16,10 @@ from django.utils import timezone
 from places.models import Place
 
 KEEP = timedelta(days=7)
+# На общей карте отметка видна не сразу и со случайной задержкой, часов: (от, до, когда исчезнет).
+USUAL = (1, 3, 8)
+# На Памире людей мало, поэтому позже, дольше и только областью.
+REMOTE = (24, 36, 60)
 LINK_LIFE = timedelta(days=30)
 
 
@@ -35,6 +39,8 @@ class Checkin(models.Model):
     longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True, verbose_name="долгота")
     is_public = models.BooleanField(default=False, verbose_name="считать на общей карте")
     created_at = models.DateTimeField(default=timezone.now, db_index=True, verbose_name="когда")
+    visible_from = models.DateTimeField(null=True, blank=True, editable=False)
+    visible_until = models.DateTimeField(null=True, blank=True, editable=False, db_index=True)
 
     objects = CheckinQuerySet.as_manager()
 
@@ -47,6 +53,14 @@ class Checkin(models.Model):
                 condition=Q(place__isnull=False) | Q(latitude__isnull=False, longitude__isnull=False), name="checkin_has_a_point",
             ),
         ]
+
+    def save(self, *args, **kwargs):
+        if self.is_public and not self.visible_from:
+            first, last, end = REMOTE if self.place.region.needs_permit else USUAL
+            minutes = 60 * first + secrets.randbelow(60 * (last - first) + 1)
+            self.visible_from = self.created_at + timedelta(minutes=minutes)
+            self.visible_until = self.created_at + timedelta(hours=end)
+        super().save(*args, **kwargs)
 
 
 def _token():

@@ -26,12 +26,13 @@ from tours.models import Tour
 from users.models import User
 
 from .collections import all_collections
-from .forms import VolunteerPlaceForm
+from .forms import MAX_PHOTOS, VolunteerPlaceForm
 from .models import Country, Place, PlaceCategory, PlacePhoto, Region
 
 PLACES_PER_PAGE = 24
 NEARBY_LIMIT = 4
 MAX_PENDING_PLACES = 10
+SAME_PLACE_KM = 0.3
 BEFORE_TRIP_CHECKED = date(2026, 12, 24)
 MIDDLE_MONTH = {"winter": 1, "spring": 4, "summer": 7, "autumn": 10}
 PLAN_FROM_REGION = 4  # столько мест обычно помещается в три дня
@@ -374,38 +375,42 @@ def volunteers(request):
 
 
 @login_required
-def volunteer_place_add(request):
-    """Принимает заявку волонтёра и сохраняет её только для модерации."""
+def volunteer_place_add(request, pk=None):
+    """Место от волонтёра: новое или своё, пока его не опубликовали. Публикует модератор."""
     if not request.user.is_volunteer():
         return redirect("places:volunteers")
-    waiting = request.user.added_places.filter(moderation_status=Place.ModerationStatus.PENDING).count()
-    if waiting >= MAX_PENDING_PLACES:
+    own = request.user.added_places.exclude(moderation_status=Place.ModerationStatus.PUBLISHED)
+    place = get_object_or_404(own, pk=pk) if pk else None
+    if not place and own.filter(moderation_status=Place.ModerationStatus.PENDING).count() >= MAX_PENDING_PLACES:
         messages.warning(request, _("У вас уже 10 мест на проверке. Подождите ответа модератора."))
         return redirect("places:volunteers")
-
-    if request.method == "POST":
-        form = VolunteerPlaceForm(request.POST, request.FILES, language=request.LANGUAGE_CODE)
-        if form.is_valid():
-            with transaction.atomic():
-                place = form.save(commit=False)
-                place.added_by = request.user
-                place.moderation_status = Place.ModerationStatus.PENDING
-                # Используем ту же проверку, что и в админке. Совпадение
-                # запрещённых слов не публикуется и сразу уходит в rejected.
-                forbidden_hits = check_place(place)
-                if forbidden_hits:
-                    place.moderation_status = Place.ModerationStatus.REJECTED
-                place.save()
-                for index, image in enumerate(form.cleaned_data["photos"]):
-                    PlacePhoto.objects.create(place=place, image=image, sort_order=index)
-            if forbidden_hits:
-                messages.warning(request, _("Заявка сохранена, но требует ручной проверки модератором."))
-            else:
-                messages.success(request, _("Место отправлено на проверку."))
-            return redirect("places:volunteer_place_add")
-    else:
-        form = VolunteerPlaceForm(language=request.LANGUAGE_CODE)
+    form = VolunteerPlaceForm(
+        request.POST or None, request.FILES or None, instance=place, language=request.LANGUAGE_CODE,
+    )
+    if request.method == "POST" and form.is_valid():
+        _save_submission(request, form)
+        return redirect("places:volunteer_place_add")
     return render(request, "places/volunteer_place_form.html", {
-        "form": form,
-        "submissions": request.user.added_places.order_by("-created_at")[:20],
+        "form": form, "place": place, "submissions": request.user.added_places.order_by("-created_at")[:20],
     })
+
+
+def _save_submission(request, form):
+    with transaction.atomic():
+        place = form.save(commit=False)
+        place.added_by = request.user
+        # Та же проверка, что и в админке: запрещённые слова сразу отклоняем.
+        rude = check_place(place)
+        place.moderation_status = Place.ModerationStatus.REJECTED if rude else Place.ModerationStatus.PENDING
+        place.save()
+        taken = place.photos.count()
+        for index, image in enumerate(form.cleaned_data["photos"][:max(MAX_PHOTOS - taken, 0)]):
+            PlacePhoto.objects.create(place=place, image=image, sort_order=taken + index)
+    if rude:
+        messages.warning(request, _("Заявка сохранена, но требует ручной проверки модератором."))
+    else:
+        messages.success(request, _("Место отправлено на проверку."))
+    others = Place.objects.published().exclude(pk=place.pk)
+    same = next((other for other in others if place.distance_to(other) < SAME_PLACE_KM), None)
+    if same:
+        messages.info(request, _("Совсем рядом уже есть «%s». Если это то же место, модератор объединит их.") % same.get_name(request.LANGUAGE_CODE))

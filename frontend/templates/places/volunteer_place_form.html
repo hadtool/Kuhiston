@@ -3,7 +3,8 @@
 {% block title %}{% trans "Добавить место" %} — {{ brand_name }}{% endblock %}
 {% block main_class %}narrow{% endblock %}
 {% block content %}
-<h1 class="page-title">{% trans "Новое место" %}</h1>
+<h1 class="page-title">{% if place %}{{ place|get_name:LANGUAGE_CODE }}{% else %}{% trans "Новое место" %}{% endif %}</h1>
+{% if place.moderation_note %}<p class="notice"><strong>{% trans "Ответ модератора:" %}</strong> {{ place.moderation_note }}</p>{% endif %}
 <p class="page-meta">{% trans "Заявка будет сохранена со статусом «на проверке» и станет видна туристам после модерации." %}</p>
 <form class="form-card" method="post" enctype="multipart/form-data">
   {% csrf_token %}
@@ -13,6 +14,6 @@
 </form>
 {% if submissions %}
 <h2 class="section-title">{% trans "Ваши места" %}</h2>
-<ul class="fav-list">{% for place in submissions %}<li>{% if place.moderation_status == "published" %}<a href="{{ place.get_absolute_url }}">{{ place|get_name:LANGUAGE_CODE }}</a>{% else %}<span>{{ place|get_name:LANGUAGE_CODE }}</span>{% endif %}<span class="badge">{{ place.get_moderation_status_display|capfirst }}</span></li>{% endfor %}</ul>
+<ul class="fav-list">{% for place in submissions %}<li><span><a href="{% if place.moderation_status == "published" %}{{ place.get_absolute_url }}{% else %}{% url 'places:volunteer_place_edit' place.pk %}{% endif %}">{{ place|get_name:LANGUAGE_CODE }}</a>{% if place.moderation_note %}<br><small class="muted">{{ place.moderation_note }}</small>{% endif %}</span><span class="badge">{{ place.get_moderation_status_display|capfirst }}</span></li>{% endfor %}</ul>
 {% endif %}
 {% endblock %}

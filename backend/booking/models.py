@@ -49,6 +49,7 @@ class BookingObjectQuerySet(models.QuerySet):
     def visible(self):
         """То, что видят туристы: одобрено и не снято владельцем."""
         return self.filter(
+            models.Q(owner=None) | models.Q(owner__is_active=True),
             is_active=True, moderation_status=BookingObject.ModerationStatus.PUBLISHED, region__country__is_active=True,
         )
 

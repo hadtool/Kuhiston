@@ -39,7 +39,7 @@ class VolunteerPlaceAddTests(TestCase):
             code="sugd", name_ru="Согд", name_en="Sughd", name_tg="Суғд", country=Country.objects.get(code="tj")
         )
         self.volunteer = User.objects.create_user(
-            username="test-volunteer", password="safe-pass-123", role=User.Role.VOLUNTEER
+            username="test-volunteer", password="safe-pass-123", volunteer=True
         )
         self.tourist = User.objects.create_user(
             username="test-tourist", password="safe-pass-123", role=User.Role.TOURIST
@@ -78,6 +78,24 @@ class VolunteerPlaceAddTests(TestCase):
         self.assertEqual(place.moderation_status, Place.ModerationStatus.PENDING)
         self.assertEqual(place.photos.count(), 1)
         self.assertEqual(place.recommended_seasons, ["spring", "autumn"])
+
+    def test_volunteer_reads_the_answer_and_corrects_the_place(self):
+        self.client.login(username="test-volunteer", password="safe-pass-123")
+        self.client.post(reverse("places:volunteer_place_add"), self.payload())
+        place = Place.objects.get()
+        Place.objects.update(moderation_status="rejected", moderation_note="Уточните точку")
+        url = reverse("places:volunteer_place_edit", args=[place.pk])
+        self.assertContains(self.client.get(url), "Уточните точку")
+        self.client.post(url, {**self.payload(), "name": "Крепость у моста"})
+        place.refresh_from_db()
+        self.assertEqual((place.name_ru, place.moderation_status), ("Крепость у моста", "pending"))
+        Place.objects.update(moderation_status="published")
+        self.assertEqual(self.client.post(url, self.payload()).status_code, 404)
+        self.assertContains(self.client.post(reverse("places:volunteer_place_add"), self.payload(), follow=True), "Совсем рядом уже есть")
+        other = User.objects.create_user("other", password="x", volunteer=True)
+        Place.objects.update(moderation_status="pending")
+        self.client.force_login(other)
+        self.assertEqual(self.client.get(url).status_code, 404)
 
     def test_forbidden_content_is_not_published(self):
         self.client.login(username="test-volunteer", password="safe-pass-123")
@@ -179,7 +197,7 @@ class ModerationAdminTests(TestCase):
     def test_volunteer_with_admin_access_cannot_publish(self):
         from django.contrib.auth.models import Permission
 
-        volunteer = User.objects.create_user("v", password="x", role=User.Role.VOLUNTEER, is_staff=True)
+        volunteer = User.objects.create_user("v", password="x", volunteer=True, is_staff=True)
         volunteer.user_permissions.set(Permission.objects.filter(content_type__app_label="places"))
         place = make_place(moderation_status="pending")
         self.client.force_login(volunteer)

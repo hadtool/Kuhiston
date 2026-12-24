@@ -79,6 +79,9 @@ class VolunteerPlaceForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.language = language
         self.fields["visit_minutes"].required = False
+        if self.instance.pk:
+            self.fields["name"].initial = self.instance.get_name(language)
+            self.fields["description"].initial = self.instance.get_description(language)
         self.fields["region"].queryset = Region.objects.filter(country__is_active=True).exclude(code="")
         for field in ("category", "region"):
             self.fields[field].label_from_instance = lambda obj: obj.get_name(language)

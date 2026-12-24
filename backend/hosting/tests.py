@@ -140,11 +140,23 @@ class RequestTests(HostingTestCase):
         self.client.post(report, {"text": "Ещё не был"})
         self.host.refresh_from_db()
         self.assertEqual(self.host.moderation_status, "published")
+        self.ask()
         self.answer()
+        report = reverse("hosting:report", args=[StayRequest.objects.latest("pk").pk])
         self.client.force_login(self.guest)
         self.client.post(report, {"text": "Просит залог"})
         self.host.refresh_from_db()
         self.assertEqual((self.host.moderation_status, StayReport.objects.count()), ("pending", 2))
+
+    def test_complaint_closes_contacts_and_future_visits(self):
+        self.ask()
+        self.answer()
+        self.client.post(reverse("hosting:report", args=[StayRequest.objects.get().pk]), {"text": "Передумала, пишет странное"})
+        self.assertEqual(StayRequest.objects.get().status, "cancelled")
+        self.assertEqual(mail.outbox[-1].to, ["guest@example.com"])
+        StayRequest.objects.update(status="accepted")
+        self.assertNotContains(self.see(self.guest), "улица Тайная")
+        self.assertNotContains(self.see(self.owner), "+992900000022")
 
     def test_host_can_close_the_door_to_a_guest(self):
         self.ask()

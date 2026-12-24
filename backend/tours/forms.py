@@ -70,7 +70,7 @@ class AgencyForm(forms.ModelForm):
         # Отметку «проверено» ставили другой фирме: сменились название или лицензия — проверяем заново.
         if not agency.pk or {"name", "license_number", "description", "website"} & set(self.changed_data):
             agency.moderation_status = _status_for(f"{agency.name} {self.cleaned_data['description']}")
-        if {"name", "license_number"} & set(self.changed_data):
+        if {"name", "license_number", "phone", "email", "website"} & set(self.changed_data):
             agency.is_verified = False
         agency.save()
         return agency
@@ -109,13 +109,19 @@ class TourForm(forms.ModelForm):
             for field in ("name", "description", "included"):
                 self.fields[field].initial = getattr(self.instance, f"get_{field}")(language)
 
+    def clean_group_max(self):
+        group = self.cleaned_data["group_max"]
+        if self.instance.pk and self.instance.departures.filter(start_date__gte=timezone.localdate(), seats__gt=group).exists():
+            raise forms.ValidationError(_("Есть выезды, где мест больше. Сначала удалите эти даты."))
+        return group
+
     def save(self):
         tour = self.instance
         tour.agency = self.agency
         for field in ("name", "description", "included"):
             set_translated(tour, field, self.cleaned_data[field], self.language)
-        if not tour.pk or {"name", "description", "included", "image"} & set(self.changed_data):
-            tour.moderation_status = _status_for(" ".join(self.cleaned_data[f] for f in ("name", "description", "included")))
+        if not tour.pk or {"name", "description", "included", "image", "languages"} & set(self.changed_data):
+            tour.moderation_status = _status_for(" ".join(self.cleaned_data[f] for f in ("name", "description", "included", "languages")))
         return super().save()
 
 
@@ -175,8 +181,11 @@ class TourRequestForm(forms.ModelForm):
     def clean(self):
         cleaned = super().clean()
         departure, people = cleaned.get("departure"), cleaned.get("people")
+        if not departure and cleaned.get("start_date"):
+            # Своя дата совпала с выездом: места считаем там же, иначе продали бы лишние.
+            departure = self.tour.departures.filter(start_date=cleaned["start_date"]).with_free_seats().first()
         if departure:
-            cleaned["start_date"] = departure.start_date
+            cleaned["departure"], cleaned["start_date"] = departure, departure.start_date
             if people and people > departure.free:
                 self.add_error("people", _("На эту дату столько мест нет. Свободно: %s.") % departure.free)
         elif people and people > self.tour.group_max:

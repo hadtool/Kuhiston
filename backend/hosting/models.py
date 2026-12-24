@@ -107,6 +107,7 @@ class StayRequest(models.Model):
     )
     message = models.TextField(max_length=2000, verbose_name="о себе")
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.NEW, verbose_name="статус")
+    is_closed = models.BooleanField(default=False, verbose_name="контакты закрыты после жалобы")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -122,6 +123,11 @@ class StayRequest(models.Model):
     @property
     def is_ahead(self):
         return self.leave >= timezone.localdate()
+
+    @property
+    def contacts_open(self):
+        """Адрес и телефон видны, пока встреча впереди и никто не пожаловался."""
+        return self.status == self.Status.ACCEPTED and self.is_ahead and not self.is_closed
 
     @property
     def can_cancel(self):

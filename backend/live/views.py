@@ -31,8 +31,9 @@ def _forget_old():
 @require_GET
 def api_live(request):
     """Одна и та же сводка для всех: её может раздавать CDN, не беспокоя сервер."""
-    response = JsonResponse(feed.current())
-    response["Cache-Control"] = f"public, max-age={feed.REFRESH}, s-maxage={feed.REFRESH}"
+    data, seconds = feed.current()
+    response = JsonResponse(data)
+    response["Cache-Control"] = f"public, max-age={seconds}, s-maxage={seconds}"
     return response
 
 

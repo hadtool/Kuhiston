@@ -1,6 +1,7 @@
 """Туры турагентств. Денег сайт не берёт: турист оставляет заявку, агентство отвечает."""
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import F, OuterRef, Prefetch, Q, Subquery, Sum
@@ -22,7 +23,9 @@ class ModerationStatus(models.TextChoices):
 
 class AgencyQuerySet(models.QuerySet):
     def visible(self):
-        return self.filter(real_only(), moderation_status=ModerationStatus.PUBLISHED, city__country__is_active=True)
+        return self.filter(
+            real_only(), Q(owner=None) | Q(owner__is_active=True), moderation_status=ModerationStatus.PUBLISHED, city__country__is_active=True,
+        )
 
 
 class Agency(models.Model):
@@ -69,7 +72,7 @@ class Agency(models.Model):
 class TourQuerySet(models.QuerySet):
     def visible(self):
         return self.filter(
-            real_only("agency__is_demo"), is_active=True, moderation_status=ModerationStatus.PUBLISHED,
+            real_only("agency__is_demo"), Q(agency__owner=None) | Q(agency__owner__is_active=True), is_active=True, moderation_status=ModerationStatus.PUBLISHED,
             agency__moderation_status=ModerationStatus.PUBLISHED, agency__city__country__is_active=True,
         )
 
@@ -157,8 +160,8 @@ class Tour(ThumbnailMixin, models.Model):
 class DepartureQuerySet(models.QuerySet):
     def with_free_seats(self):
         taken = TourRequest.objects.filter(
-            departure=OuterRef("pk"), status=TourRequest.Status.CONFIRMED,
-        ).order_by().values("departure").annotate(n=Sum("people")).values("n")
+            tour=OuterRef("tour"), start_date=OuterRef("start_date"), status=TourRequest.Status.CONFIRMED,
+        ).order_by().values("tour").annotate(n=Sum("people")).values("n")
         return self.annotate(free=F("seats") - Coalesce(Subquery(taken), 0))
 
 
@@ -174,6 +177,20 @@ class TourDeparture(models.Model):
         verbose_name = "дата выезда"
         verbose_name_plural = "даты выезда"
         constraints = [models.UniqueConstraint(fields=["tour", "start_date"], name="one_departure_per_day")]
+
+    @property
+    def taken(self):
+        """Сколько мест уже обещано на этот день, в том числе тем, кто сам предложил дату."""
+        promised = TourRequest.objects.filter(tour=self.tour, start_date=self.start_date, status=TourRequest.Status.CONFIRMED)
+        return promised.aggregate(n=Sum("people"))["n"] or 0
+
+    def clean(self):
+        if not self.tour_id or not self.start_date or self.seats is None:
+            return
+        if self.seats > self.tour.group_max:
+            raise ValidationError({"seats": _("В группу берут не больше %s человек.") % self.tour.group_max})
+        if self.seats < self.taken:
+            raise ValidationError({"seats": _("На этот день уже подтверждено человек: %s.") % self.taken})
 
     def __str__(self):
         return f"{self.tour}, {self.start_date:%d.%m.%Y}"

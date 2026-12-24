@@ -33,3 +33,5 @@ class TourRequestAdmin(admin.ModelAdmin):
     list_filter = ["status"]
     list_select_related = ["tour"]
     raw_id_fields = ["tour", "departure", "tourist"]
+    # Подтверждает агентство: только там считаются свободные места.
+    readonly_fields = ["tour", "departure", "start_date", "people", "status"]

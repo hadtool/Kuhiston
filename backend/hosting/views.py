@@ -194,6 +194,17 @@ def review_add(request, pk):
     })
 
 
+def _part(request_obj):
+    """После жалобы люди больше не видят контактов друг друга, а будущие встречи отменяются."""
+    Status = StayRequest.Status
+    between = StayRequest.objects.select_for_update(of=("self",)).filter(host=request_obj.host, guest=request_obj.guest)
+    between = list(between.select_related("host__owner", "guest"))
+    StayRequest.objects.filter(pk__in=[r.pk for r in between]).update(is_closed=True)
+    # Начавшуюся встречу не отменяем: о ней ещё можно написать отзыв.
+    ahead = [r for r in between if r.can_cancel and r.arrive > timezone.localdate()]
+    return [r for r in ahead if r.change_status(Status.CANCELLED, allowed_from=[Status.NEW, Status.ACCEPTED])]
+
+
 @login_required
 def report(request, pk):
     """Жалоба по встрече. Если жалуется гость, которого приняли, анкету сразу убираем до разбора."""
@@ -204,14 +215,21 @@ def report(request, pk):
         if not spend(request.user, "stay-report", REPORTS_PER_DAY):
             messages.warning(request, _("Сегодня вы отправили уже много жалоб. Если вам грозит опасность, звоните 112."))
             return redirect("hosting:requests")
-        complaint = form.save(commit=False)
-        complaint.author, complaint.host = request.user, request_obj.host
-        complaint.guest = None if by_guest else request_obj.guest
-        complaint.save()
-        if by_guest and request_obj.status == StayRequest.Status.ACCEPTED:
-            Host.objects.filter(pk=request_obj.host_id).update(moderation_status=Host.ModerationStatus.PENDING)
-        if not by_guest:
-            request_obj.host.blocked.add(request_obj.guest)
+        with transaction.atomic():
+            complaint = form.save(commit=False)
+            complaint.author, complaint.host = request.user, request_obj.host
+            complaint.guest = None if by_guest else request_obj.guest
+            complaint.save()
+            if by_guest and request_obj.status == StayRequest.Status.ACCEPTED:
+                Host.objects.filter(pk=request_obj.host_id).update(moderation_status=Host.ModerationStatus.PENDING)
+            if not by_guest:
+                request_obj.host.blocked.add(request_obj.guest)
+            cancelled = _part(request_obj)
+        for other in cancelled:
+            if by_guest:
+                notify_host(other, True, url_maker(request))
+            else:
+                notify_guest(other, False, url_maker(request))
         messages.success(request, _("Спасибо, что сказали. Модератор разберётся."))
         return redirect("hosting:requests")
     return render(request, "hosting/text_form.html", {

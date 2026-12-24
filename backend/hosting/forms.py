@@ -13,7 +13,7 @@ from .models import Host, StayReport, StayRequest, StayReview
 ADULT = _("Мне исполнилось 18 лет")
 MIN_ABOUT = 40
 # Поля, после правки которых анкету снова смотрит модератор.
-CHECKED = {"name", "about", "address", "contact", "city", "household"}
+CHECKED = {"name", "about", "address", "contact", "city", "household", "languages"}
 
 
 def _clean_about(value):
@@ -54,6 +54,12 @@ class HostForm(forms.ModelForm):
 
     def clean_about(self):
         return _clean_about(self.cleaned_data["about"])
+
+    def clean_languages(self):
+        languages = self.cleaned_data["languages"]
+        if any(find_forbidden_words(languages, code) for code in FORBIDDEN_WORDS):
+            raise forms.ValidationError(_("Уберите грубые слова."))
+        return languages
 
     def clean_contact(self):
         return clean_contact(self.cleaned_data["contact"])

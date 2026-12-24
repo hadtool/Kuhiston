@@ -23,6 +23,7 @@ class User(AbstractUser):
         choices=Role.choices,
         default=Role.TOURIST,
         verbose_name="роль",
+        help_text="Работает только «администратор». Остальное решают две галочки ниже.",
     )
     # Права совмещаются: один человек и путешествует, и добавляет места, и держит гостевой дом.
     volunteer = models.BooleanField(default=False, verbose_name="добавляет места")
@@ -57,10 +58,10 @@ class User(AbstractUser):
             self.save(update_fields=[right])
 
     def is_volunteer(self):
-        return self.volunteer or self.role == self.Role.VOLUNTEER
+        return self.volunteer
 
     def is_place_owner(self):
-        return self.business or self.role == self.Role.PLACE_OWNER
+        return self.business
 
     def is_admin(self):
         return self.role == self.Role.ADMIN or self.is_superuser
