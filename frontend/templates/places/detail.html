@@ -11,6 +11,7 @@
 {% if place.photos.all|length > 1 %}
 <div class="photo-strip">{% for photo in place.photos.all|slice:"1:" %}<a href="{{ photo.image.url }}"><img src="{{ photo.image.url }}" alt="{{ name }}" loading="lazy"></a>{% endfor %}</div>
 {% endif %}
+{% if photo_credits %}<p class="photo-credits">{% trans "Фото:" %} {% for photo in photo_credits %}<a href="{{ photo.source_url }}" rel="noopener nofollow" target="_blank">{{ photo.author|default:"Wikimedia Commons" }}</a>{% if photo.license_url %} (<a href="{{ photo.license_url }}" rel="license noopener nofollow" target="_blank">{{ photo.license }}</a>){% elif photo.license %} ({{ photo.license }}){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
 
 <div class="place-head">
   <span class="badge">{{ place.category|get_name:LANGUAGE_CODE }}</span>

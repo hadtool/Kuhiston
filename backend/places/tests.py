@@ -1,3 +1,4 @@
+import json
 import shutil
 import tempfile
 from importlib import import_module
@@ -10,12 +11,14 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils.html import escape
 from PIL import Image
 
 from kuhiston import routing
 from kuhiston.testing import make_place
 from users.models import User
 
+from .management.commands import seed_photos
 from .models import City, Country, Place, PlaceCategory, PlacePhoto, Region, Review
 
 MEDIA = tempfile.mkdtemp(prefix="test-media-")
@@ -192,6 +195,37 @@ class SeasonMigrationTests(TestCase):
         migration.backwards(apps, None)
         place.refresh_from_db()
         self.assertEqual(place.recommended_seasons, ["весна", "осень"])
+
+
+@override_settings(MEDIA_ROOT=MEDIA)
+class FreePhotoTests(TestCase):
+    def test_photos_are_credited_and_do_not_replace_own_ones(self):
+        entry = json.loads((seed_photos.SOURCE / "credits.json").read_text("utf-8"))[0]
+        place = make_place(entry["place"])
+        for _ in range(2):
+            call_command("seed_photos", stdout=StringIO())
+        photo = place.photos.first()
+        self.assertTrue(photo.image.storage.exists(photo.image.name))
+        self.assertEqual(place.photos.count(), place.photos.values("image").distinct().count())
+        page = self.client.get(place.get_absolute_url())
+        self.assertContains(page, escape(entry["source_url"]))
+        self.assertContains(page, entry["license"])
+
+    def test_every_file_has_a_free_license_and_a_source(self):
+        credits = json.loads((seed_photos.SOURCE / "credits.json").read_text("utf-8"))
+        self.assertEqual({c["file"] for c in credits}, {f.name for f in seed_photos.SOURCE.glob("*.jpg")})
+        for credit in credits:
+            with self.subTest(credit["file"]):
+                self.assertRegex(credit["license"], r"^(CC0|CC BY(-SA)? \d|Public domain)")
+                self.assertTrue(credit["source_url"].startswith("https://commons.wikimedia.org/"))
+                self.assertTrue(credit["author"] or credit["license"] in {"CC0", "Public domain"})
+
+    def test_own_photo_wins(self):
+        entry = json.loads((seed_photos.SOURCE / "credits.json").read_text("utf-8"))[0]
+        place = make_place(entry["place"])
+        PlacePhoto.objects.create(place=place, image="places/own.jpg")
+        call_command("seed_photos", stdout=StringIO())
+        self.assertEqual(place.photos.count(), 1)
 
 
 class CountryTests(TestCase):

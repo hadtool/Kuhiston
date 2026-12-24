@@ -1,0 +1,38 @@
+# Kuhiston
+
+Карта-путеводитель по Таджикистану для телефона: места, поездка по дням, жильё и гиды без комиссии, состояние дорог, SOS. Русский, английский и таджикский. Работает без интернета. Узбекистан подготовлен и включается в админке.
+
+## Запуск
+
+```bash
+cd backend
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+cp .env.example .env              # впишите MAPTILER_API_KEY
+.venv/bin/python manage.py migrate
+.venv/bin/python manage.py seed_tajikistan   # места и маршруты
+.venv/bin/python manage.py seed_photos       # фото со свободными лицензиями
+.venv/bin/python manage.py createsuperuser
+.venv/bin/python manage.py runserver
+```
+
+Сайт: http://127.0.0.1:8000, админка: http://127.0.0.1:8000/admin/
+
+Тесты: `.venv/bin/python manage.py test --parallel`
+
+## Новая страна
+
+`manage.py seed_uzbekistan` создаёт области, города, места и маршрут. Страна остаётся закрытой, пока в админке не включить «Страны → открыта для туристов». Для следующей страны скопируйте эту команду и замените данные. После этого проверьте, что дороги не выходят за границу (`backend/kuhiston/routing.py`, функция `_via`).
+
+## Где что лежит
+
+| Папка | Что внутри |
+|---|---|
+| `backend/places` | страны, области, места, фото, отзывы |
+| `backend/trips` | планировщик поездки и GPX |
+| `backend/routes` | готовые маршруты |
+| `backend/booking` | объявления владельцев и заявки |
+| `backend/roads` | состояние дорог |
+| `backend/kuhiston` | настройки, маршрутизация, погода, офлайн |
+| `frontend` | шаблоны, стили, скрипты, переводы |
+
+Документы проекта: `PROJECT.md` (замысел), `TASKS.md`, `PROGRESS.md`, `DECISIONS.md`, `ISSUES.md`, `STRATEGY.md`.

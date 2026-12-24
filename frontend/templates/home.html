@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% load i18n static %}
-{% block title %}{{ brand_name }} — {% trans "Карта мест" %}{% endblock %}
+{% block title %}{{ country_names }}: {% trans "карта мест, маршруты по дням и жильё" %} — {{ brand_name }}{% endblock %}
+{% block description %}{{ country_names }}: {% trans "что посмотреть, как доехать и где ночевать. План поездки по дням, погода, состояние дорог. Работает и без интернета." %}{% endblock %}
 {% block body_class %}map-body{% endblock %}
 {% block extra_head %}
 <link rel="stylesheet" href="https://cdn.maptiler.com/maptiler-sdk-js/v2.5.1/maptiler-sdk.css">
@@ -9,7 +10,7 @@
 {% block footer %}{% endblock %}
 
 {% block content %}
-<h1 class="visually-hidden">{% trans "Карта мест" %}</h1>
+<h1 class="visually-hidden">{{ country_names }}: {% trans "карта мест, маршруты по дням и жильё" %}</h1>
 <div id="map-page" data-maptiler-key="{{ maptiler_api_key }}" data-bounds="{{ bounds }}" data-season="{{ current_season }}">
   <div id="map"></div>
 

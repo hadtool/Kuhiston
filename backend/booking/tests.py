@@ -123,6 +123,9 @@ class OwnerListingTests(TestCase):
         self.addCleanup(translation.deactivate)
         obj = BookingObject.objects.get()
         self.assertEqual([obj.get_name(code) for code in ("ru", "en", "tg")], ["River house"] * 3)
+        self.client.post(f"/en/booking/object/{obj.pk}/edit/", {**self.data, "name": "Lake house"})
+        obj.refresh_from_db()
+        self.assertEqual([obj.get_name(code) for code in ("ru", "en", "tg")], ["Lake house"] * 3)
 
     def test_price_change_stays_online_but_new_text_is_checked(self):
         self.add()

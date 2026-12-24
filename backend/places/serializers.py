@@ -19,10 +19,11 @@ class PlaceCategorySerializer(serializers.ModelSerializer):
 class PlacePhotoSerializer(serializers.ModelSerializer):
     url = serializers.SerializerMethodField()
     caption = serializers.SerializerMethodField()
+    credit = serializers.CharField(read_only=True)
 
     class Meta:
         model = PlacePhoto
-        fields = ["id", "url", "caption", "sort_order"]
+        fields = ["id", "url", "caption", "credit", "sort_order"]
 
     def get_url(self, obj):
         request = self.context.get("request")

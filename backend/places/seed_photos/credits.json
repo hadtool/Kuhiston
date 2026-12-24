@@ -1,0 +1,632 @@
+[
+ {
+  "place": "Крепость Гиссар",
+  "file": "hisor-fortress-1.jpg",
+  "order": 0,
+  "author": "Hans Birger Nilsen",
+  "license": "CC BY-SA 2.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Hisor_fortress_(11)_(30265588763).jpg"
+ },
+ {
+  "place": "Саразм",
+  "file": "sarazm-1.jpg",
+  "order": 0,
+  "author": "Bertramz",
+  "license": "CC BY-SA 3.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Sarazm,area12-W.jpg"
+ },
+ {
+  "place": "Древний Пенджикент",
+  "file": "ancient-panjakent-1.jpg",
+  "order": 0,
+  "author": "upyernoz from Haverford, USA",
+  "license": "CC BY 2.0",
+  "license_url": "https://creativecommons.org/licenses/by/2.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Bunjikath,_Tajikistan_(494281).jpg"
+ },
+ {
+  "place": "Худжандская крепость",
+  "file": "khujand-fortress-1.jpg",
+  "order": 0,
+  "author": "VASHGIRD",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:%D2%9A%D0%B0%D0%BB%D1%8A%D0%B0%D0%B8_%D0%A5%D1%83%D2%B7%D0%B0%D0%BD%D0%B4_(65195).jpg"
+ },
+ {
+  "place": "Крепость Ямчун",
+  "file": "yamchun-fortress-1.jpg",
+  "order": 0,
+  "author": "Kondephy",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Yamchun_Fortress_Overview.jpg"
+ },
+ {
+  "place": "Крепость Каахка",
+  "file": "kahkaha-fortress-1.jpg",
+  "order": 0,
+  "author": "Kondephy",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Qah-Qaha_Fortress_1.jpg"
+ },
+ {
+  "place": "Мавзолей Мир Саида Али Хамадони",
+  "file": "mausoleum-of-mir-sayyid-ali-hamadani-1.jpg",
+  "order": 0,
+  "author": "Salar_Ajam",
+  "license": "CC BY-SA 3.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Tomb_of_said-ul-Auliya_sayyid_Ali_hamadani.jpg"
+ },
+ {
+  "place": "Мечеть Ходжа Якуба",
+  "file": "khoja-yakub-mosque-1.jpg",
+  "order": 0,
+  "author": "Rumsor",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Shodmoni_58_-_Hoji_Yaqub_Mosque_02.jpg"
+ },
+ {
+  "place": "Крепость Хулбук",
+  "file": "hulbuk-fortress-1.jpg",
+  "order": 0,
+  "author": "Bertramz",
+  "license": "CC BY-SA 3.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Hulbuk,SW1.jpg"
+ },
+ {
+  "place": "Озеро Искандеркуль",
+  "file": "iskanderkul-lake-1.jpg",
+  "order": 0,
+  "author": "Oleg Brovko from Halle (Saale), Germany",
+  "license": "CC BY-SA 2.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Fann_Mountains_-_lake.jpg"
+ },
+ {
+  "place": "Семь озёр (Маргузорские озёра)",
+  "file": "seven-lakes-1.jpg",
+  "order": 0,
+  "author": "Prof. Mortel",
+  "license": "CC BY 2.0",
+  "license_url": "https://creativecommons.org/licenses/by/2.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Fan_Mountains_and_Seven_Lakes,_Tajikistan_(82).jpg"
+ },
+ {
+  "place": "Куликалонские озёра",
+  "file": "kulikalon-lakes-1.jpg",
+  "order": 0,
+  "author": "Adam Harangozó",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Kulikalon_Lake_and_Fann_Mountains,_Tajikistan.jpg"
+ },
+ {
+  "place": "Мавзолей Рудаки в Панджруде",
+  "file": "rudaki-mausoleum-in-panjrud-1.jpg",
+  "order": 0,
+  "author": "Эраҷ Амон",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:%D0%9D%D0%B0%D0%BC%D0%BE%D0%B8_%D0%B4%D0%B5%D2%B3%D0%B0%D0%B8_%D0%9F%D0%B0%D0%BD%D2%B7%D1%80%D3%AF%D0%B4.jpg"
+ },
+ {
+  "place": "Базар Панчшанбе",
+  "file": "panjshanbe-bazaar-1.jpg",
+  "order": 0,
+  "author": "Zack Knowles",
+  "license": "CC BY-SA 3.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Panjshanbe_bazaar_-_panoramio.jpg"
+ },
+ {
+  "place": "Комплекс Шейха Муслихиддина",
+  "file": "sheikh-muslihiddin-complex-1.jpg",
+  "order": 0,
+  "author": "Шухрат Саъдиев",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:%D0%9C%D0%B5%D1%87%D0%B5%D1%82%D1%8C_%D0%B8_%D0%B3%D0%BE%D0%BB%D1%83%D0%B1%D0%B8_1.JPG"
+ },
+ {
+  "place": "Дворец Арбоб",
+  "file": "arbob-palace-1.jpg",
+  "order": 0,
+  "author": "Zack Knowles",
+  "license": "CC BY-SA 3.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Collective_farm_mansion_-_panoramio.jpg"
+ },
+ {
+  "place": "Национальный музей Таджикистана",
+  "file": "national-museum-of-tajikistan-1.jpg",
+  "order": 0,
+  "author": "Шухрат Саъдиев",
+  "license": "CC BY-SA 3.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:National_Museum_of_Tajikistan_%D0%9D%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9_%D0%BC%D1%83%D0%B7%D0%B5%D0%B9_%D0%A2%D0%B0%D0%B4%D0%B6%D0%B8%D0%BA%D0%B8%D1%81%D1%82%D0%B0%D0%BD%D0%B0(0)_%D0%9E%D1%81%D0%BE%D1%80%D1%85%D0%BE%D0%BD%D0%B0%D0%B8_%D0%BC%D0%B8%D0%BB%D0%BB%D0%B8.jpg"
+ },
+ {
+  "place": "Национальный музей древностей",
+  "file": "national-museum-of-antiquities-1.jpg",
+  "order": 0,
+  "author": "Dan Lundberg",
+  "license": "CC BY-SA 2.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:National_Museum_of_Antiquities_20141007_Tajikistan_1427_crop_Dushanbe_(16070647428).jpg"
+ },
+ {
+  "place": "Парк Рудаки",
+  "file": "rudaki-park-1.jpg",
+  "order": 0,
+  "author": "Rjruiziii",
+  "license": "CC BY-SA 3.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Rudaki_Park,_Dushanbe,_Tajikistan.JPG"
+ },
+ {
+  "place": "Дворец Кохи Навруз",
+  "file": "kokhi-navruz-palace-1.jpg",
+  "order": 0,
+  "author": "Шухрат Саъдиев",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:%D0%9D%D0%B0%D0%B2%D1%80%D1%83%D0%B7%D0%B3%D0%BE%D1%85.jpg"
+ },
+ {
+  "place": "Сафед-Дара",
+  "file": "safed-dara-1.jpg",
+  "order": 0,
+  "author": "Changgulu",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Safed_Dara_Hotel_outside_view.jpg"
+ },
+ {
+  "place": "Нурекская ГЭС и водохранилище",
+  "file": "nurek-dam-and-reservoir-1.jpg",
+  "order": 0,
+  "author": "Шухрат Саъдиев",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:%D0%9D%D1%83%D1%80%D0%B5%D0%BA%D1%81%D0%BA%D0%B0%D1%8F_%D0%93%D0%AD%D0%A1,_%D0%A2%D0%B0%D0%B4%D0%B6%D0%B8%D0%BA%D0%B8%D1%81%D1%82%D0%B0%D0%BD_1.JPG"
+ },
+ {
+  "place": "Заповедник «Тигровая балка»",
+  "file": "tigrovaya-balka-nature-reserve-1.jpg",
+  "order": 0,
+  "author": "Zolfeqar Fatihzadeh",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Observation_post_of_Tigrovaya_Balka.jpg"
+ },
+ {
+  "place": "Памирский ботанический сад",
+  "file": "pamir-botanical-garden-1.jpg",
+  "order": 0,
+  "author": "Zack Knowles",
+  "license": "CC BY-SA 3.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Khorog_Botanical_Gardens_3_-_panoramio.jpg"
+ },
+ {
+  "place": "Источник Гарм-Чашма",
+  "file": "garm-chashma-hot-spring-1.jpg",
+  "order": 0,
+  "author": "Юрочкин Роман",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:%D0%93%D0%B0%D1%80%D0%BC-%D0%A7%D0%B0%D1%88%D0%BC%D0%B0_%D0%B1%D0%B0%D1%81%D1%81%D0%B5%D0%B9%D0%BD.jpg"
+ },
+ {
+  "place": "Буддийский комплекс Вранг",
+  "file": "vrang-buddhist-complex-1.jpg",
+  "order": 0,
+  "author": "Kondephy",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Vrang_Stupa.jpg"
+ },
+ {
+  "place": "Озеро Яшилькуль",
+  "file": "yashilkul-lake-1.jpg",
+  "order": 0,
+  "author": "Kalpak Travel",
+  "license": "CC BY 2.0",
+  "license_url": "https://creativecommons.org/licenses/by/2.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Yashilkul_lake,_Tajikistan_(48223176732).jpg"
+ },
+ {
+  "place": "Перевал Ак-Байтал",
+  "file": "ak-baital-pass-1.jpg",
+  "order": 0,
+  "author": "Kondephy",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Ak_Baital_Pass_2.jpg"
+ },
+ {
+  "place": "Озеро Каракуль",
+  "file": "karakul-lake-1.jpg",
+  "order": 0,
+  "author": "Ninara from Helsinki, Finland",
+  "license": "CC BY 2.0",
+  "license_url": "https://creativecommons.org/licenses/by/2.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:On_the_Chinese_Border_(43402870645).jpg"
+ },
+ {
+  "place": "Холм Муг-Теппе в Истаравшане",
+  "file": "mug-teppe-hill-in-istaravshan-1.jpg",
+  "order": 0,
+  "author": "VASHGIRD",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:%D0%9C%D1%83%D2%93%D1%82%D0%B5%D0%BF%D0%BF%D0%B0,_%D0%98%D1%81%D1%82%D0%B0%D1%80%D0%B0%D0%B2%D1%88%D0%B0%D0%BD_(66991).jpg"
+ },
+ {
+  "place": "Регистан",
+  "file": "registan-1.jpg",
+  "order": 0,
+  "author": "Bernard Gagnon",
+  "license": "CC0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Registan_01.jpg"
+ },
+ {
+  "place": "Гур-Эмир",
+  "file": "gur-e-amir-1.jpg",
+  "order": 0,
+  "author": "Arina Pan",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:%D0%92%D0%B5%D1%87%D0%B5%D1%80%D0%BD%D0%B8%D0%B9_%D0%93%D1%83%D1%80-%D0%AD%D0%BC%D0%B8%D1%80.jpg"
+ },
+ {
+  "place": "Шахи-Зинда",
+  "file": "shah-i-zinda-1.jpg",
+  "order": 0,
+  "author": "Vaurien",
+  "license": "CC BY-SA 3.0 de",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Shah-i-Zinda.jpg"
+ },
+ {
+  "place": "Мечеть Биби-Ханым",
+  "file": "bibi-khanym-1.jpg",
+  "order": 0,
+  "author": "David Stanley from Nanaimo, Canada",
+  "license": "CC BY 2.0",
+  "license_url": "https://creativecommons.org/licenses/by/2.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Bibi-Khanym_Mosque_(8145400614).jpg"
+ },
+ {
+  "place": "Обсерватория Улугбека",
+  "file": "ulugh-beg-observatory-1.jpg",
+  "order": 0,
+  "author": "Petar Milošević",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:%D0%9E%D0%B1%D1%81%D0%B5%D1%80%D0%B2%D0%B0%D1%82%D0%BE%D1%80%D0%B8%D1%8F_%D0%A3%D0%BB%D1%83%D0%B3%D0%B1%D0%B5%D0%BA%D0%B0,_%D0%A1%D0%B0%D0%BC%D0%B0%D1%80%D0%BA%D0%B0%D0%BD%D0%B4_(Ulugh_Beg_Observatory,_Samarkand).jpg"
+ },
+ {
+  "place": "Арк — крепость Бухары",
+  "file": "bukhara-ark-1.jpg",
+  "order": 0,
+  "author": "RK",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Ark_Citadel.jpg"
+ },
+ {
+  "place": "Пои-Калян",
+  "file": "po-i-kalyan-1.jpg",
+  "order": 0,
+  "author": "Официальный веб-сайт Агентства культурного наследия Республики Узбекистан",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Poi_Kalon.jpg"
+ },
+ {
+  "place": "Ляби-Хауз",
+  "file": "lyab-i-hauz-1.jpg",
+  "order": 0,
+  "author": "Miss Kamola",
+  "license": "CC0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Labi_Hovuz_complex_view.jpg"
+ },
+ {
+  "place": "Мавзолей Саманидов",
+  "file": "samanid-mausoleum-1.jpg",
+  "order": 0,
+  "author": "Hylgeriak / Wikipedia",
+  "license": "CC BY-SA 3.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Samanid_mausoleum_bukhara.jpg"
+ },
+ {
+  "place": "Ичан-Кала в Хиве",
+  "file": "itchan-kala-1.jpg",
+  "order": 0,
+  "author": "Doron",
+  "license": "CC BY-SA 3.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "source_url": "https://commons.wikimedia.org/wiki/File:KhivaWalls.jpg"
+ },
+ {
+  "place": "Дворец Ак-Сарай в Шахрисабзе",
+  "file": "ak-saray-1.jpg",
+  "order": 0,
+  "author": "Ymblanter",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Shakhrisabz_Aksarai.jpg"
+ },
+ {
+  "place": "Базар Чорсу",
+  "file": "chorsu-1.jpg",
+  "order": 0,
+  "author": "Theklan",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Chorsu_Market_general_view.jpg"
+ },
+ {
+  "place": "Чарвакское водохранилище",
+  "file": "charvak-1.jpg",
+  "order": 0,
+  "author": "Man77",
+  "license": "CC BY-SA 3.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Chorvoq_Staumauer.JPG"
+ },
+ {
+  "place": "Музей Савицкого в Нукусе",
+  "file": "savitsky-museum-1.jpg",
+  "order": 0,
+  "author": "Ayzadarich",
+  "license": "CC0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "source_url": "https://commons.wikimedia.org/wiki/File:The_Karakalpakstan_State_Museum_of_Art_named_after_I.V._Savitsky_(cropped).jpg"
+ },
+ {
+  "place": "Муйнак и Аральское море",
+  "file": "moynaq-1.jpg",
+  "order": 0,
+  "author": "Missaliona",
+  "license": "CC BY 2.5",
+  "license_url": "https://creativecommons.org/licenses/by/2.5",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Moynaq_Boats.jpg"
+ },
+ {
+  "place": "Дворец Худояр-хана в Коканде",
+  "file": "kokand-palace-1.jpg",
+  "order": 0,
+  "author": "ElenaLitera",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:%D0%A3%D0%B7%D0%B1%D0%B5%D0%BA%D0%B8%D1%81%D1%82%D0%B0%D0%BD,_%D0%9A%D0%BE%D0%BA%D0%B0%D0%BD%D0%B4,_%D0%B4%D0%B2%D0%BE%D1%80%D0%B5%D1%86_%D0%A5%D1%83%D0%B4%D0%BE%D1%8F%D1%80-%D1%85%D0%B0%D0%BD%D0%B0_(4).jpg"
+ },
+ {
+  "place": "Крепость Гиссар",
+  "file": "hisor-fortress-2.jpg",
+  "order": 1,
+  "author": "Hans Birger Nilsen",
+  "license": "CC BY-SA 2.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Hisor_fortress_(3)_(30866259556).jpg"
+ },
+ {
+  "place": "Саразм",
+  "file": "sarazm-2.jpg",
+  "order": 1,
+  "author": "Bertramz",
+  "license": "CC BY-SA 3.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Sarazm,area11-1.jpg"
+ },
+ {
+  "place": "Древний Пенджикент",
+  "file": "ancient-panjakent-2.jpg",
+  "order": 1,
+  "author": "upyernoz from Haverford, USA",
+  "license": "CC BY 2.0",
+  "license_url": "https://creativecommons.org/licenses/by/2.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Bunjikath,_Tajikistan_(494266).jpg"
+ },
+ {
+  "place": "Худжандская крепость",
+  "file": "khujand-fortress-2.jpg",
+  "order": 1,
+  "author": "Adam Harangozó",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Remains_of_the_Khujand_Fortress.jpg"
+ },
+ {
+  "place": "Крепость Ямчун",
+  "file": "yamchun-fortress-2.jpg",
+  "order": 1,
+  "author": "Kondephy",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Yamchun_Fortress_Detail.jpg"
+ },
+ {
+  "place": "Крепость Каахка",
+  "file": "kahkaha-fortress-2.jpg",
+  "order": 1,
+  "author": "Kondephy",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Qah-Qaha_Fortress_3.jpg"
+ },
+ {
+  "place": "Мавзолей Мир Саида Али Хамадони",
+  "file": "mausoleum-of-mir-sayyid-ali-hamadani-2.jpg",
+  "order": 1,
+  "author": "Said-Ul-Auliya",
+  "license": "CC BY-SA 3.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Saiid-Ul-Auliya_Sayyid_Ali_Hamadani.jpg"
+ },
+ {
+  "place": "Мечеть Ходжа Якуба",
+  "file": "khoja-yakub-mosque-2.jpg",
+  "order": 1,
+  "author": "Rumsor",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Shodmoni_58_-_Hoji_Yaqub_Mosque_23.jpg"
+ },
+ {
+  "place": "Крепость Хулбук",
+  "file": "hulbuk-fortress-2.jpg",
+  "order": 1,
+  "author": "Ninara from Helsinki, Finland",
+  "license": "CC BY 2.0",
+  "license_url": "https://creativecommons.org/licenses/by/2.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Ancient_Town_Khulbuk,_Tajikistan_(42040666780).jpg"
+ },
+ {
+  "place": "Семь озёр (Маргузорские озёра)",
+  "file": "seven-lakes-2.jpg",
+  "order": 1,
+  "author": "Prof. Mortel",
+  "license": "CC BY 2.0",
+  "license_url": "https://creativecommons.org/licenses/by/2.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Fan_Mountains_and_Seven_Lakes,_Tajikistan_(80).jpg"
+ },
+ {
+  "place": "Куликалонские озёра",
+  "file": "kulikalon-lakes-2.jpg",
+  "order": 1,
+  "author": "Adam Harangozó",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Trees_at_Kulikalon_Lake.jpg"
+ },
+ {
+  "place": "Комплекс Шейха Муслихиддина",
+  "file": "sheikh-muslihiddin-complex-2.jpg",
+  "order": 1,
+  "author": "Richard Mortel",
+  "license": "CC BY 2.0",
+  "license_url": "https://creativecommons.org/licenses/by/2.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Mausoleum_of_Shaykh_Muslih_al-Din,_14th_cent.,_Khujand,_Tajikistan_(3).jpg"
+ },
+ {
+  "place": "Дворец Арбоб",
+  "file": "arbob-palace-2.jpg",
+  "order": 1,
+  "author": "JialiangGao",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Theatre_Arbob_Cultural_Palace_Khujand.jpg"
+ },
+ {
+  "place": "Национальный музей Таджикистана",
+  "file": "national-museum-of-tajikistan-2.jpg",
+  "order": 1,
+  "author": "Шухрат Саъдиев",
+  "license": "CC BY-SA 3.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:National_Museum_of_Tajikistan_(2).jpg"
+ },
+ {
+  "place": "Национальный музей древностей",
+  "file": "national-museum-of-antiquities-2.jpg",
+  "order": 1,
+  "author": "Robert Wilson",
+  "license": "Public domain",
+  "license_url": "",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Mural_from_Kalai_Kafirnigan,_Museum_of_National_Antiquities,_Dushanbe,_Tajikistan.jpg"
+ },
+ {
+  "place": "Дворец Кохи Навруз",
+  "file": "kokhi-navruz-palace-2.jpg",
+  "order": 1,
+  "author": "Эраҷ Амон",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:%D0%91%D0%B8%D0%BD%D0%BE%D0%B8_%D1%83%D0%BC%D1%83%D0%BC%D0%B8%D0%B8_%D0%9A%D0%BE%D1%85%D0%B8_%D0%9D%D0%B0%D0%B2%D1%80%D3%AF%D0%B7.jpg"
+ },
+ {
+  "place": "Нурекская ГЭС и водохранилище",
+  "file": "nurek-dam-and-reservoir-2.jpg",
+  "order": 1,
+  "author": "Ibrahim Rustamov ( Ibrahimjon )",
+  "license": "CC BY-SA 2.5",
+  "license_url": "https://creativecommons.org/licenses/by-sa/2.5",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Nurek_Dam.JPG"
+ },
+ {
+  "place": "Заповедник «Тигровая балка»",
+  "file": "tigrovaya-balka-nature-reserve-2.jpg",
+  "order": 1,
+  "author": "Zolfeqar Fatihzadeh",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Jungle_from_fra_distance_5.jpg"
+ },
+ {
+  "place": "Памирский ботанический сад",
+  "file": "pamir-botanical-garden-2.jpg",
+  "order": 1,
+  "author": "Zack Knowles",
+  "license": "CC BY-SA 3.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Khorog_Botanical_Gardens_-_panoramio.jpg"
+ },
+ {
+  "place": "Источник Гарм-Чашма",
+  "file": "garm-chashma-hot-spring-2.jpg",
+  "order": 1,
+  "author": "Юрочкин Роман",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:%D0%93%D0%B0%D1%80%D0%BC-%D0%A7%D0%B0%D1%88%D0%BC%D0%B0_%D0%B8%D1%81%D1%82%D0%BE%D1%87%D0%BD%D0%B8%D0%BA.jpg"
+ },
+ {
+  "place": "Озеро Яшилькуль",
+  "file": "yashilkul-lake-2.jpg",
+  "order": 1,
+  "author": "Kondephy",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Pamir_Mountains,_Lake_Yashikul_viewed_from_the_south_(August_2017).jpg"
+ },
+ {
+  "place": "Перевал Ак-Байтал",
+  "file": "ak-baital-pass-2.jpg",
+  "order": 1,
+  "author": "Hylgeriak / Wikipedia",
+  "license": "CC BY-SA 3.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Ak-Baital_pass.jpg"
+ },
+ {
+  "place": "Озеро Каракуль",
+  "file": "karakul-lake-2.jpg",
+  "order": 1,
+  "author": "Ninara from Helsinki, Finland",
+  "license": "CC BY 2.0",
+  "license_url": "https://creativecommons.org/licenses/by/2.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:On_the_Chinese_Border_(42501093360).jpg"
+ },
+ {
+  "place": "Худжандская крепость",
+  "file": "khujand-fortress-3.jpg",
+  "order": 2,
+  "author": "VASHGIRD",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:%D2%9A%D0%B0%D0%BB%D1%8A%D0%B0%D0%B8_%D0%A5%D1%83%D2%B7%D0%B0%D0%BD%D0%B4_(%D2%9B%D0%B0%D1%81%D1%80).jpg"
+ }
+]

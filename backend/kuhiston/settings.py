@@ -233,7 +233,8 @@ WHITENOISE_MAX_AGE = 60 * 60 * 24 * 365
 
 # Загруженные файлы (фотографии мест) — на фронтенде в dev режиме.
 MEDIA_URL = '/media/'
-MEDIA_ROOT = PROJECT_ROOT / 'frontend' / 'media'
+# На сервере сюда подключают постоянный диск, иначе загруженные фото пропадут при обновлении.
+MEDIA_ROOT = Path(os.environ.get('MEDIA_ROOT') or PROJECT_ROOT / 'frontend' / 'media')
 
 
 # Карта (MapTiler)

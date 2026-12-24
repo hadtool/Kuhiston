@@ -11,7 +11,11 @@ from places import api, views
 from places.sitemaps import SITEMAPS
 from routes import api as routes_api
 
+from users.forms import LimitedAdminAuthenticationForm
+
 from . import pwa
+
+admin.site.login_form = LimitedAdminAuthenticationForm
 
 # Не зависят от языка.
 urlpatterns = [

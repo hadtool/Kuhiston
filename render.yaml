@@ -11,6 +11,8 @@ services:
       cd backend
       python manage.py collectstatic --noinput
       python manage.py migrate --noinput
+      # Диск бесплатного тарифа стирается при каждой сборке: возвращаем фото из репозитория.
+      python manage.py seed_photos
     startCommand: gunicorn kuhiston.wsgi --chdir backend --bind 0.0.0.0:$PORT
     healthCheckPath: /api/categories/
     envVars:

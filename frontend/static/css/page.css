@@ -202,3 +202,6 @@ td form { display: inline; }
 .badge.road-open { background: #dff0df; color: #22542a; }
 .badge.road-hard { background: #fdf1da; color: #6b4508; }
 .badge.road-closed { background: var(--danger-soft); color: #7d2118; }
+
+.photo-credits { margin: 6px 0 0; font-size: 0.8rem; color: var(--muted); }
+.photo-credits a { color: inherit; }

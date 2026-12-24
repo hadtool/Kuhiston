@@ -24,12 +24,18 @@ class LoginTests(TestCase):
                 self.client.logout()
 
     def test_password_guessing_is_limited(self):
-        url = reverse("users:login")
-        for _ in range(10):
-            self.assertEqual(self.client.post(url, {**self.data, "password": "wrong"}).status_code, 200)
-        self.assertEqual(self.client.post(url, self.data).status_code, 429)
-        # С другого адреса владелец аккаунта по-прежнему входит.
-        self.assertEqual(self.client.post(url, self.data, REMOTE_ADDR="10.0.0.9", HTTP_X_FORWARDED_FOR="10.0.0.9").status_code, 302)
+        User.objects.filter(username=self.data["username"]).update(is_staff=True, is_superuser=True)
+        for url in (reverse("users:login"), "/admin/login/"):
+            with self.subTest(url):
+                cache.clear()
+                for _ in range(10):
+                    self.client.post(url, {**self.data, "password": "wrong"})
+                self.assertEqual(self.client.post(url, self.data).status_code, 200)  # даже верный пароль не пускает
+                self.assertNotIn("_auth_user_id", self.client.session)
+                # С другого адреса владелец аккаунта по-прежнему входит.
+                other = self.client.post(url, self.data, REMOTE_ADDR="10.0.0.9", HTTP_X_FORWARDED_FOR="10.0.0.9")
+                self.assertEqual(other.status_code, 302)
+                self.client.logout()
 
     def test_logout_needs_post(self):
         self.client.force_login(self.user)

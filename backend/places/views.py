@@ -12,6 +12,7 @@ from django.utils.cache import patch_vary_headers
 from django.utils.translation import gettext as _
 
 from booking.models import BookingObject
+from kuhiston import brand
 from kuhiston.languages import suggested_language
 from kuhiston.moderation import check_place
 from kuhiston.seasons import SEASONS, is_good_month, season_labels, season_of_month
@@ -113,6 +114,7 @@ def home(request):
         "categories": categories,
         "js_strings": js_strings,
         "bounds": map_bounds(),
+        "country_names": ", ".join(c.get_name(lang) for c in Country.objects.active()) or brand.APP_NAME,
         "current_season": season_of_month(timezone.localdate().month),
     }
     return render(request, "home.html", context)
@@ -227,6 +229,7 @@ def place_detail(request, pk):
         }
     return render(request, "places/detail.html", {
         "place": place,
+        "photo_credits": [photo for photo in place.photos.all() if photo.source_url],
         "json_ld": json_ld,
         "name": place.get_name(language),
         "description": place.get_description(language),

@@ -89,9 +89,11 @@ class BookingObjectForm(forms.ModelForm):
         obj.region = self.cleaned_data["region"]
         for field in ("name", "description"):
             value = self.cleaned_data[field]
+            before, russian = getattr(obj, f"{field}_{self.language}"), getattr(obj, f"{field}_ru")
             setattr(obj, f"{field}_{self.language}", value)
-            if self.language != "ru" and not getattr(obj, f"{field}_ru"):
-                setattr(obj, f"{field}_ru", value)  # русский — запасной вариант для всех языков
+            # Русский — запасной вариант для всех языков. Если там копия этого же текста, обновляем и её.
+            if not russian or russian == before:
+                setattr(obj, f"{field}_ru", value)
         # Сменил цену или телефон — остаётся на сайте. Сменил то, что видят люди, — снова на проверку.
         if not obj.pk or {"name", "description", "image", "website", "category"} & set(self.changed_data):
             obj.moderation_status = BookingObject.ModerationStatus.PENDING

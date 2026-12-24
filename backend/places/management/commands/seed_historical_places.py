@@ -13,6 +13,7 @@ DETAILS = {
 # В первой версии эти точки стояли не там (Хулбук — почти в 40 км от крепости).
 # Исправляем, только если координаты до сих пор старые: правки людей не трогаем.
 WRONG_COORDINATES = {
+    "Мечеть Ходжа Якуба": ("38.576000", "68.790000"),
     "Крепость Каахка": ("36.732200", "71.609300"),
     "Аджина-Теппа": ("37.864328", "68.941847"),
     "Крепость Хулбук": ("37.647300", "69.963700"),
@@ -57,7 +58,7 @@ class Command(BaseCommand):
             ("Крепость Каахка", "Kahkaha Fortress", "Қалъаи Қаҳқаҳа", "Памирская крепость у Ишкашима, связанная с легендами о богатыре Сиявуше.", "Pamir fortress near Ishkashim, associated with legends of Siyavush.", "Қалъаи Помир дар назди Ишкошим, вобаста ба ривоятҳои Сиёвуш.", "gbao", 36.680000, 71.755500, "Круглосуточно", None, "need_offroad", ["summer", "autumn"]),
             ("Аджина-Теппа", "Ajina-Teppa", "Аҷинатеппа", "Буддийский монастырский комплекс VII–VIII веков в Вахшской долине.", "Seventh- to eighth-century Buddhist monastery complex in the Vakhsh Valley.", "Маҷмааи дайри буддоии асрҳои VII–VIII дар водии Вахш.", "khatlon", 37.797890, 68.854450, "09:00–17:00", "20", "easy_walk", ["spring", "autumn"]),
             ("Мавзолей Мир Саида Али Хамадони", "Mausoleum of Mir Sayyid Ali Hamadani", "Мақбараи Мир Саид Алии Ҳамадонӣ", "Мавзолей средневекового поэта и мыслителя в Кулябе.", "Mausoleum of the medieval poet and scholar in Kulob.", "Мақбараи шоир ва донишманди асримиёнагӣ дар Кӯлоб.", "khatlon", 37.917890, 69.784990, "08:00–18:00", None, "easy_walk", ["spring", "autumn"]),
-            ("Мечеть Ходжа Якуба", "Khoja Yakub Mosque", "Масҷиди Хоҷа Яъқуб", "Историческая мечеть и медресе в старой части Душанбе.", "Historic mosque and madrasa in old Dushanbe.", "Масҷид ва мадрасаи таърихӣ дар қисми кӯҳнаи Душанбе.", "dushanbe", 38.576000, 68.790000, "08:00–18:00", None, "easy_walk", ["spring", "autumn"]),
+            ("Мечеть Ходжа Якуба", "Khoja Yakub Mosque", "Масҷиди Хоҷа Яъқуб", "Историческая мечеть и медресе в старой части Душанбе.", "Historic mosque and madrasa in old Dushanbe.", "Масҷид ва мадрасаи таърихӣ дар қисми кӯҳнаи Душанбе.", "dushanbe", 38.587850, 68.784000, "08:00–18:00", None, "easy_walk", ["spring", "autumn"]),
             ("Крепость Хулбук", "Hulbuk Fortress", "Қалъаи Ҳулбук", "Столица средневекового Хутталя и археологический музей-заповедник.", "Medieval capital of Khuttal and an archaeological museum reserve.", "Пойтахти асримиёнагии Хуттал ва осорхона-мамнӯъгоҳи бостоншиносӣ.", "khatlon", 37.777780, 69.556730, "09:00–17:00", "30", "easy_walk", ["spring", "autumn"]),
         ]
         for name_ru, name_en, name_tg, desc_ru, desc_en, desc_tg, region, lat, lng, hours, fee, difficulty, seasons in places:

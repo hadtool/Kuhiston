@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kuhiston 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 03:55+0500\n"
+"POT-Creation-Date: 2026-12-24 04:04+0500\n"
 "PO-Revision-Date: 2026-09-14\n"
 "Last-Translator: Kuhiston team <noreply@kuhiston.local>\n"
 "Language-Team: English <noreply@kuhiston.local>\n"
@@ -886,8 +886,11 @@ msgstr "A donation link will appear soon."
 msgid "Вернуться на карту"
 msgstr "Back to the map"
 
-msgid "Карта мест"
-msgstr "Map of places"
+msgid "карта мест, маршруты по дням и жильё"
+msgstr "map, day-by-day routes and places to stay"
+
+msgid "что посмотреть, как доехать и где ночевать. План поездки по дням, погода, состояние дорог. Работает и без интернета."
+msgstr "what to see, how to get there and where to stay. Day-by-day trip plans, weather and road conditions. Works offline too."
 
 msgid "Карта ещё не подключена: не задан ключ MapTiler в настройках."
 msgstr "Map not configured: MapTiler key is missing in settings."
@@ -943,6 +946,9 @@ msgstr "Saved places and stamps are kept only on this device."
 #, python-format
 msgid "%(name)s: как добраться, погода, фото"
 msgstr "%(name)s: how to get there, weather, photos"
+
+msgid "Фото:"
+msgstr "Photos:"
 
 msgid "На карте"
 msgstr "On the map"

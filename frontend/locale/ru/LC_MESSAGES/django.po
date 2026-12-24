@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: kuhiston 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 03:55+0500\n"
+"POT-Creation-Date: 2026-12-24 04:04+0500\n"
 "PO-Revision-Date: 2026-09-14\n"
 "Last-Translator: Kuhiston team <noreply@kuhiston.local>\n"
 "Language-Team: Russian <noreply@kuhiston.local>\n"
@@ -886,8 +886,11 @@ msgstr "Ссылка для донатов появится в ближайше�
 msgid "Вернуться на карту"
 msgstr "Вернуться на карту"
 
-msgid "Карта мест"
-msgstr "Карта мест"
+msgid "карта мест, маршруты по дням и жильё"
+msgstr "карта мест, маршруты по дням и жильё"
+
+msgid "что посмотреть, как доехать и где ночевать. План поездки по дням, погода, состояние дорог. Работает и без интернета."
+msgstr "что посмотреть, как доехать и где ночевать. План поездки по дням, погода, состояние дорог. Работает и без интернета."
 
 msgid "Карта ещё не подключена: не задан ключ MapTiler в настройках."
 msgstr "Карта ещё не подключена: не задан ключ MapTiler в настройках."
@@ -943,6 +946,9 @@ msgstr "Избранное и штампы хранятся только на э
 #, python-format
 msgid "%(name)s: как добраться, погода, фото"
 msgstr "%(name)s: как добраться, погода, фото"
+
+msgid "Фото:"
+msgstr "Фото:"
 
 msgid "На карте"
 msgstr "На карте"

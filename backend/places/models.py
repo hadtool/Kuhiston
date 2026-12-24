@@ -342,8 +342,17 @@ class PlacePhoto(models.Model):
     caption_ru = models.CharField(max_length=300, blank=True, verbose_name="подпись (ru)")
     caption_en = models.CharField(max_length=300, blank=True, verbose_name="подпись (en)")
     caption_tg = models.CharField(max_length=300, blank=True, verbose_name="подпись (tg)")
+    # Для чужих фото со свободной лицензией автора и лицензию указывать обязательно.
+    author = models.CharField(max_length=160, blank=True, verbose_name="автор")
+    license = models.CharField(max_length=40, blank=True, verbose_name="лицензия")
+    license_url = models.URLField(blank=True, verbose_name="ссылка на лицензию")
+    source_url = models.URLField(max_length=500, blank=True, verbose_name="источник")
     sort_order = models.PositiveSmallIntegerField(default=0, verbose_name="порядок")
     uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    @property
+    def credit(self):
+        return " · ".join(part for part in (self.author, self.license) if part)
 
     class Meta:
         ordering = ["sort_order", "id"]

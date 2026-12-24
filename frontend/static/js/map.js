@@ -188,7 +188,7 @@
       <h2>${esc(place.name)}</h2>
       <div class="panel__meta">${esc(meta.join(" · "))}${place.is_promoted ? ` · ★ ${esc(T.promoted)}` : ""}</div>
       ${goodNow ? `<div class="season">${esc(T.good_now)}</div>` : ""}
-      ${place.photos.length ? `<div class="panel__photos">${place.photos.map((ph) => `<img src="${esc(ph.url)}" alt="${esc(ph.caption)}" loading="lazy">`).join("")}</div>` : ""}
+      ${place.photos.length ? `<div class="panel__photos">${place.photos.map((ph) => `<figure><img src="${esc(ph.url)}" alt="${esc(ph.caption || place.name)}" loading="lazy">${ph.credit ? `<figcaption>${esc(ph.credit)}</figcaption>` : ""}</figure>`).join("")}</div>` : ""}
       <p>${esc(place.description)}</p>
       <dl class="panel__facts">${facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
       <div class="panel__actions">

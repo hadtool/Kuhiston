@@ -86,7 +86,9 @@
 .panel__close { position: sticky; top: 0; float: right; z-index: 2; display: grid; place-items: center; width: 40px; height: 40px; margin: -8px -8px 0 0; border: 0; border-radius: 10px; background: var(--white); color: var(--ink); cursor: pointer; }
 .panel__close:hover { background: var(--bg); }
 .panel__photos { display: flex; gap: 8px; overflow-x: auto; margin: 12px 0; }
-.panel__photos img { height: 130px; border-radius: 10px; }
+.panel__photos figure { margin: 0; flex: none; }
+.panel__photos img { height: 130px; border-radius: 10px; display: block; }
+.panel__photos figcaption { max-width: 190px; font-size: 0.72rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .panel__meta { color: var(--muted); font-size: 0.9rem; }
 .panel__facts { display: grid; grid-template-columns: auto 1fr; gap: 5px 14px; margin: 12px 0; font-size: 0.92rem; }
 .panel__facts dt { color: var(--muted); }
