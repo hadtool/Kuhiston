@@ -2,10 +2,10 @@ import re
 from datetime import timedelta
 
 from django import forms
-from django.core.validators import validate_email
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
+from kuhiston.contacts import clean_contact
 from kuhiston.geo import haversine_km
 from kuhiston.moderation import FORBIDDEN_WORDS, find_forbidden_words
 from places.models import Country, Place
@@ -156,14 +156,7 @@ class BookingRequestForm(forms.ModelForm):
 
     def clean_tourist_contact(self):
         """По контакту владелец ответит туристу, поэтому он должен быть настоящим."""
-        contact = self.cleaned_data["tourist_contact"].strip()
-        if re.fullmatch(r"@\w{4,32}", contact) or re.fullmatch(r"\+?[\d\s().-]+", contact) and len(re.sub(r"\D", "", contact)) >= 7:
-            return contact
-        try:
-            validate_email(contact)
-        except forms.ValidationError:
-            raise forms.ValidationError(_("Укажите телефон, email или имя в Telegram, например @ivan.")) from None
-        return contact
+        return clean_contact(self.cleaned_data["tourist_contact"])
 
     def clean(self):
         cleaned = super().clean()

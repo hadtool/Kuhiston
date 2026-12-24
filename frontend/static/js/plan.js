@@ -11,6 +11,7 @@
   const number = new Intl.NumberFormat(document.documentElement.lang);
 
   let plan = null;
+  let planLang = "";  // на каком языке пришли названия
   let planQuery = ""; // с какими параметрами составлен план: форму после этого могли поменять
   let fixed = [];    // порядок мест, если пользователь правил план руками
   let must = [];     // обязательные места из ссылки (?must=)
@@ -106,6 +107,7 @@
       if (id !== requestId) return;
       plan = data;
       planQuery = query;
+      planLang = lang;
       savedNote = "";
       savedPlan.put(query, data);
       render();
@@ -132,6 +134,7 @@
   function showSaved(saved, note) {
     plan = saved.plan;
     planQuery = saved.query;
+    planLang = saved.lang;
     savedNote = note;
     applyQuery(new URLSearchParams(saved.query));
     history.replaceState(null, "", url(location.pathname));
@@ -154,7 +157,7 @@
       const files = (await Promise.all(saved.map((response) => response.json()))).flatMap(Kuh.placeFiles).filter((path) => !data.includes(path));
       files.push(...["/sos/", "/before/", "/plan/", "/roads/"].map(Kuh.url));
       missing += await Kuh.saveFiles(files);
-      localStorage.setItem(TRIP, JSON.stringify({ query, lang, plan: current, files: [...data, ...files] }));
+      localStorage.setItem(TRIP, JSON.stringify({ query, lang: planLang, plan: current, files: [...data, ...files] }));
       Kuh.toast(missing ? T.missing.replace("%s", missing) : T.trip_saved);
     } catch (error) {
       Kuh.toast(error.name === "QuotaExceededError" ? T.storage_full : T.error);
@@ -337,6 +340,7 @@
         <button class="btn" type="button" id="plan-share">${Kuh.icon("share")}${esc(form.dataset.shareLabel)}</button>
         ${"caches" in window ? `<button class="btn ghost" type="button" id="plan-save">${Kuh.icon("offline")}${esc(T.save_trip)}</button>` : ""}
         <a class="btn ghost" id="plan-gpx" href="${esc(url(form.dataset.gpx))}" download>${Kuh.icon("offline")}GPX</a>
+        <a class="btn ghost" href="${esc(form.dataset.companions)}?plan=${encodeURIComponent(sharedQuery())}">${esc(T.companions)}</a>
         <button class="btn ghost" type="button" onclick="print()">${esc(form.dataset.printLabel)}</button>
       </div>
       ${plan.days.map((day) => `

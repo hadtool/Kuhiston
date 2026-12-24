@@ -1659,3 +1659,105 @@ msgstr "Print it and hang it at the entrance, on the counter or in your car. Gue
 
 msgid "- Select an option -"
 msgstr "- Select an option -"
+
+msgid "Попутчики"
+msgstr "Travel buddies"
+
+msgid "Найти попутчиков"
+msgstr "Find travel buddies"
+
+msgid "Попутчики по Таджикистану и Памиру"
+msgstr "Travel buddies in Tajikistan and the Pamirs"
+
+msgid "Найдите, с кем разделить внедорожник и дорогу: даты, маршрут и сколько мест свободно."
+msgstr "Find people to share a 4x4 and the road with: dates, route and free seats."
+
+msgid "Найдите, с кем разделить внедорожник и дорогу."
+msgstr "Find people to share a 4x4 and the road with."
+
+msgid "Мы не проверяем людей на этой странице. Встретьтесь сначала в людном месте, не платите заранее, сообщите близким маршрут и имя попутчика."
+msgstr "We do not vet the people on this page. Meet in a public place first, do not pay in advance, and tell someone close to you the route and who you travel with."
+
+msgid "Ищут человек:"
+msgstr "People wanted:"
+
+msgid "Дней:"
+msgstr "Days:"
+
+msgid "Войдите, чтобы увидеть контакт"
+msgstr "Log in to see the contact"
+
+msgid "Удалить объявление"
+msgstr "Delete post"
+
+msgid "Пожаловаться"
+msgstr "Report"
+
+msgid "Пока никто не ищет компанию. Станьте первым: объявление увидят все, кто едет в эти даты."
+msgstr "Nobody is looking for company yet. Be the first: everyone travelling on these dates will see your post."
+
+msgid "Объявление исчезнет само после даты старта."
+msgstr "Your post disappears after the start date."
+
+msgid "К объявлению приложим ваш план."
+msgstr "We will attach your plan to the post."
+
+msgid "Сначала соберите план: с маршрутом откликаются охотнее."
+msgstr "Build a plan first: posts with a route get more replies."
+
+msgid "Разместить"
+msgstr "Post"
+
+msgid "Мне есть 18 лет"
+msgstr "I am 18 or older"
+
+msgid "Дата старта"
+msgstr "Start date"
+
+msgid "Сколько человек ищете"
+msgstr "How many people you are looking for"
+
+msgid "О поездке"
+msgstr "About the trip"
+
+msgid "Куда едете, на какой машине, как делите расходы, на каких языках говорите."
+msgstr "Where you are going, what car, how you split costs, which languages you speak."
+
+msgid "Увидят только те, кто вошёл в аккаунт."
+msgstr "Only people who are logged in will see it."
+
+msgid "Эта дата уже прошла."
+msgstr "This date has already passed."
+
+msgid "Выберите дату в ближайший год."
+msgstr "Choose a date within the next year."
+
+msgid "У вас уже три объявления. Удалите одно, чтобы добавить новое."
+msgstr "You already have three posts. Delete one to add another."
+
+msgid "Объявление сохранено, но сначала его проверит модератор."
+msgstr "Your post is saved, but a moderator will check it first."
+
+msgid "Объявление на доске. Когда найдёте компанию, удалите его."
+msgstr "Your post is live. Delete it once you have found company."
+
+msgid "Объявление удалено."
+msgstr "Post deleted."
+
+msgid "Спасибо, модератор проверит объявление."
+msgstr "Thank you, a moderator will check the post."
+
+msgid "Сегодня вы разместили слишком много объявлений. Попробуйте завтра."
+msgstr "You have posted too many times today. Try again tomorrow."
+
+msgid "Сегодня вы открыли слишком много контактов. Попробуйте завтра."
+msgstr "You have opened too many contacts today. Try again tomorrow."
+
+msgid "Показать контакт"
+msgstr "Show contact"
+
+msgid "Все объявления"
+msgstr "All posts"
+
+msgid "Увидят только те, кто вошёл в аккаунт. Чужой контакт не указывайте."
+msgstr "Only people who are logged in will see it. Do not enter someone else's contact."

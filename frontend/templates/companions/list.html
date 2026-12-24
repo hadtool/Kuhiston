@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Попутчики по Таджикистану и Памиру" %} — {{ brand_name }}{% endblock %}
+{% block description %}{% trans "Найдите, с кем разделить внедорожник и дорогу: даты, маршрут и сколько мест свободно." %}{% endblock %}
+{% block content %}
+<h1 class="page-title">{% trans "Попутчики" %}</h1>
+<p class="page-meta">{% trans "Найдите, с кем разделить внедорожник и дорогу." %}</p>
+<div class="actions"><a class="btn ochre" href="{% url 'companions:add' %}">{% trans "Найти попутчиков" %}</a></div>
+<p class="notice">{% trans "Мы не проверяем людей на этой странице. Встретьтесь сначала в людном месте, не платите заранее, сообщите близким маршрут и имя попутчика." %}</p>
+{% if posts %}
+<div class="grid">
+{% for post in posts %}
+<article class="card">
+  <span class="badge">{% trans "Ищут человек:" %} {{ post.seats }}</span>
+  <h2>{{ post.start_date|date:"d.m.Y" }} · {{ post.city_name }}</h2>
+  <p>{% trans "Дней:" %} {{ post.days }}{% if post.places %} · {{ post.places|join:" → " }}{% endif %}</p>
+  <p>{{ post.note|linebreaksbr }}</p>
+  <p class="muted">{{ post.author.username }}</p>
+  {% if user.is_authenticated %}{% if post.author_id != user.pk %}<form method="post" action="{% url 'companions:contact' post.pk %}">{% csrf_token %}<button class="btn small" type="submit">{% trans "Показать контакт" %}</button></form>{% endif %}{% else %}<p><a href="{% url 'users:login' %}?next={{ request.path|urlencode }}">{% trans "Войдите, чтобы увидеть контакт" %}</a></p>{% endif %}
+  <div class="actions">
+    {% if post.plan_query %}<a class="btn small ghost" href="{% url 'trips:plan' %}?{{ post.plan_query }}">{% trans "Открыть план" %}</a>{% endif %}
+    {% if post.author_id == user.pk %}<form method="post" action="{% url 'companions:close' post.pk %}">{% csrf_token %}<button class="btn small" type="submit">{% trans "Удалить объявление" %}</button></form>
+    {% elif user.is_authenticated %}<form method="post" action="{% url 'companions:report' post.pk %}">{% csrf_token %}<button class="btn small ghost" type="submit">{% trans "Пожаловаться" %}</button></form>{% endif %}
+  </div>
+</article>
+{% endfor %}
+</div>
+{% else %}<div class="plan-empty"><p>{% trans "Пока никто не ищет компанию. Станьте первым: объявление увидят все, кто едет в эти даты." %}</p></div>{% endif %}
+{% endblock %}

@@ -162,6 +162,9 @@ class BookingObject(ThumbnailMixin, models.Model):
 
     def save(self, *args, **kwargs):
         self.prepare_image()
+        if not self._state.adding and kwargs.get("update_fields") is None:
+            # Пока форма была открыта, по QR-коду могли прийти гости: старым числом счётчик не затираем.
+            kwargs["update_fields"] = {f.name for f in self._meta.concrete_fields if not f.primary_key} - {"qr_visits"}
         super().save(*args, **kwargs)
 
     def alternatives(self, limit=3):
@@ -309,6 +312,8 @@ class BookingRequest(models.Model):
     @property
     def can_cancel(self):
         """Состоявшуюся поездку не отменяют: вместе с ней пропал бы отзыв."""
+        if hasattr(self, "review"):
+            return False
         if self.status == self.Status.CONFIRMED:
             return not self.check_in or self.check_in >= timezone.localdate()
         return self.status == self.Status.NEW

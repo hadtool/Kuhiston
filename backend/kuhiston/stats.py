@@ -7,6 +7,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from booking.models import BookingObject, BookingRequest
+from companions.models import CompanionPost
 from places.models import Place
 from roads.models import FRESH_DAYS, RoadReport, RoadSegment
 from routes.models import Route
@@ -28,6 +29,8 @@ def waiting():
          reverse("admin:routes_route_changelist") + "?moderation_status__exact=pending"),
         ("Скрытые отчёты о дорогах", RoadReport.objects.filter(is_hidden=True).count(),
          reverse("admin:roads_roadreport_changelist") + "?is_hidden__exact=1"),
+        ("Попутчики: скрытые и с жалобами", CompanionPost.objects.active().filter(Q(is_hidden=True) | Q(reported_by__isnull=False)).distinct().count(),
+         reverse("admin:companions_companionpost_changelist")),
         ("Заявки без ответа больше двух дней", silent,
          reverse("admin:booking_bookingrequest_changelist") + "?status__exact=new"),
     ]
@@ -55,6 +58,7 @@ def weekly():
         ("Из них подтверждены", [
             f"{done} ({round(done / total * 100)}%)" if total else "—" for done, total in zip(confirmed, requests)
         ]),
+        ("Поиски попутчиков", _by_week(CompanionPost.objects.all(), now)),
         ("Отчёты о дорогах", _by_week(RoadReport.objects.all(), now)),
     ]
 

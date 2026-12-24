@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Найти попутчиков" %} — {{ brand_name }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<h1 class="page-title">{% trans "Найти попутчиков" %}</h1>
+<p class="page-meta">{% trans "Объявление исчезнет само после даты старта." %}</p>
+{% if plan %}<p class="notice">{% trans "К объявлению приложим ваш план." %} <a href="{% url 'trips:plan' %}?{{ plan }}">{% trans "Открыть план" %}</a></p>
+{% else %}<p class="notice">{% trans "Сначала соберите план: с маршрутом откликаются охотнее." %} <a href="{% url 'trips:plan' %}">{% trans "Собрать поездку" %}</a></p>{% endif %}
+<form class="form-card" method="post">
+  {% csrf_token %}
+  {% include "_form_fields.html" %}
+  <button class="btn ochre" type="submit">{% trans "Разместить" %}</button>
+</form>
+{% endblock %}

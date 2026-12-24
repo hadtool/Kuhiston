@@ -83,6 +83,7 @@ INSTALLED_APPS = [
     'routes',
     'trips',
     'roads',
+    'companions',
 ]
 
 MIDDLEWARE = [

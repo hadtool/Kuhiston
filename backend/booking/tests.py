@@ -165,6 +165,25 @@ class BookingTests(BookingTestCase):
             request.refresh_from_db()
             self.assertEqual(request.status, status)
 
+    def test_trip_with_a_review_cannot_be_cancelled(self):
+        request = BookingRequest.objects.create(
+            booking_object=self.object, tourist=self.tourist, tourist_name="Анна", tourist_contact="@anna_t",
+            status="confirmed", check_in=timezone.localdate(),
+        )
+        GuestReview.objects.create(request=request, rating=2, text="Не понравилось")
+        self.client.force_login(self.tourist)
+        self.client.post(reverse("booking:cancel_request", args=[request.pk]))
+        request.refresh_from_db()
+        self.assertEqual(request.status, "confirmed")
+
+    def test_editing_a_listing_keeps_qr_visits(self):
+        opened = BookingObject.objects.get(pk=self.object.pk)
+        self.client.get(reverse("short_link", args=[self.object.pk]))
+        opened.name_ru = "Новое имя"
+        opened.save()
+        opened.refresh_from_db()
+        self.assertEqual((opened.name_ru, opened.qr_visits), ("Новое имя", 1))
+
     def test_owner_is_warned_about_overlapping_dates(self):
         day = timezone.localdate() + timedelta(days=10)
         stay = lambda start, end, **extra: BookingRequest.objects.create(  # noqa: E731
