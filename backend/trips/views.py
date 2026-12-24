@@ -122,6 +122,6 @@ def route_gpx(request, pk):
             "ele": stop.place.elevation_m, "name": stop.place.get_name(language),
             "desc": f"{_('День')} {stop.day}" + (f" · {stop.note}" if stop.note else ""),
         }
-        for stop in route.stops.select_related("place").filter(place__moderation_status="published")
+        for stop in route.stops.open().select_related("place")
     ]
     return gpx_response(build_gpx(route.get_name(language), points, road_track(points)), f"route-{route.pk}")

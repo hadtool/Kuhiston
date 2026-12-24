@@ -2,6 +2,7 @@ from django.conf import settings
 from django.core.validators import MinValueValidator
 from django.db import models
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from kuhiston.geo import haversine_km
@@ -211,6 +212,18 @@ class BookingRequest(models.Model):
         ordering = ["-created_at"]
         verbose_name = "заявка на бронирование"
         verbose_name_plural = "заявки на бронирование"
+
+    def change_status(self, status, *, allowed_from):
+        """Меняет статус, только если за это время его не поменял другой человек."""
+        changed = BookingRequest.objects.filter(pk=self.pk, status__in=allowed_from).update(
+            status=status, updated_at=timezone.now(),
+        )
+        self.refresh_from_db(fields=["status", "updated_at"])
+        return bool(changed)
+
+    @property
+    def reply_language(self):
+        return self.tourist.language if self.tourist else settings.LANGUAGE_CODE
 
     def __str__(self):
         return f"{self.booking_object} — {self.tourist_name} ({self.get_status_display()})"

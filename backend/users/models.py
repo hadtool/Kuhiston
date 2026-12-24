@@ -1,5 +1,7 @@
+from django.conf import settings
 from django.contrib.auth.models import AbstractUser
 from django.db import models
+from django.utils.translation import get_language
 
 
 class User(AbstractUser):
@@ -21,10 +23,20 @@ class User(AbstractUser):
         default=Role.TOURIST,
         verbose_name="роль",
     )
+    language = models.CharField(
+        max_length=5, choices=settings.LANGUAGES, default=settings.LANGUAGE_CODE, verbose_name="язык писем",
+    )
 
     class Meta:
         verbose_name = "пользователь"
         verbose_name_plural = "пользователи"
+
+    def remember_language(self):
+        """Письма приходят на том языке, на котором человек пользуется сайтом."""
+        language = get_language()
+        if language in dict(settings.LANGUAGES) and language != self.language:
+            self.language = language
+            self.save(update_fields=["language"])
 
     def is_volunteer(self):
         return self.role == self.Role.VOLUNTEER

@@ -18,7 +18,9 @@ def signup(request):
     next_url = _next_url(request)
     form = TouristSignupForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        login(request, form.save())
+        user = form.save()
+        user.remember_language()
+        login(request, user)
         return redirect(next_url or "home")
     return render(request, "registration/signup.html", {"form": form, "next": next_url})
 
@@ -27,6 +29,7 @@ def login_view(request):
     next_url = _next_url(request)
     form = LimitedAuthenticationForm(request, data=request.POST or None)
     if request.method == "POST" and form.is_valid():
+        form.get_user().remember_language()
         login(request, form.get_user())
         return redirect(next_url or "home")
     return render(request, "registration/login.html", {"form": form, "next": next_url})

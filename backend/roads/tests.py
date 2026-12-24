@@ -48,6 +48,12 @@ class RoadTests(TestCase):
         self.report(comment="дурак строил")
         self.assertNotContains(self.client.get("/roads/"), "дурак строил")
 
+    def test_new_edit_does_not_undo_the_moderator(self):
+        self.report()
+        RoadReport.objects.update(is_hidden=True)
+        self.report(comment="Всё хорошо")
+        self.assertTrue(RoadReport.objects.get().is_hidden)
+
     def test_closed_country_is_invisible(self):
         Country.objects.update(is_active=False)
         self.assertNotContains(self.client.get("/roads/"), self.segment.name_ru)

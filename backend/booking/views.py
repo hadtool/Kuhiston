@@ -1,8 +1,12 @@
+from datetime import timedelta
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import redirect_to_login
+from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse
+from django.urls import reverse, translate_url
+from django.utils import timezone
 from django.utils.translation import get_language
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
@@ -12,9 +16,10 @@ from users.models import User
 
 from .forms import BookingObjectForm, BookingRequestForm
 from .models import BookingCategory, BookingObject, BookingRequest
-from .notify import notify_owner
+from .notify import notify_owner, notify_tourist
 
 MAX_WAITING = 10
+REPEAT_WINDOW = timedelta(minutes=10)  # та же заявка за это время — повтор из-за плохой связи
 
 
 def object_list(request):
@@ -42,10 +47,21 @@ def object_detail(request, pk):
         return redirect_to_login(request.path, "users:login")
     form = BookingRequestForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        request_obj = form.save(commit=False)
-        request_obj.booking_object = obj
-        request_obj.tourist = request.user
-        request_obj.save()
+        request.user.remember_language()
+        with transaction.atomic():
+            User.objects.select_for_update().get(pk=request.user.pk)  # два нажатия подряд ждут друг друга
+            repeated = BookingRequest.objects.filter(
+                booking_object=obj, tourist=request.user, status=BookingRequest.Status.NEW,
+                created_at__gte=timezone.now() - REPEAT_WINDOW, **form.cleaned_data,
+            ).exists()
+            if not repeated:
+                request_obj = form.save(commit=False)
+                request_obj.booking_object = obj
+                request_obj.tourist = request.user
+                request_obj.save()
+        if repeated:
+            messages.info(request, _("Эта заявка уже отправлена. Владелец её видит."))
+            return redirect("booking:my_requests")
         notify_owner(request_obj, request.build_absolute_uri(reverse("booking:my_panel")))
         messages.success(request, _("Заявка отправлена! Владелец свяжется с вами."))
         return redirect("booking:my_requests")
@@ -69,9 +85,7 @@ def my_requests(request):
 def cancel_request(request, pk):
     """Отмена своей заявки туристом."""
     req_obj = get_object_or_404(BookingRequest, pk=pk, tourist=request.user)
-    if req_obj.status in {BookingRequest.Status.NEW, BookingRequest.Status.CONFIRMED}:
-        req_obj.status = BookingRequest.Status.CANCELLED
-        req_obj.save(update_fields=["status", "updated_at"])
+    if req_obj.change_status(BookingRequest.Status.CANCELLED, allowed_from=[BookingRequest.Status.NEW, BookingRequest.Status.CONFIRMED]):
         messages.success(request, _("Заявка отменена."))
     return redirect("booking:my_requests")
 
@@ -80,8 +94,8 @@ def object_add(request):
     """Владелец сам добавляет жильё, услуги гида или машину. Гостю показываем условия."""
     form = None
     if request.user.is_authenticated:
-        waiting = request.user.owned_booking_objects.exclude(
-            moderation_status=BookingObject.ModerationStatus.PUBLISHED,
+        waiting = request.user.owned_booking_objects.filter(
+            moderation_status=BookingObject.ModerationStatus.PENDING,
         ).count()
         if waiting >= MAX_WAITING:
             messages.warning(request, _("У вас уже много объявлений на проверке. Дождитесь ответа."))
@@ -89,6 +103,7 @@ def object_add(request):
         form = BookingObjectForm(request.POST or None, request.FILES or None, language=get_language())
         if request.method == "POST" and form.is_valid():
             form.save(request.user)
+            request.user.remember_language()
             if request.user.role == User.Role.TOURIST:
                 request.user.role = User.Role.PLACE_OWNER
                 request.user.save(update_fields=["role"])
@@ -138,8 +153,7 @@ def set_status(request, pk, status):
         booking_object__owner=request.user,
     )
     # Отменённую туристом заявку подтвердить уже нельзя.
-    if status in {"confirmed", "rejected"} and req_obj.status == BookingRequest.Status.NEW:
-        req_obj.status = status
-        req_obj.save(update_fields=["status", "updated_at"])
+    if status in {"confirmed", "rejected"} and req_obj.change_status(status, allowed_from=[BookingRequest.Status.NEW]):
+        notify_tourist(req_obj, request.build_absolute_uri(translate_url(reverse("booking:my_requests"), req_obj.reply_language)))
         messages.success(request, _("Заявка: %s.") % req_obj.get_status_display().lower())
     return redirect("booking:my_panel")

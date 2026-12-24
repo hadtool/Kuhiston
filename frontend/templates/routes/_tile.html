@@ -4,6 +4,6 @@
   <div class="place-tile__body">
     <h3>{{ route|get_name:LANGUAGE_CODE }}</h3>
     <p>{{ route|get_description:LANGUAGE_CODE|truncatechars:130 }}</p>
-    <div class="place-tile__facts"><span>{% trans "Дней" %}: {{ route.duration_days }}</span><span>{% trans "Мест" %}: {{ route.visible_stops }}</span></div>
+    <div class="place-tile__facts"><span>{% trans "Дней" %}: {{ route.duration_days }}</span><span>{% trans "Мест" %}: {{ route.open_stops|length }}</span></div>
   </div>
 </a>

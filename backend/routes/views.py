@@ -2,7 +2,7 @@
 
 from itertools import groupby
 
-from django.db.models import Count, Prefetch, Q
+from django.db.models import Prefetch
 from django.shortcuts import get_object_or_404, render
 
 from places.models import Place
@@ -11,16 +11,8 @@ from .models import Route, RouteStop
 
 
 def published_routes():
-    visible = Q(stops__place__moderation_status=Place.ModerationStatus.PUBLISHED)
-    stops = RouteStop.objects.filter(
-        place__moderation_status=Place.ModerationStatus.PUBLISHED,
-    ).select_related("place__category", "place__region").prefetch_related("place__photos")
-    return (
-        Route.objects.published()
-        .annotate(visible_stops=Count("stops", filter=visible))
-        .filter(visible_stops__gt=0)
-        .prefetch_related(Prefetch("stops", queryset=stops, to_attr="open_stops"))
-    )
+    stops = RouteStop.objects.open().select_related("place__category", "place__region").prefetch_related("place__photos")
+    return Route.objects.published().prefetch_related(Prefetch("stops", queryset=stops, to_attr="open_stops"))
 
 
 def route_list(request):

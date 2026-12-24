@@ -261,6 +261,21 @@ class RoutePageTests(LanguageTestCase):
         self.assertContains(self.client.get("/en/routes/"), "Pamir")
         self.assertContains(self.client.get("/sitemap.xml"), f"/tg/routes/{self.route.pk}/")
 
+    def test_closed_places_leave_no_trace_anywhere(self):
+        """Страница, API и GPX показывают одни и те же остановки."""
+        def everywhere():
+            return "".join(self.client.get(url).content.decode() for url in (
+                f"/routes/{self.route.pk}/", f"/api/routes/{self.route.pk}/", f"/api/routes/{self.route.pk}/gpx/",
+            ))
+        with mock.patch.object(routing, "_get_json", side_effect=OSError):
+            text = everywhere()
+            self.assertIn("Озеро</name>", text)  # GPX действительно открылся
+            self.assertNotIn("Секрет", text)
+            self.assertEqual(self.client.get("/api/routes/").json()[0]["stops_count"], 1)
+            Country.objects.update(is_active=False)
+            self.assertEqual(self.client.get("/api/routes/").json(), [])
+            self.assertEqual(self.client.get(f"/api/routes/{self.route.pk}/gpx/").status_code, 404)
+
     def test_structured_data_cannot_break_out_of_the_script(self):
         page = self.client.get(f"/en/routes/{self.route.pk}/").content.decode()
         block = re.search(r'<script type="application/ld\+json">(.*?)</script>', page, re.S)[1]

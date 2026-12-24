@@ -1283,3 +1283,24 @@ msgstr "Other regions"
 
 msgid "По областям"
 msgstr "By region"
+
+msgid "Владелец подтвердил вашу заявку. Договоритесь с ним о деталях."
+msgstr "The owner confirmed your request. Contact them to arrange the details."
+
+msgid "Владелец не сможет вас принять. Посмотрите другие предложения рядом."
+msgstr "The owner cannot host you this time. Take a look at other listings nearby."
+
+msgid "Ваши заявки:"
+msgstr "Your requests:"
+
+msgid "Укажите телефон, email или имя в Telegram, например @ivan."
+msgstr "Enter a phone number, an email or a Telegram name such as @ivan."
+
+msgid "Укажите дату заезда."
+msgstr "Enter the arrival date."
+
+msgid "Телефон, email или Telegram"
+msgstr "Phone, email or Telegram"
+
+msgid "Эта заявка уже отправлена. Владелец её видит."
+msgstr "This request has already been sent. The owner can see it."

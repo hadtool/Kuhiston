@@ -7,6 +7,7 @@ from django.urls import reverse
 from django.utils import timezone, translation
 
 from kuhiston.testing import make_place
+from places.models import Country
 from users.models import User
 
 from .models import BookingCategory, BookingObject, BookingRequest
@@ -51,6 +52,48 @@ class BookingTests(TestCase):
         for check_in, check_out in [(today - timedelta(1), today), (today + timedelta(3), today + timedelta(1))]:
             self.client.post(self.url, {**self.data, "check_in": check_in, "check_out": check_out})
         self.assertFalse(BookingRequest.objects.exists())
+
+    def test_checkout_needs_checkin(self):
+        self.client.force_login(self.tourist)
+        self.client.post(self.url, {**self.data, "check_out": timezone.localdate() + timedelta(2)})
+        self.assertFalse(BookingRequest.objects.exists())
+
+    def test_contact_must_be_reachable(self):
+        self.client.force_login(self.tourist)
+        for bad in ("позвоните мне", "12", "guest@", "@ab"):
+            self.client.post(self.url, {**self.data, "tourist_contact": bad})
+        self.assertFalse(BookingRequest.objects.exists())
+        for good in ("+49 (151) 000-00-00", "a@example.com", "@traveller"):
+            self.client.post(self.url, {**self.data, "tourist_contact": good})
+        self.assertEqual(BookingRequest.objects.count(), 3)
+
+    def test_same_request_sent_twice_is_one_request(self):
+        self.client.force_login(self.tourist)
+        self.client.post(self.url, self.data)
+        self.assertRedirects(self.client.post(self.url, self.data), reverse("booking:my_requests"))
+        self.assertEqual(BookingRequest.objects.count(), 1)
+        self.client.post(self.url, {**self.data, "notes": "Нас трое"})
+        self.assertEqual(BookingRequest.objects.count(), 2)
+
+    def test_tourist_gets_the_answer_in_their_language(self):
+        self.addCleanup(translation.deactivate)
+        self.object.phone = "+992 900 00 00 00"
+        self.object.save()
+        self.client.force_login(self.tourist)
+        self.client.post("/en" + self.url, self.data)
+        self.client.force_login(self.owner)
+        self.client.post(reverse("booking:set_status", args=[BookingRequest.objects.get().pk, "confirmed"]))
+        letter = mail.outbox[-1]
+        self.assertEqual(letter.to, ["guest@example.com"])
+        for text in ("House", "confirmed your request", "+992 900", "/en/booking/"):
+            self.assertIn(text, letter.body)
+
+    def test_late_answer_does_not_overwrite_a_cancellation(self):
+        request = self.request()
+        stale = BookingRequest.objects.get(pk=request.pk)  # владелец открыл страницу до отмены
+        self.assertTrue(request.change_status("cancelled", allowed_from=["new"]))
+        self.assertFalse(stale.change_status("confirmed", allowed_from=["new"]))
+        self.assertEqual(stale.status, "cancelled")
 
     def test_only_owner_changes_status_and_only_by_post(self):
         request = self.request()
@@ -145,6 +188,33 @@ class OwnerListingTests(TestCase):
                 self.assertEqual(self.add(**extra).status_code, 200)
         self.assertFalse(BookingObject.objects.exists())
 
+    def test_rejected_listings_do_not_block_new_ones(self):
+        for _ in range(10):
+            self.add()
+        self.add(name="Одиннадцатое")
+        self.assertEqual(BookingObject.objects.count(), 10)
+        BookingObject.objects.update(moderation_status="rejected")
+        self.add(name="Одиннадцатое")
+        self.assertEqual(BookingObject.objects.count(), 11)
+
+    def test_owner_near_the_border_chooses_the_country(self):
+        Country.objects.create(
+            code="uz", name_ru="Узбекистан", name_en="Uzbekistan", name_tg="Ӯзбекистон", currency_ru="сум", currency_en="UZS",
+            currency_tg="сӯм", emergency_phone="112", ambulance_phone="103", police_phone="102", fire_phone="101",
+            phone_prefix="+998", is_active=True,
+        )
+        across = make_place("За границей", 38.9, 68.8, region="uz-x", country="uz")
+        tajikistan = self.near.region.country
+        self.assertContains(self.client.get(self.url), "Зарегистрироваться")
+        self.add(phone="900000000")
+        self.assertFalse(BookingObject.objects.exists())  # страна не выбрана
+        self.add(phone="900000000", country=across.region.country.pk)
+        self.add(phone="900000000", country=tajikistan.pk)
+        self.assertEqual(
+            [(o.region, o.phone[:4]) for o in BookingObject.objects.order_by("pk")],
+            [(across.region, "+998"), (self.near.region, "+992")],
+        )
+
     def test_strangers_cannot_edit_or_hide(self):
         self.add()
         obj = BookingObject.objects.get()
@@ -161,6 +231,6 @@ class OwnerListingTests(TestCase):
         self.assertEqual(mail.outbox[0].to, ["host@example.com"])
         self.assertIn("+49 151 0000000", mail.outbox[0].body)
         with mock.patch("booking.notify.send_mail", side_effect=OSError), self.assertLogs("booking.notify", "ERROR"):
-            self.client.post(url, guest)
+            self.client.post(url, {**guest, "notes": "Ещё вопрос"})
         self.assertEqual(BookingRequest.objects.count(), 2)
         self.assertContains(self.client.get(reverse("booking:my_panel")), "https://wa.me/491510000000")

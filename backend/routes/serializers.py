@@ -53,7 +53,7 @@ class RouteDetailSerializer(RouteListSerializer):
         fields = RouteListSerializer.Meta.fields + ["days"]
 
     def get_days(self, obj):
-        stops = obj.stops.select_related("place", "place__category").order_by("day", "order")
+        stops = obj.stops.open().select_related("place", "place__category").order_by("day", "order")
         grouped = {}
         for stop in stops:
             grouped.setdefault(stop.day, []).append(RouteStopSerializer(stop, context=self.context).data)

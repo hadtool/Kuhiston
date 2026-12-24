@@ -7,9 +7,10 @@ from places.models import Place, Region
 
 class RouteQuerySet(models.QuerySet):
     def published(self):
-        """Проверенные маршруты открытых стран. Маршрут без региона считаем открытым."""
+        """Проверенные маршруты, в которых есть хотя бы одно открытое место."""
         return self.filter(moderation_status=Route.ModerationStatus.PUBLISHED).filter(
             models.Q(region=None) | models.Q(region__country__is_active=True),
+            models.Exists(RouteStop.objects.open().filter(route=models.OuterRef("pk"))),
         )
 
 
@@ -65,7 +66,7 @@ class Route(models.Model):
 
     @property
     def stops_count(self):
-        return self.stops.count()
+        return self.stops.open().count()
 
     @property
     def total_km(self):
@@ -79,6 +80,14 @@ class Route(models.Model):
         return round(total, 1)
 
 
+class RouteStopQuerySet(models.QuerySet):
+    def open(self):
+        """Остановки, которые можно показывать: место проверено, страна открыта."""
+        return self.filter(
+            place__moderation_status=Place.ModerationStatus.PUBLISHED, place__region__country__is_active=True,
+        )
+
+
 class RouteStop(models.Model):
     """Точка маршрута: место + день + порядок + примерный тайминг."""
 
@@ -88,6 +97,8 @@ class RouteStop(models.Model):
     order = models.PositiveIntegerField("Порядок в дне", default=0)
     minutes = models.PositiveIntegerField("Время (минуты)", blank=True, null=True)
     note = models.CharField("Заметка", max_length=255, blank=True)
+
+    objects = RouteStopQuerySet.as_manager()
 
     class Meta:
         verbose_name = "Точка маршрута"
