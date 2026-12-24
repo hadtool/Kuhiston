@@ -47,6 +47,9 @@ class GuestReviewAdmin(admin.ModelAdmin):
     list_select_related = ["request__booking_object"]
     readonly_fields = ["request", "created_at"]
 
+    def has_add_permission(self, request):
+        return False  # отзыв пишет гость, модератор только скрывает
+
 
 class BookingRequestInline(admin.TabularInline):
     model = BookingRequest

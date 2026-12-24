@@ -18,18 +18,25 @@ class PlaceCategorySerializer(serializers.ModelSerializer):
 
 class PlacePhotoSerializer(serializers.ModelSerializer):
     url = serializers.SerializerMethodField()
+    thumb_url = serializers.SerializerMethodField()
     caption = serializers.SerializerMethodField()
     credit = serializers.CharField(read_only=True)
 
     class Meta:
         model = PlacePhoto
-        fields = ["id", "url", "caption", "credit", "sort_order"]
+        fields = ["id", "url", "thumb_url", "caption", "credit", "sort_order"]
 
     def get_url(self, obj):
         request = self.context.get("request")
         if obj.image and obj.image.name:
             return request.build_absolute_uri(obj.image.url) if request else obj.image.url
         return None
+
+    def get_thumb_url(self, obj):
+        request = self.context.get("request")
+        if not obj.thumb:
+            return None
+        return request.build_absolute_uri(obj.thumb.url) if request else obj.thumb.url
 
     def get_caption(self, obj):
         lang = self.context["language"]

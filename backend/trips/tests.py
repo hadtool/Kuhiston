@@ -99,6 +99,8 @@ class PlanApiTests(TestCase):
         plan = self.plan(days=10, must=self.high.pk)
         codes = {w["code"] for w in plan["warnings"]}
         self.assertLessEqual({"permit", "border", "long_drive", "altitude"}, codes)
+        visit = next(e for d in self.plan(days=1)["days"] for e in d["events"] if e["kind"] == "visit")
+        self.assertIn(visit["name"], visit["local_names"])
         self.assertFalse({"permit", "border"} & {w["code"] for w in self.plan(days=1)["warnings"]})
         type(self.near).objects.filter(pk=self.near.pk).update(near_border=True)
         self.assertIn("border", {w["code"] for w in self.plan(days=1)["warnings"]})

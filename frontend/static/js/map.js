@@ -12,6 +12,19 @@
   const apiKey = page.dataset.maptilerKey || "";
   const number = new Intl.NumberFormat(lang, { maximumFractionDigits: 1 });
   const TERRAIN = "maptiler-terrain";
+  const OFFLINE = "kuh.offline.v1.";
+
+  function savedRegions() {
+    const saved = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!key.startsWith(OFFLINE)) continue;
+      try {
+        saved.push(JSON.parse(localStorage.getItem(key)));
+      } catch { /* повреждённая запись */ }
+    }
+    return saved;
+  }
 
   if (!apiKey) return; // в шаблоне показана заметка со ссылкой на список мест
   const sdk = window.maptilersdk;
@@ -26,7 +39,11 @@
     return notice;
   }
   if (!sdk) { // SDK не загрузился: нет сети и карту ещё не открывали
-    showNotice(T.request_error);
+    const places = savedRegions().flatMap((b) => b.places);
+    const notice = showNotice(T.request_error);
+    if (places.length) {
+      notice.insertAdjacentHTML("beforeend", `<h2>${esc(T.offline_saved_places)}</h2><ul class="list">${places.map((p) => `<li><a href="${esc(p.url)}">${esc(p.name)}</a></li>`).join("")}</ul>`);
+    }
     return;
   }
 
@@ -454,56 +471,25 @@
   searchInput.addEventListener("blur", closeSearch);
 
   /* ---------- офлайн-регионы ---------- */
-  const OFFLINE = "kuh.offline.v1.";
-  const PAGES_CACHE = "kuh-pages-v1";
-  const DATA_CACHE = "kuh-data-v1";
-
-  function savedRegions() {
-    const saved = [];
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (!key.startsWith(OFFLINE)) continue;
-      try {
-        saved.push(JSON.parse(localStorage.getItem(key)));
-      } catch { /* повреждённая запись */ }
-    }
-    return saved;
-  }
-
   /* Сохраняем данные, страницы мест и фото региона. Карту отдельно не выкачиваем:
-     условия MapTiler это запрещают, но просмотренные участки остаются в кэше сами. */
+     условия MapTiler это запрещают, но просмотренные участки остаются в кэше сами.
+     Возвращает число недокачанных файлов. */
   async function saveRegion(id) {
     const bundle = await Kuh.getJson(Kuh.url(`/api/offline/regions/${id}/`));
-    localStorage.setItem(OFFLINE + bundle.region.code, JSON.stringify(bundle));
-    if (!("caches" in window)) return;
-    const pages = await caches.open(PAGES_CACHE);
-    const data = await caches.open(DATA_CACHE);
-    // Без cookies, чтобы в сохранённые страницы не попало имя пользователя.
-    const options = { credentials: "omit", headers: { "Accept-Language": lang } };
-    const put = async (cache, url) => {
-      const response = await fetch(url, options);
-      if (response.ok) await cache.put(new URL(url, location.origin).pathname, response);
-    };
-    for (const place of bundle.places) {
-      await Promise.allSettled([
-        put(pages, place.url),
-        put(data, Kuh.url(`/api/places/${place.id}/`)),
-        ...place.photos.map((photo) => put(data, new URL(photo.url, location.origin).pathname)),
-      ]);
-    }
+    const files = bundle.places.flatMap(Kuh.placeFiles);
+    const remember = (missing) => localStorage.setItem(OFFLINE + bundle.region.code, JSON.stringify({ ...bundle, missing }));
+    remember(files.length); // вкладку могут закрыть посреди скачивания
+    const missing = "caches" in window ? await Kuh.saveFiles(files) : files.length;
+    remember(missing);
+    return missing;
   }
 
   async function removeRegion(code) {
     const bundle = savedRegions().find((b) => b.region.code === code);
     localStorage.removeItem(OFFLINE + code);
     if (!bundle || !("caches" in window)) return;
-    const pages = await caches.open(PAGES_CACHE);
-    const data = await caches.open(DATA_CACHE);
-    for (const place of bundle.places) {
-      await pages.delete(Kuh.url(`/places/${place.id}/`));
-      await data.delete(Kuh.url(`/api/places/${place.id}/`));
-      for (const photo of place.photos) await data.delete(new URL(photo.url, location.origin).pathname);
-    }
+    const cache = await caches.open(Kuh.SAVED_CACHE);
+    await Promise.all(bundle.places.flatMap(Kuh.placeFiles).map((path) => cache.delete(path)));
   }
 
   async function openOffline() {
@@ -517,9 +503,10 @@
     }
     if (state.panel !== "offline") return;
     el("offline-list").innerHTML = regions.length ? regions.map((r) => {
-      const has = saved.some((b) => b.region.code === r.code);
-      return `<li><span>${esc(r.name)}<br><small>${esc(T.offline_places)}: ${r.places_count}</small></span>
-        <button type="button" class="btn small ${has ? "ghost" : "ochre"}" data-region="${r.id}" data-code="${esc(r.code)}" data-saved="${has ? 1 : ""}">${esc(has ? T.offline_remove : T.offline_download)}</button></li>`;
+      const copy = saved.find((b) => b.region.code === r.code);
+      const has = copy && !copy.missing;
+      return `<li><span>${esc(r.name)}<br><small>${esc(T.offline_places)}: ${r.places_count}</small>${copy?.missing ? `<br><small class="t-warn">${esc(T.offline_missing.replace("%s", copy.missing))}</small>` : ""}</span>
+        <button type="button" class="btn small ${has ? "ghost" : "ochre"}" data-region="${r.id}" data-code="${esc(r.code)}" data-saved="${has ? 1 : ""}">${esc(has ? T.offline_remove : copy ? T.offline_retry : T.offline_download)}</button></li>`;
     }).join("") : `<li class="muted">${esc(T.offline_empty)}</li>`;
     el("offline-list").addEventListener("click", async (event) => {
       const button = event.target.closest("[data-region]");
@@ -530,8 +517,8 @@
           await removeRegion(button.dataset.code);
         } else {
           button.textContent = T.offline_downloading;
-          await saveRegion(button.dataset.region);
-          Kuh.toast(T.offline_saved_ok);
+          const missing = await saveRegion(button.dataset.region);
+          Kuh.toast(missing ? T.offline_missing.replace("%s", missing) : T.offline_saved_ok);
         }
       } catch (error) {
         console.error("offline:", error);

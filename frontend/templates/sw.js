@@ -10,12 +10,13 @@ const SHELL = `kuh-shell-${VERSION}`;
 const PAGES_CACHE = "kuh-pages-v1";
 const DATA_CACHE = "kuh-data-v1";
 const MAP_CACHE = "kuh-map-v1";
-const KEEP = new Set([SHELL, PAGES_CACHE, DATA_CACHE, MAP_CACHE]);
+const SAVED_CACHE = "kuh-saved-v1"; // скачанное кнопкой: обновляет app.js, выход из аккаунта его не трогает
+const KEEP = new Set([SHELL, PAGES_CACHE, DATA_CACHE, MAP_CACHE, SAVED_CACHE]);
 const MAX_MAP_ENTRIES = 1500;
 const NETWORK_TIMEOUT = 5000;
 
 // Только общедоступные страницы: кабинеты, заявки и формы в кэш не попадают.
-const PUBLIC_PAGE = /^\/([a-z]{2}\/)?((places|routes)\/(\d+\/)?|plan\/|roads\/|me\/|sos\/|offline\/)?$/;
+const PUBLIC_PAGE = /^\/([a-z]{2}\/)?((places|routes)\/(\d+\/)?|plan\/|roads\/|before\/|me\/|sos\/|offline\/)?$/;
 const PUBLIC_API = /^(\/[a-z]{2})?\/api\/(places\/(\d+\/(weather\/)?)?|categories\/|routes\/(\d+\/)?|offline\/regions\/)$/;
 
 self.addEventListener("install", (event) => {
@@ -51,25 +52,29 @@ function withTimeout(promise) {
   ]);
 }
 
-/* Сначала сеть, при неудаче — сохранённая копия. */
+/* Сначала сеть; обрыв, ошибка сервера или долгое ожидание — сохранённая копия. */
 async function networkFirst(request, cacheName, key) {
   const cache = await caches.open(cacheName);
-  const network = fetch(request).then((response) => {
-    if (response.ok && !response.redirected) cache.put(key, response.clone());
+  const network = fetch(request).then(async (response) => {
+    if (response.ok && !response.redirected) {
+      const copy = response.clone();
+      await response.clone().arrayBuffer(); // дочитываем: на плохой связи ответ обрывается посередине
+      cache.put(key, copy).catch(() => {});
+    }
     return response;
   });
+  const saved = async () => (await cache.match(key)) || caches.match(key);
   try {
-    return await withTimeout(network);
+    const response = await withTimeout(network);
+    return response.status < 500 ? response : (await saved()) || response;
   } catch (error) {
-    const cached = await cache.match(key);
-    if (cached) return cached;
-    return network; // копии нет — ждём сеть до конца, даже если она медленная
+    return (await saved()) || network; // копии нет — ждём сеть до конца, даже если она медленная
   }
 }
 
 async function cacheFirst(request, cacheName, key) {
   const cache = await caches.open(cacheName);
-  const cached = await cache.match(key);
+  const cached = (await cache.match(key)) || (await caches.match(key));
   if (cached) return cached;
   const response = await fetch(request);
   if (response.ok) cache.put(key, response.clone());

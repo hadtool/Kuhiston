@@ -175,6 +175,14 @@ td form { display: inline; }
 .phrases td:first-child { color: var(--muted); }
 .phrases td:last-child { font-weight: 600; }
 
+/* Карточка водителю: читается с вытянутой руки. */
+.driver-card { width: min(560px, calc(100vw - 32px)); max-height: 88vh; border: 0; border-radius: var(--radius); padding: 22px; color: var(--ink); background: var(--white); }
+.driver-card::backdrop { background: rgb(26 39 64 / 0.6); }
+.driver-card ol { margin: 0 0 18px; padding-left: 30px; font-size: 1.5rem; line-height: 1.25; }
+.driver-card li { margin-bottom: 16px; }
+.driver-card li span { display: block; font-size: 1.15rem; }
+.driver-card li small { display: block; font-size: 0.95rem; color: var(--muted); }
+
 @media print {
   #site-header, .tabbar, .site-footer, .actions, .plan-form, .plan-tools, .t-tools, .plan-map { display: none; }
   .plan-layout { display: block; }

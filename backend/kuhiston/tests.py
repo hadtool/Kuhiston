@@ -182,7 +182,7 @@ class PwaTests(TestCase):
 
     def test_private_pages_are_never_cached(self):
         pattern = re.search(r"PUBLIC_PAGE = /(.+)/;", self.worker()).group(1).replace(r"\/", "/")
-        for url in ["/", "/places/", "/places/7/", "/plan/", "/sos/", "/me/"]:
+        for url in ["/", "/places/", "/places/7/", "/plan/", "/sos/", "/me/", "/before/", "/en/before/"]:
             self.assertRegex(url, pattern)
         for url in ["/booking/my/", "/booking/mine/", "/admin/", "/users/login/", "/volunteer/places/add/"]:
             self.assertNotRegex(url, pattern)

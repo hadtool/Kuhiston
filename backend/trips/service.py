@@ -194,6 +194,12 @@ def _warnings(params, places, days, roads):
     return warnings
 
 
+def _local_names(place, country):
+    """Название для водителя: на местном языке и на русском."""
+    names = [place.name_tg if country.code == "tj" else "", place.name_ru]
+    return list(dict.fromkeys(filter(None, names)))
+
+
 def _altitude_warning(previous, current):
     if current is None:
         return False
@@ -274,6 +280,7 @@ def make_plan(params, language):
             else:
                 item.update({
                     "place_id": target.pk,
+                    "local_names": _local_names(target, params.country),
                     "url": target.get_absolute_url(),
                     "category": target.category.get_name(language),
                     "category_code": target.category.code,

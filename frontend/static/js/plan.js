@@ -100,13 +100,10 @@
       render();
     } catch (error) {
       if (id !== requestId) return;
-      const saved = error.status ? null : savedPlan.get(); // без status — сеть, а не отказ сервера
-      if (saved) {
-        plan = saved.plan;
-        savedNote = T.saved_plan;
-        applyQuery(new URLSearchParams(saved.query));
-        history.replaceState(null, "", url(location.pathname));
-        render();
+      // Отказ сервера по делу (4xx) показываем как есть; обрыв и поломка сервера — повод достать копию.
+      const broken = !error.status || error.status >= 500;
+      if (broken && savedPlan.get()) {
+        showSaved(T.saved_plan);
         return;
       }
       plan = null;
@@ -118,6 +115,63 @@
         result.removeAttribute("aria-busy");
       }
     }
+  }
+
+  function showSaved(note) {
+    const saved = savedPlan.get();
+    plan = saved.plan;
+    savedNote = note;
+    applyQuery(new URLSearchParams(saved.query));
+    history.replaceState(null, "", url(location.pathname));
+    render();
+  }
+
+  /* ---------- в дорогу: файлы и карточка водителю ---------- */
+  const visitsOf = (day) => day.events.filter((e) => e.kind === "visit");
+
+  async function saveTrip(button) {
+    button.disabled = true;
+    Kuh.toast(T.saving);
+    try {
+      const places = await Promise.allSettled(plan.order.map((id) => Kuh.getJson(Kuh.url(`/api/places/${id}/`))));
+      const files = places.filter((p) => p.status === "fulfilled").flatMap((p) => Kuh.placeFiles(p.value));
+      const lost = places.filter((p) => p.status === "rejected").length;
+      const missing = lost + await Kuh.saveFiles([...files, ...["/sos/", "/before/", "/plan/", "/roads/"].map(Kuh.url)]);
+      Kuh.toast(missing ? T.missing.replace("%s", missing) : T.trip_saved);
+    } catch (error) {
+      Kuh.toast(error.name === "QuotaExceededError" ? T.storage_full : T.error);
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  /* Сервер кладёт в GPX линию дороги; без связи отдаём хотя бы точки — навигатор проложит путь сам. */
+  function localGpx() {
+    const points = plan.days.flatMap(visitsOf).map((e) => `<wpt lat="${e.lat}" lon="${e.lng}"><name>${esc(e.name)}</name></wpt>`);
+    const file = new Blob([`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Kuhiston" xmlns="http://www.topografix.com/GPX/1/1">${points.join("")}</gpx>`], { type: "application/gpx+xml" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(file);
+    link.download = "trip.gpx";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+  }
+
+  /* Водитель может не знать языка туриста: названия на местном и на русском, крупно. */
+  function openDriverCard(day) {
+    const stops = visitsOf(day).map((e) => ({ names: e.local_names || [e.name], at: `${e.lat.toFixed(5)}, ${e.lng.toFixed(5)}` }));
+    const dialog = document.createElement("dialog");
+    dialog.className = "driver-card";
+    dialog.setAttribute("aria-label", `${T.driver}: ${T.day} ${day.day}`);
+    dialog.innerHTML = `<ol>${stops.map(({ names, at }) => `<li><b>${esc(names[0])}</b>${names[1] ? `<span>${esc(names[1])}</span>` : ""}<small>${at}</small></li>`).join("")}</ol>
+      <div class="actions"><button class="btn" type="button" data-copy>${esc(T.copy)}</button><button class="btn ghost" type="button" data-close>${esc(T.close)}</button></div>`;
+    dialog.querySelector("[data-copy]").addEventListener("click", () => {
+      dialog.close(); // копирование запасным способом не работает из-под окна
+      Kuh.copy(stops.map(({ names, at }, i) => `${i + 1}. ${names.join(" / ")}\nhttps://www.google.com/maps?q=${at.replace(" ", "")}`).join("\n"), T.driver_copied);
+    });
+    dialog.querySelector("[data-close]").addEventListener("click", () => dialog.close());
+    dialog.addEventListener("close", () => dialog.remove());
+    document.body.append(dialog);
+    dialog.showModal();
   }
 
   /* ---------- вывод ---------- */
@@ -249,7 +303,8 @@
       ${profileHtml()}
       <div class="plan-tools">
         <button class="btn" type="button" id="plan-share">${Kuh.icon("share")}${esc(form.dataset.shareLabel)}</button>
-        <a class="btn ghost" href="${esc(url(form.dataset.gpx))}" download>${Kuh.icon("offline")}GPX</a>
+        ${"caches" in window ? `<button class="btn ghost" type="button" id="plan-save">${Kuh.icon("offline")}${esc(T.save_trip)}</button>` : ""}
+        <a class="btn ghost" id="plan-gpx" href="${esc(url(form.dataset.gpx))}" download>${Kuh.icon("offline")}GPX</a>
         <button class="btn ghost" type="button" onclick="print()">${esc(form.dataset.printLabel)}</button>
       </div>
       ${plan.days.map((day) => `
@@ -257,11 +312,18 @@
           <div class="day__head"><h2>${esc(T.day)} ${day.day}</h2>${day.drive_min ? `<span>${duration(day.drive_min)} · ${number.format(Math.round(day.drive_km))} ${T.km}</span>` : ""}</div>
           <ol class="timeline">${day.events.map((event) => eventHtml(event, event.kind === "visit" ? ++counter : 0)).join("")}</ol>
           ${nightHtml(day)}
+          ${visitsOf(day).length ? `<p class="t-tools"><button class="btn small ghost" type="button" data-driver="${day.day}">${esc(T.driver)}<span class="visually-hidden">: ${esc(T.day)} ${day.day}</span></button></p>` : ""}
         </section>`).join("")}
       ${roadsHtml()}
       ${helpersHtml()}`;
     document.getElementById("plan-share").addEventListener("click", () => {
       Kuh.share(`${location.origin}${location.pathname}?${sharedQuery()}`, document.title, T.copied);
+    });
+    document.getElementById("plan-save")?.addEventListener("click", (event) => saveTrip(event.currentTarget));
+    document.getElementById("plan-gpx").addEventListener("click", (event) => {
+      if (navigator.onLine && !savedNote) return;
+      event.preventDefault();
+      localGpx();
     });
     renderMap();
   }
@@ -352,6 +414,8 @@
   }));
 
   result.addEventListener("click", (event) => {
+    const driver = event.target.closest("[data-driver]");
+    if (driver) openDriverCard(plan.days.find((d) => d.day === Number(driver.dataset.driver)));
     const button = event.target.closest("[data-move], [data-remove]");
     if (!button || !plan) return;
     const order = [...plan.order];
@@ -384,4 +448,8 @@
   const query = new URLSearchParams(location.search);
   applyQuery(query);
   if (query.size > 0 || (!navigator.onLine && savedPlan.get())) load();
+  else if (savedPlan.get()) {
+    result.firstElementChild.insertAdjacentHTML("beforeend", `<p><button class="btn ghost" type="button" id="open-saved">${esc(T.open_saved)}</button></p>`);
+    document.getElementById("open-saved").addEventListener("click", () => showSaved(T.saved_opened));
+  }
 })();

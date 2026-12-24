@@ -119,8 +119,9 @@ window.Kuh = (() => {
     return `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
   }
 
-  async function getJson(url) {
-    const response = await fetch(url, { headers: { Accept: "application/json" } });
+  /* timeout: в горах связь часто «есть», но ответа не дождаться. */
+  async function getJson(url, timeout = 25000) {
+    const response = await fetch(url, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout?.(timeout) });
     if (!response.ok) {
       const error = new Error(`HTTP ${response.status}`);
       error.status = response.status;
@@ -143,6 +144,40 @@ window.Kuh = (() => {
       }
       navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, timeout: 20000, maximumAge: 30000 });
     });
+  }
+
+  /* ---------- скачивание в телефон ---------- */
+  const SAVED_CACHE = "kuh-saved-v1"; // то же имя, что в sw.js
+  const pathOf = (address) => new URL(address, location.origin).pathname;
+
+  function placeFiles(place) {
+    const photos = place.photos.flatMap((photo) => [photo.url, photo.thumb_url]).filter(Boolean);
+    return [...new Set([place.url, url(`/api/places/${place.id}/`), ...photos].map(pathOf))];
+  }
+
+  /* Возвращает, сколько файлов скачать не удалось: «сохранено» говорим, только когда сохранено всё. */
+  async function saveFiles(paths) {
+    const cache = await caches.open(SAVED_CACHE);
+    // Без cookies, чтобы в сохранённые страницы не попало имя пользователя.
+    const options = { credentials: "omit", headers: { "Accept-Language": document.documentElement.lang } };
+    const queue = [...new Set(paths)];
+    let missing = 0;
+    async function worker() {
+      while (queue.length) {
+        const path = queue.shift();
+        try {
+          if (path.startsWith("/media/") && await cache.match(path)) continue; // при повторе не качаем фото заново
+          const response = await fetch(path, { ...options, signal: AbortSignal.timeout?.(40000) });
+          if (!response.ok || response.redirected) throw new Error(`HTTP ${response.status}`);
+          await cache.put(path, response);
+        } catch (error) {
+          if (error.name === "QuotaExceededError") throw error;
+          missing += 1;
+        }
+      }
+    }
+    await Promise.all([worker(), worker(), worker(), worker()]);
+    return missing;
   }
 
   /* ---------- сеть и офлайн ---------- */
@@ -178,5 +213,5 @@ window.Kuh = (() => {
 
   syncOnline();
   syncButtons();
-  return { url, favorites, visited, toast, copy, share, escapeHtml, icon, getJson, csrfToken, locate, readJson, syncButtons };
+  return { url, favorites, visited, toast, copy, share, escapeHtml, icon, getJson, csrfToken, locate, readJson, syncButtons, placeFiles, saveFiles, SAVED_CACHE };
 })();

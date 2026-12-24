@@ -1584,3 +1584,37 @@ msgstr "Roads on your route"
 
 msgid "Проехали здесь? Расскажите тем, кто едет следом."
 msgstr "Driven here? Tell those coming after you."
+
+msgid "Нет связи с сервером: показываем ваш последний сохранённый план."
+msgstr "We cannot reach the server, so this is your last saved plan."
+
+msgid "Это сохранённый план. Чтобы обновить дороги и погоду сезона, нажмите «Составить план»."
+msgstr "This is your saved plan. To refresh road and season details, press “Build my trip”."
+
+msgid "Открыть последний план"
+msgstr "Open your last plan"
+
+msgid "Сохранить в телефон"
+msgstr "Save to phone"
+
+msgid "Скачиваем места, фото и памятки…"
+msgstr "Downloading places, photos and guides…"
+
+msgid "Сохранено: места, фото, памятки и SOS откроются без сети. Карта запомнит только просмотренное."
+msgstr "Saved: places, photos, guides and SOS open offline. The map keeps only the areas you have viewed."
+
+#, python-format
+msgid "Не скачалось файлов: %s. Нажмите ещё раз, когда связь станет лучше."
+msgstr "Files not downloaded: %s. Try again when the connection is better."
+
+msgid "Показать водителю"
+msgstr "Show the driver"
+
+msgid "Скопировано: можно отправить водителю"
+msgstr "Copied. You can send it to the driver"
+
+msgid "Докачать"
+msgstr "Finish download"
+
+msgid "Сохранено в телефоне"
+msgstr "Saved on your phone"
