@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Автостоп по Таджикистану: попутные машины" %} — {{ brand_name }}{% endblock %}
+{% block description %}{% trans "Путешественники ищут попутку, водители предлагают место. Номер машины и разговор открываются, когда согласились оба." %}{% endblock %}
+{% block content %}
+<h1 class="page-title">{% trans "Автостоп" %}</h1>
+<p class="page-meta">{% trans "Путешественники ищут попутку, водители предлагают место. Номер машины и разговор открываются, когда согласились оба." %}</p>
+<div class="actions">
+  <a class="btn ochre" href="{% url 'hitch:add' 'need' %}">{% trans "Ищу машину" %}</a>
+  <a class="btn" href="{% url 'hitch:add' 'offer' %}"><svg class="icon" aria-hidden="true"><use href="#i-car"/></svg>{% trans "Могу подвезти" %}</a>
+  {% if user.is_authenticated %}<a class="btn ghost" href="{% url 'hitch:mine' %}">{% trans "Мои поездки" %}{% if waiting %} ({{ waiting }}){% endif %}</a>{% endif %}
+</div>
+{% include "hitch/_rules.html" %}
+{% if user.is_authenticated %}
+<form class="filters hitch-filters" method="get">
+  <div><label class="visually-hidden" for="{{ form.start.id_for_label }}">{{ form.start.label }}</label>{{ form.start }}</div>
+  <div><label class="visually-hidden" for="{{ form.finish.id_for_label }}">{{ form.finish.label }}</label>{{ form.finish }}</div>
+  <button class="btn" type="submit">{% trans "Показать попутных" %}</button>
+</form>
+<h2 class="section-title">{% trans "Водители предлагают место" %}</h2>
+{% if offers %}<div class="grid">{% for post in offers %}
+<article class="card">
+  <span class="badge season">{% trans "Мест:" %} {{ post.free_seats }}</span> <span class="badge">{{ post.get_money_display }}</span>
+  <h3>{{ post.title }}</h3>
+  <p>{{ post.day|date:"d.m" }}, {{ post.get_part_display }}</p>
+  <p>{% include "hitch/_who.html" with d=post.author.driver %}</p>
+  {% if post.note %}<p>{{ post.note }}</p>{% endif %}
+  {% if post.pk in asked %}<p><a href="{% url 'hitch:mine' %}">{% trans "Вы уже попросились" %}</a></p>
+  {% else %}<form method="post" action="{% url 'hitch:propose' post.pk %}" class="hitch-ask">{% csrf_token %}
+    <label for="people-{{ post.pk }}">{% trans "Сколько вас" %}</label><input id="people-{{ post.pk }}" type="number" name="people" value="1" min="1" max="{{ post.free_seats }}">
+    <button class="btn small" type="submit">{% trans "Попроситься" %}</button></form>{% endif %}
+</article>{% endfor %}</div>
+{% else %}<p class="muted">{% trans "Пока никого. Оставьте свою просьбу: водители увидят её, как только соберутся в путь." %}</p>{% endif %}
+
+<h2 class="section-title">{% trans "Ищут попутку" %}</h2>
+{% if not driver %}<p>{% trans "Просьбы видят только водители, которые рассказали о своей машине: так спокойнее тем, кто стоит на дороге." %}</p>
+<a class="btn ghost" href="{% url 'hitch:driver' %}">{% trans "Рассказать о машине" %}</a>
+{% elif needs %}<div class="grid">{% for post in needs %}
+<article class="card">
+  <span class="badge{% if post.part == 'now' %} promoted{% endif %}">{{ post.day|date:"d.m" }}, {{ post.get_part_display }}</span> <span class="badge">{{ post.get_money_display }}</span>
+  <h3>{{ post.title }}</h3>
+  <p>{% trans "Человек:" %} {{ post.people }}</p>
+  {% if post.note %}<p>{{ post.note }}</p>{% endif %}
+  {% if post.pk in asked %}<p><a href="{% url 'hitch:mine' %}">{% trans "Вы уже предложили" %}</a></p>
+  {% else %}<form method="post" action="{% url 'hitch:propose' post.pk %}">{% csrf_token %}<button class="btn small" type="submit">{% trans "Могу подвезти" %}</button></form>{% endif %}
+</article>{% endfor %}</div>
+{% else %}<p class="muted">{% trans "Сейчас по этому пути никто не ждёт." %}</p>{% endif %}
+{% else %}
+<p>{% trans "Сейчас ищут машину:" %} <strong>{{ totals.need }}</strong>. {% trans "Готовы подвезти:" %} <strong>{{ totals.offer }}</strong>. {% trans "Подробности видны после входа: людей на дороге мы не показываем всем подряд." %}</p>
+<div class="actions">
+  <a class="btn" href="{% url 'users:signup' %}?next={{ request.path|urlencode }}">{% trans "Регистрация" %}</a>
+  <a class="btn ghost" href="{% url 'users:login' %}?next={{ request.path|urlencode }}">{% trans "Вход" %}</a>
+</div>
+{% endif %}
+<p class="muted">{% trans "Нужна машина точно ко времени?" %} <a href="{% url 'rides:list' %}">{% trans "Общие такси и маршрутки" %}</a> · <a href="{% url 'companions:list' %}">{% trans "Попутчики" %}</a></p>
+{% endblock %}

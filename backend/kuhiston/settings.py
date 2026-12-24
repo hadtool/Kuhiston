@@ -89,6 +89,7 @@ INSTALLED_APPS = [
     'hosting',
     'rides',
     'chat',
+    'hitch',
 ]
 
 MIDDLEWARE = [

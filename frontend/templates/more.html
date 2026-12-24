@@ -11,6 +11,7 @@
   <a class="card" href="{% url 'booking:object_list' %}"><h3>{% trans "Бронирование" %}</h3><p>{% trans "Жильё, еда, гиды и машины." %}</p></a>
   <a class="card" href="{% url 'hosting:list' %}"><h3>{% trans "В гости бесплатно" %}</h3><p>{% trans "Ночлег, ужин или прогулка с местными, без денег." %}</p></a>
   <a class="card" href="{% url 'companions:list' %}"><h3>{% trans "Попутчики" %}</h3><p>{% trans "Разделите дорогу и машину." %}</p></a>
+  <a class="card" href="{% url 'hitch:list' %}"><h3>{% trans "Автостоп" %}</h3><p>{% trans "Найдите попутную машину или подвезите сами." %}</p></a>
   <a class="card" href="{% url 'routes:list' %}"><h3>{% trans "Готовые маршруты" %}</h3><p>{% trans "Проверенные поездки по дням." %}</p></a>
   <a class="card" href="{% url 'rides:list' %}"><h3>{% trans "Общие такси и маршрутки" %}</h3><p>{% trans "Сколько стоит место и где садиться." %}</p></a>
   <a class="card" href="{% url 'roads:list' %}"><h3>{% trans "Состояние дорог" %}</h3><p>{% trans "Что пишут те, кто проехал недавно." %}</p></a>
@@ -24,6 +25,7 @@
 <div class="grid tiles">
   <a class="card" href="{% url 'places:volunteers' %}"><h3>{% trans "Стать волонтёром" %}</h3><p>{% trans "Добавьте на карту место, которое любите." %}</p></a>
   <a class="card" href="{% url 'booking:object_add' %}"><h3>{% trans "Отель, ресторан, гид, машина" %}</h3><p>{% trans "Разместите объявление, и туристы напишут вам." %}</p></a>
+  <a class="card" href="{% url 'hitch:add' 'offer' %}"><h3>{% trans "Подвезти путешественника" %}</h3><p>{% trans "Едете и есть место? Возьмите попутчика." %}</p></a>
   <a class="card" href="{% url 'hosting:edit' %}"><h3>{% trans "Принимать гостей" %}</h3><p>{% trans "Бесплатно, в знак гостеприимства." %}</p></a>
   <a class="card" href="{% url 'tours:agency_edit' %}"><h3>{% trans "Турагентство" %}</h3><p>{% trans "Продавайте свои туры." %}</p></a>
   {% if user.is_authenticated and user.is_place_owner %}

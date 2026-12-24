@@ -5,7 +5,7 @@
 {% block content %}
 <h1 class="page-title">{% trans "Попутчики" %}</h1>
 <p class="page-meta">{% trans "Найдите, с кем разделить внедорожник и дорогу." %}</p>
-<div class="actions"><a class="btn ochre" href="{% url 'companions:add' %}">{% trans "Найти попутчиков" %}</a></div>
+<div class="actions"><a class="btn ochre" href="{% url 'companions:add' %}">{% trans "Найти попутчиков" %}</a><a class="btn ghost" href="{% url 'hitch:list' %}">{% trans "Автостоп" %}</a></div>
 <p class="notice">{% trans "Мы не проверяем людей на этой странице. Встретьтесь сначала в людном месте, не платите заранее, сообщите близким маршрут и имя попутчика." %}</p>
 {% if posts %}
 <div class="grid">

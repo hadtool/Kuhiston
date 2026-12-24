@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Моя машина" %} — {{ brand_name }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<h1 class="page-title">{% trans "Моя машина" %}</h1>
+<p class="page-meta">{% trans "После этого вы увидите тех, кому по пути с вами." %}</p>
+<form class="form-card" method="post">
+  {% csrf_token %}
+  {% include "_form_fields.html" %}
+  <button class="btn ochre" type="submit">{% trans "Сохранить" %}</button>
+</form>
+{% endblock %}

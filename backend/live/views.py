@@ -169,7 +169,15 @@ def family(request, token):
     link = get_object_or_404(
         FamilyLink.objects.select_related("user").filter(expires_at__gt=timezone.now(), user__is_active=True), token=token,
     )
+    # Внутри функции: автостоп сам опирается на ссылку для близких.
+    from hitch.models import SHARE_LIFE, HitchMatch
+    ride = link.user.hitch_rides.filter(
+        is_shared=True, boarded_at__gt=timezone.now() - SHARE_LIFE, status__in=[HitchMatch.Status.BOARDED, HitchMatch.Status.ARRIVED],
+    ).order_by("-boarded_at").select_related("post").first()
+    if ride:
+        ride.title = ride.post.direction(request.LANGUAGE_CODE)
     response = render(request, "live/family.html", {
+        "ride": ride,
         "person": link.user, "checkins": link.user.checkins.fresh().select_related("place"),
         "countries": Country.objects.active(), "expires_at": link.expires_at,
     })

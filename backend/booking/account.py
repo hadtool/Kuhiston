@@ -5,6 +5,7 @@ from django.db.models import Q
 from django.utils import timezone
 
 from chat import account as chat_account
+from hitch import account as hitch_account
 from hosting import account as hosting_account
 from places.models import Place
 from tours import account as tours_account
@@ -42,7 +43,7 @@ def delete_account(user, make_url):
         # Само объявление оставляем скрытым: вместе с ним пропали бы заявки и отзывы других людей.
         BookingObject.objects.filter(pk__in=own_objects).update(is_active=False, phone="", email="")
         Place.objects.filter(added_by=user).exclude(moderation_status=Place.ModerationStatus.PUBLISHED).delete()
-        letters = [tours_account.forget(user), hosting_account.forget(user)]
+        letters = [tours_account.forget(user), hosting_account.forget(user), hitch_account.forget(user)]
         chat_account.forget(user)
         user.delete()
     for request_obj in cancelled:

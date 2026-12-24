@@ -198,7 +198,7 @@ class PwaTests(TestCase):
 class PagesInAllLanguagesTests(LanguageTestCase):
     def test_public_pages(self):
         place = make_place(recommended_seasons=["spring"], elevation_m=3200, region="gbao", opening_hours="Круглосуточно")
-        urls = ["/", "/places/", f"/places/{place.pk}/", "/plan/", "/me/", "/sos/", "/offline/", "/donate/", "/before/", "/companions/", "/volunteer/", "/tours/", "/live/", "/rides/", "/hosting/", "/hosting/me/", "/tours/agency/", "/more/", "/privacy/",
+        urls = ["/", "/places/", f"/places/{place.pk}/", "/plan/", "/me/", "/sos/", "/offline/", "/donate/", "/before/", "/companions/", "/volunteer/", "/tours/", "/live/", "/rides/", "/hitch/", "/hosting/", "/hosting/me/", "/tours/agency/", "/more/", "/privacy/",
                 "/booking/", "/users/login/", "/users/signup/", "/routes/"]
         expected = {"ru": "весна", "en": "spring", "tg": "баҳор"}
         for language, season in expected.items():

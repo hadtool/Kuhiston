@@ -5,6 +5,8 @@
 {% block content %}
 <h1 class="page-title">{% trans "Где сейчас" %} {{ person.public_name }}</h1>
 <p class="page-meta">{% trans "Вам доверили эту ссылку. Не пересылайте её дальше." %} {% trans "Ссылка работает до" %} {{ expires_at|date:"d.m.Y" }}. {% trans "Время указано по Душанбе." %}</p>
+{% if ride %}<div class="form-card"><strong>{% trans "Едет автостопом" %}</strong>
+<p>{{ ride.title }}<br>{% trans "Машина:" %} <strong>{{ ride.car }}, {{ ride.plate }}</strong><br>{% if ride.arrived_at %}{% trans "Доехал(а):" %} {{ ride.arrived_at|date:"d.m, H:i" }}{% else %}{% trans "Сел(а) в машину:" %} {{ ride.boarded_at|date:"d.m, H:i" }}. {% trans "О приезде пока не сообщал(а)." %}{% endif %}</p></div>{% endif %}
 {% if checkins %}
 <ul class="fav-list">{% for c in checkins %}<li>
   <span>{% if forloop.first %}<strong>{% endif %}{% if c.place %}<a href="{{ c.place.get_absolute_url }}">{{ c.place|get_name:LANGUAGE_CODE }}</a>{% else %}{% trans "Точка с телефона" %}{% endif %}{% if forloop.first %}</strong>{% endif %}

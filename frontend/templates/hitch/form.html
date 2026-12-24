@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{% if kind == "need" %}{% trans "Ищу машину" %}{% else %}{% trans "Могу подвезти" %}{% endif %} — {{ brand_name }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<h1 class="page-title">{% if kind == "need" %}{% trans "Ищу машину" %}{% else %}{% trans "Могу подвезти" %}{% endif %}</h1>
+<p class="page-meta">{% if kind == "need" %}{% trans "Водители увидят только направление и время. Имя и место встречи вы откроете сами, когда выберете водителя." %}{% else %}{% trans "Путешественники увидят направление, время и машину, но не номер." %}{% endif %}</p>
+<form class="form-card" method="post" id="hitch-form">
+  {% csrf_token %}
+  <p><button class="btn small ghost" type="button" id="hitch-near" hidden><svg class="icon" aria-hidden="true"><use href="#i-locate"/></svg>{% trans "Подставить ближайшее ко мне" %}</button> <span class="muted" id="hitch-hint" role="status"></span></p>
+  {% include "_form_fields.html" %}
+  <button class="btn ochre" type="submit">{% trans "Опубликовать" %}</button>
+</form>
+{% include "hitch/_rules.html" with open=True %}
+{{ stops|json_script:"hitch-stops" }}{{ js_strings|json_script:"page-strings" }}
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/hitch.js' %}"></script>{% endblock %}

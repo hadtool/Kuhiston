@@ -187,7 +187,15 @@ def complain(author, about, reason, conversation=None, evidence=""):
     Complaint.objects.create(
         author=author, about=about, about_name=about.username, reason=reason, evidence=evidence, photo=photo,
     )
-    Block.objects.get_or_create(who=author, whom=about)
+    block(author, about)
+
+
+def block(user, other):
+    """Вместе с блокировкой исчезают и точки, которые человек успел отправить."""
+    Block.objects.get_or_create(who=user, whom=other)
+    Message.objects.filter(
+        author=user, latitude__isnull=False, conversation__in=Conversation.objects.filter(**Conversation.pair(user, other)),
+    ).delete()
 
 
 def clean_up():

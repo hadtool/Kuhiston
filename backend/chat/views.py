@@ -222,7 +222,7 @@ def clear(request, pk):
 @require_POST
 def block(request, pk):
     talk = _member(request, pk).conversation
-    Block.objects.get_or_create(who=request.user, whom=talk.other(request.user))
+    service.block(request.user, talk.other(request.user))
     messages.success(request, _("Этот человек больше не сможет вам писать."))
     return redirect("chat:list")
 

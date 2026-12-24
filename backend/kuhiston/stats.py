@@ -9,6 +9,7 @@ from django.utils import timezone
 from booking.models import BookingObject, BookingRequest
 from chat.models import Complaint, Conversation
 from companions.models import CompanionPost
+from hitch.models import Driver, HitchMatch, HitchPost
 from hosting.models import Host, StayReport, StayRequest
 from places.models import Place
 from rides.models import RideReport
@@ -41,6 +42,8 @@ def waiting():
          reverse("admin:chat_complaint_changelist") + "?is_done__exact=0"),
         ("Жалобы на встречи в гостях", StayReport.objects.filter(is_done=False).count(),
          reverse("admin:hosting_stayreport_changelist") + "?is_done__exact=0"),
+        ("Водители автостопа без проверки", Driver.objects.filter(is_checked=False).count(),
+         reverse("admin:hitch_driver_changelist") + "?is_checked__exact=0"),
         ("Хозяева ждут звонка модератора", Host.objects.filter(moderation_status="pending").count(),
          reverse("admin:hosting_host_changelist") + "?moderation_status__exact=pending"),
         ("Турагентства на проверке", Agency.objects.filter(moderation_status="pending").count(),
@@ -81,6 +84,8 @@ def weekly():
         ("Просьбы о гостеприимстве", _by_week(StayRequest.objects.all(), now)),
         ("Поиски попутчиков", _by_week(CompanionPost.objects.all(), now)),
         ("Новые разговоры", _by_week(Conversation.objects.all(), now)),
+        ("Объявления автостопа", _by_week(HitchPost.objects.all(), now)),
+        ("Поездки автостопом", _by_week(HitchMatch.objects.all(), now, "boarded_at")),
         ("Рассказы об общих такси", _by_week(RideReport.objects.all(), now)),
         ("Отчёты о дорогах", _by_week(RoadReport.objects.all(), now)),
     ]

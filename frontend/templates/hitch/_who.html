@@ -1,0 +1,1 @@
+{% load i18n %}{{ d.car }}{% if d.is_checked %} <span class="badge status-confirmed">{% trans "Проверен" %}</span>{% endif %}{% if d.is_woman and d.is_checked %} · {% trans "за рулём женщина" %}{% endif %}{% if d.rides %} · {% trans "довёз разных людей:" %} {{ d.rides }}{% endif %}

@@ -282,3 +282,11 @@ main.chat-page { padding-block: 12px; }
 .live-ask.is-now path { fill: var(--white); }
 .live-ask a:focus-visible { outline: none; }
 .live-ask a:focus-visible circle { stroke: var(--ochre); stroke-width: 4; }
+
+/* ---------- автостоп ---------- */
+details.notice { margin-top: 16px; }
+details.notice ul { margin: 8px 0 0; padding-left: 20px; }
+.card > form + form, .card > details { margin-top: 10px; }
+.hitch-filters { grid-template-columns: 1fr 1fr auto; margin-top: 18px; }
+.hitch-ask { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.hitch-ask input { width: 74px; min-height: 36px; padding: 4px 8px; }

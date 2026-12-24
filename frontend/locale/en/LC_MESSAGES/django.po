@@ -3108,3 +3108,345 @@ msgstr "Messages: only you and the other person see them. A point disappears aft
 
 msgid "«Спросите меня»: другие видят место и подпись, но не имя, пока вы сами не ответите. Запись исчезает в срок, который вы выбрали."
 msgstr "“Ask me”: others see the place and your note but not your name until you answer. The entry disappears at the time you chose."
+
+msgid "Автостоп: просьбу видят только водители, которые рассказали о машине, и без имени. Номер машины открывается, когда согласились оба. Телефон водителя видит один модератор. Объявления и поездки стираем через месяц."
+msgstr "Hitchhiking: a request is seen only by drivers who described their car, and without your name. The number plate opens when both agree. Only a moderator sees the driver's phone. We erase posts and rides after a month."
+
+msgid "Найдите попутную машину или подвезите сами."
+msgstr "Find a ride or give one."
+
+msgid "Подвезти путешественника"
+msgstr "Give a traveller a lift"
+
+msgid "Едете и есть место? Возьмите попутчика."
+msgstr "Driving with a free seat? Take someone along."
+
+msgid "Мои поездки"
+msgstr "My rides"
+
+msgid "Ищу машину"
+msgstr "I need a ride"
+
+msgid "Могу подвезти"
+msgstr "I can give a lift"
+
+msgid "Моя машина"
+msgstr "My car"
+
+msgid "видно до"
+msgstr "visible until"
+
+msgid "Убрать"
+msgstr "Remove"
+
+msgid "Предложения и поездки"
+msgstr "Offers and rides"
+
+msgid "Человек:"
+msgstr "People:"
+
+msgid "Открыть разговор"
+msgstr "Open the chat"
+
+msgid "Согласиться"
+msgstr "Accept"
+
+msgid "Показать поездку близким"
+msgstr "Show the ride to my family"
+
+msgid "Я в машине"
+msgstr "I am in the car"
+
+msgid "Близкие видят поездку по тайной ссылке."
+msgstr "Your family sees the ride through the secret link."
+
+msgid "Взять ссылку"
+msgstr "Get the link"
+
+msgid "Я доехал(а)"
+msgstr "I have arrived"
+
+msgid "Поездок пока нет."
+msgstr "No rides yet."
+
+msgid "После этого вы увидите тех, кому по пути с вами."
+msgstr "After this you will see people going your way."
+
+msgid "Водители увидят только направление и время. Имя и место встречи вы откроете сами, когда выберете водителя."
+msgstr "Drivers will see only the direction and time. You share your name and meeting point yourself once you choose a driver."
+
+msgid "Путешественники увидят направление, время и машину, но не номер."
+msgstr "Travellers will see the direction, time and car, but not the number plate."
+
+msgid "Подставить ближайшее ко мне"
+msgstr "Fill in the nearest to me"
+
+msgid "Опубликовать"
+msgstr "Publish"
+
+msgid "Автостоп по Таджикистану: попутные машины"
+msgstr "Hitchhiking in Tajikistan: find a ride"
+
+msgid "Путешественники ищут попутку, водители предлагают место. Номер машины и разговор открываются, когда согласились оба."
+msgstr "Travellers look for a ride, drivers offer a seat. The number plate and the chat open when both agree."
+
+msgid "Показать попутных"
+msgstr "Show rides on my way"
+
+msgid "Водители предлагают место"
+msgstr "Drivers offering a seat"
+
+msgid "Мест:"
+msgstr "Seats:"
+
+msgid "Вы уже попросились"
+msgstr "You already asked"
+
+msgid "Попроситься"
+msgstr "Ask for a seat"
+
+msgid "Пока никого. Оставьте свою просьбу: водители увидят её, как только соберутся в путь."
+msgstr "Nobody yet. Leave a request: drivers will see it when they are about to go."
+
+msgid "Ищут попутку"
+msgstr "Looking for a ride"
+
+msgid "Просьбы видят только водители, которые рассказали о своей машине: так спокойнее тем, кто стоит на дороге."
+msgstr "Only drivers who described their car see requests: it is safer for people waiting by the road."
+
+msgid "Рассказать о машине"
+msgstr "Describe my car"
+
+msgid "Вы уже предложили"
+msgstr "You already offered"
+
+msgid "Сейчас по этому пути никто не ждёт."
+msgstr "Nobody is waiting along this way right now."
+
+msgid "Сейчас ищут машину:"
+msgstr "Looking for a ride now:"
+
+msgid "Готовы подвезти:"
+msgstr "Ready to give a lift:"
+
+msgid "Подробности видны после входа: людей на дороге мы не показываем всем подряд."
+msgstr "Log in to see details: we do not show people on the road to everyone."
+
+msgid "Нужна машина точно ко времени?"
+msgstr "Need a car at an exact time?"
+
+msgid "Проверен"
+msgstr "Checked"
+
+msgid "за рулём женщина"
+msgstr "woman driver"
+
+msgid "довёз разных людей:"
+msgstr "people driven:"
+
+msgid "Правила безопасности"
+msgstr "Safety rules"
+
+msgid "Сверьте номер машины с тем, что на сайте. Не совпал — не садитесь."
+msgstr "Compare the number plate with the one on the site. If it does not match, do not get in."
+
+msgid "Встречайтесь у магазина, кафе или заправки, где есть люди, и днём."
+msgstr "Meet by a shop, café or petrol station where there are people, and in daylight."
+
+msgid "Нажмите «Я в машине» с галочкой для близких: они увидят номер машины и путь."
+msgstr "Press “I am in the car” with the family box ticked: they will see the number plate and the route."
+
+msgid "О деньгах договоритесь до поездки: кто-то везёт бесплатно, а кто-то ждёт оплату."
+msgstr "Agree on money before you go: some drivers take you for free, others expect to be paid."
+
+msgid "На Памир иностранцам нужен пропуск в ГБАО. У реки вдоль афганской границы не сходите с дороги."
+msgstr "Foreigners need a GBAO permit for the Pamirs. Along the river on the Afghan border do not leave the road."
+
+msgid "Мы не проверяем каждого водителя. Отметка «Проверен» значит, что модератор поговорил с ним и видел права."
+msgstr "We do not check every driver. “Checked” means a moderator has talked to the driver and seen the licence."
+
+msgid "Едет автостопом"
+msgstr "Hitchhiking now"
+
+msgid "Машина:"
+msgstr "Car:"
+
+msgid "Доехал(а):"
+msgstr "Arrived:"
+
+msgid "Сел(а) в машину:"
+msgstr "Got into the car:"
+
+msgid "О приезде пока не сообщал(а)."
+msgstr "Has not reported arriving yet."
+
+msgid "Сначала расскажите о машине."
+msgstr "Describe your car first."
+
+msgid "Можно держать три объявления сразу. Уберите лишнее."
+msgstr "You can have three posts at once. Remove one first."
+
+msgid "На сегодня объявлений достаточно. Продолжите завтра."
+msgstr "That is enough posts for today. Continue tomorrow."
+
+msgid "Опубликовано. Предложения придут сюда."
+msgstr "Published. Offers will appear here."
+
+msgid "Машина сохранена. Теперь вам видны просьбы пассажиров."
+msgstr "Your car is saved. You can now see passengers' requests."
+
+msgid "Предложение отправлено. Когда человек согласится, откроется разговор."
+msgstr "Sent. When the person agrees, a chat will open."
+
+msgid "Объявление убрано."
+msgstr "The post is removed."
+
+msgid "Договорились. Напишите, где и когда встретитесь."
+msgstr "Agreed. Write where and when you will meet."
+
+msgid "Вы отказались."
+msgstr "You declined."
+
+msgid "Хорошей дороги! Когда доедете, нажмите «Я доехал(а)»."
+msgstr "Have a good trip! When you get there, press “I have arrived”."
+
+msgid "Отлично, что вы доехали!"
+msgstr "Glad you made it!"
+
+msgid "Состояние поездки уже изменилось. Проверьте ещё раз."
+msgstr "The ride has already changed. Please check again."
+
+msgid "Спасибо. Модератор разберётся, а человек больше не сможет вам писать."
+msgstr "Thank you. A moderator will look into it, and this person can no longer write to you."
+
+msgid "Подробности на сайте:"
+msgstr "Details on the site:"
+
+msgid "вы договорились о поездке"
+msgstr "you agreed on a ride"
+
+msgid "вам ответили про автостоп"
+msgstr "a reply about your ride"
+
+msgid "поездка автостопом отменена"
+msgstr "the ride is cancelled"
+
+msgid "Это объявление уже закрыто."
+msgstr "This post is already closed."
+
+msgid "Столько мест уже нет."
+msgstr "There are not that many seats left."
+
+msgid "Вы уже отправляли это предложение."
+msgstr "You have already sent this."
+
+msgid "Водитель убрал свою машину."
+msgstr "The driver has removed their car."
+
+msgid "Города"
+msgstr "Cities"
+
+msgid "Выберите"
+msgstr "Choose"
+
+msgid "Откуда"
+msgstr "From"
+
+msgid "Куда"
+msgstr "To"
+
+msgid "Пара слов"
+msgstr "A few words"
+
+msgid "Только женщина за рулём"
+msgstr "Women drivers only"
+
+msgid "Багаж, языки, по пути ли остановки. Без телефонов и точного места: их отправите в разговоре."
+msgstr "Luggage, languages, stops on the way. No phone numbers or exact place: send them in the chat."
+
+msgid "«Прямо сейчас» исчезнет через два часа."
+msgstr "“Right now” disappears in two hours."
+
+msgid "Просьбу увидят только женщины-водители, которых проверил модератор. Ответа, возможно, придётся ждать дольше."
+msgstr "Only women drivers checked by a moderator will see the request. A reply may take longer."
+
+msgid "Сколько мест свободно"
+msgstr "Free seats"
+
+msgid "Выберите день в ближайшие две недели."
+msgstr "Choose a day within the next two weeks."
+
+msgid "Выберите другое место."
+msgstr "Choose another place."
+
+msgid "Это время уже прошло."
+msgstr "This time has already passed."
+
+msgid "Машина и цвет"
+msgstr "Car and colour"
+
+msgid "Номер машины"
+msgstr "Number plate"
+
+msgid "Ваш телефон"
+msgstr "Your phone"
+
+msgid "За рулём женщина"
+msgstr "The driver is a woman"
+
+msgid "Например: Opel Astra, серая."
+msgstr "For example: Opel Astra, grey."
+
+msgid "Пассажир увидит номер, только когда вы оба согласитесь на поездку."
+msgstr "The passenger sees the plate only when you both agree on the ride."
+
+msgid "Увидит только модератор. После звонка у вас появится отметка «Проверен»."
+msgstr "Only a moderator sees it. After a call you get the “Checked” mark."
+
+msgid "Проверьте номер машины."
+msgstr "Check the number plate."
+
+msgid "Нужен номер телефона."
+msgstr "A phone number is needed."
+
+msgid "ищу машину"
+msgstr "need a ride"
+
+msgid "могу подвезти"
+msgstr "can give a lift"
+
+msgid "прямо сейчас"
+msgstr "right now"
+
+msgid "утром"
+msgstr "in the morning"
+
+msgid "днём"
+msgstr "in the afternoon"
+
+msgid "вечером"
+msgstr "in the evening"
+
+msgid "в любое время"
+msgstr "any time"
+
+msgid "бесплатно"
+msgstr "free"
+
+msgid "поделим бензин"
+msgstr "share the petrol"
+
+msgid "ждёт ответа"
+msgstr "waiting for a reply"
+
+msgid "договорились"
+msgstr "agreed"
+
+msgid "отказ"
+msgstr "declined"
+
+msgid "в пути"
+msgstr "on the way"
+
+msgid "доехали"
+msgstr "arrived"
