@@ -35,6 +35,23 @@ class PasswordResetTests(TestCase):
         self.assertEqual((known.status_code, known.url), (unknown.status_code, unknown.url))
         self.assertEqual(len(mail.outbox), 1)
 
+    def test_open_session_is_not_enough_to_change_email(self):
+        self.client.force_login(self.user)
+        url = reverse("users:email")
+        self.client.post(url, {"email": "thief@example.com"})
+        self.client.post(url, {"email": "thief@example.com", "password": "guess"})
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.email, "host@example.com")
+        self.client.post(url, {"email": "new@example.com", "password": "old-pass-123"})
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.email, "new@example.com")
+
+    def test_one_letter_for_all_accounts_of_the_address(self):
+        User.objects.create_user("second", email="host@example.com", password="x")
+        self.ask()
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].body.count("/users/password/"), 2)
+
     def test_letters_are_limited(self):
         for _ in range(5):
             self.ask()

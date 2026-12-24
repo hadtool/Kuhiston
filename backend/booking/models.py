@@ -38,7 +38,7 @@ class BookingCategory(models.Model):
 
 class BookingObjectQuerySet(models.QuerySet):
     def with_ratings(self):
-        shown = models.Q(requests__review__is_hidden=False)
+        shown = models.Q(requests__review__is_hidden=False, requests__status=BookingRequest.Status.CONFIRMED)
         return self.annotate(
             rating=models.Avg("requests__review__rating", filter=shown),
             reviews_count=models.Count("requests__review", filter=shown),
@@ -177,7 +177,8 @@ class BookingObject(ThumbnailMixin, models.Model):
 
 class GuestReviewQuerySet(models.QuerySet):
     def visible(self):
-        return self.filter(is_hidden=False)
+        """Отменил заявку — отзыв о ней больше не показываем."""
+        return self.filter(is_hidden=False, request__status=BookingRequest.Status.CONFIRMED)
 
 
 class GuestReview(models.Model):
@@ -255,6 +256,11 @@ class BookingRequest(models.Model):
         ordering = ["-created_at"]
         verbose_name = "заявка на бронирование"
         verbose_name_plural = "заявки на бронирование"
+
+    def save(self, *args, **kwargs):
+        if self.answered_at is None and self.status in {self.Status.CONFIRMED, self.Status.REJECTED}:
+            self.answered_at = timezone.now()  # статус сменили в админке
+        super().save(*args, **kwargs)
 
     def change_status(self, status, *, allowed_from):
         """Меняет статус, только если за это время его не поменял другой человек."""

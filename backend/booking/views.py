@@ -62,12 +62,13 @@ def object_detail(request, pk):
         # PROJECT.md раздел 3: бронирование требует регистрации.
         return redirect_to_login(request.get_full_path(), "users:login")
     plan = share_query(QueryDict(request.GET.get("plan", "")))
-    initial = {}
+    plan_text = ""
     if plan:
-        address = request.build_absolute_uri(reverse("trips:plan"))
-        initial["notes"] = _("Хочу поехать по этому плану: %s") % f"{address}?{plan}"
-    form = BookingRequestForm(request.POST or None, initial=initial)
+        plan_text = _("Хочу поехать по этому плану: %s") % f"{request.build_absolute_uri(reverse('trips:plan'))}?{plan}"
+    form = BookingRequestForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
+        # План добавляем сами: в поле комментария его легко случайно стереть.
+        form.cleaned_data["notes"] = form.instance.notes = "\n".join(filter(None, [form.cleaned_data["notes"], plan_text]))
         request.user.remember_language()
         with transaction.atomic():
             User.objects.select_for_update().get(pk=request.user.pk)  # два нажатия подряд ждут друг друга
@@ -91,7 +92,8 @@ def object_detail(request, pk):
         "object_name": obj.get_name(get_language()),
         "places": obj.places.published(),
         "form": form,
-        "with_plan": bool(plan),
+        "whatsapp_text": "\n".join(filter(None, [obj.get_name(get_language()), plan_text])),
+        "plan_url": f"{reverse('trips:plan')}?{plan}" if plan else "",
         "reviews": GuestReview.objects.visible().filter(request__booking_object=obj).select_related("request")[:20],
     })
 
@@ -119,11 +121,13 @@ def cancel_request(request, pk):
 def remind_owner(request, pk):
     """Турист один раз напоминает владельцу, который молчит больше суток."""
     req_obj = get_object_or_404(BookingRequest, pk=pk, tourist=request.user)
-    if req_obj.can_remind and BookingRequest.objects.filter(pk=pk, reminded_at=None).update(reminded_at=timezone.now()):
+    waiting = BookingRequest.objects.filter(pk=pk, status=BookingRequest.Status.NEW, reminded_at=None)
+    if req_obj.can_remind and waiting.update(reminded_at=timezone.now()):
         if notify_owner(req_obj, "reminder", _url_maker(request)):
             messages.success(request, _("Напомнили владельцу. Если он не ответит, посмотрите другие предложения рядом."))
         else:
-            messages.info(request, _("У владельца не указана почта. Позвоните ему или посмотрите другие предложения рядом."))
+            BookingRequest.objects.filter(pk=pk).update(reminded_at=None)  # письма не было — попытка не потрачена
+            messages.info(request, _("Письмо отправить не удалось. Позвоните владельцу или посмотрите другие предложения рядом."))
     return redirect("booking:my_requests")
 
 
@@ -205,6 +209,7 @@ def set_status(request, pk, status):
     )
     # Отменённую туристом заявку подтвердить уже нельзя.
     if status in {"confirmed", "rejected"} and req_obj.change_status(status, allowed_from=[BookingRequest.Status.NEW]):
-        notify_tourist(req_obj, status == "confirmed", _url_maker(request))
+        if req_obj.status == status:  # турист мог отменить заявку, пока владелец отвечал
+            notify_tourist(req_obj, status == "confirmed", _url_maker(request))
         messages.success(request, _("Заявка: %s.") % req_obj.get_status_display().lower())
     return redirect("booking:my_panel")

@@ -1473,3 +1473,18 @@ msgstr "More collections"
 
 msgid "Подборки"
 msgstr "Collections"
+
+msgid "Текущий пароль"
+msgstr "Current password"
+
+msgid "Неверный пароль."
+msgstr "Wrong password."
+
+msgid "Вы или кто-то другой попросили сменить пароль. Откройте ссылку и придумайте новый:"
+msgstr "You or someone else asked to change your password. Open the link and choose a new one:"
+
+msgid "Письмо отправить не удалось. Позвоните владельцу или посмотрите другие предложения рядом."
+msgstr "We could not send the email. Call the owner or look at other listings nearby."
+
+msgid "Открыть план"
+msgstr "Open the plan"

@@ -13,6 +13,7 @@ from django.utils import translation
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy as _lazy
 
 from kuhiston import brand
 
@@ -38,9 +39,20 @@ class TouristSignupForm(UserCreationForm):
 
 
 class EmailForm(forms.ModelForm):
+    """По почте восстанавливают пароль, поэтому открытой сессии для её смены мало."""
+
+    password = forms.CharField(
+        label=_lazy("Текущий пароль"), strip=False, widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}),
+    )
+
     class Meta:
         model = User
         fields = ("email",)
+
+    def clean_password(self):
+        if not self.instance.check_password(self.cleaned_data["password"]):
+            raise forms.ValidationError(_("Неверный пароль."))
+        return self.cleaned_data["password"]
 
 
 class LimitedPasswordResetForm(PasswordResetForm):
@@ -52,23 +64,23 @@ class LimitedPasswordResetForm(PasswordResetForm):
         cache.add(key, 0, RESET_SECONDS)
         if cache.incr(key) > MAX_RESET_LETTERS:
             return  # ответ на странице тот же: он не должен выдавать, есть ли такой адрес
-        for user in self.get_users(self.cleaned_data["email"]):
-            # Аккаунтов на один адрес может быть несколько, и у каждого свой язык.
-            with translation.override(user.language):
-                self._send_to(user, options)
+        users = list(self.get_users(self.cleaned_data["email"]))
+        if users:
+            with translation.override(users[0].language):
+                self._send_letter(users, options["request"])
 
-    def _send_to(self, user, options):
-        request = options["request"]
-        domain = settings.SITE_DOMAIN or request.get_host()
-        path = reverse("users:password_reset_confirm", args=[
-            urlsafe_base64_encode(force_bytes(user.pk)), default_token_generator.make_token(user),
-        ])
+    def _send_letter(self, users, request):
+        """Одно письмо на адрес, даже если аккаунтов несколько: иначе лимит считал бы запросы, а не письма."""
+        site = f"{request.scheme}://{settings.SITE_DOMAIN or request.get_host()}"
+        lines = [_("Вы или кто-то другой попросили сменить пароль. Откройте ссылку и придумайте новый:"), ""]
+        for user in users:
+            path = reverse("users:password_reset_confirm", args=[
+                urlsafe_base64_encode(force_bytes(user.pk)), default_token_generator.make_token(user),
+            ])
+            lines += [f"{user.get_username()}: {site}{path}", ""]
+        lines.append(_("Если это были не вы, просто удалите письмо: пароль останется прежним."))
         try:
-            send_mail(_("%s: новый пароль") % brand.APP_NAME, "\n".join([
-                _("Вы или кто-то другой попросили сменить пароль для аккаунта «%s».") % user.get_username(), "",
-                _("Откройте ссылку и придумайте новый пароль:"), f"{request.scheme}://{domain}{path}", "",
-                _("Если это были не вы, просто удалите письмо: пароль останется прежним."),
-            ]), None, [user.email])
+            send_mail(_("%s: новый пароль") % brand.APP_NAME, "\n".join(lines), None, [users[0].email])
         except Exception:  # сеть или провайдер почты: страница не должна падать
             logger.exception("Не удалось отправить письмо о смене пароля")
 

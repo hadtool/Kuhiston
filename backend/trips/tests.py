@@ -1,12 +1,13 @@
 import xml.etree.ElementTree as ET
 from datetime import timedelta
 from unittest import mock
+from urllib.parse import urlencode
 
 from django.core.cache import cache
 from django.test import SimpleTestCase, TestCase
 from django.utils import timezone
 
-from booking.models import BookingCategory, BookingObject
+from booking.models import BookingCategory, BookingObject, BookingRequest
 from kuhiston import routing
 from kuhiston.testing import make_place
 from roads.models import RoadReport, RoadSegment
@@ -184,10 +185,16 @@ class PlanApiTests(TestCase):
         self.client.force_login(User.objects.create_user("guest", password="x"))
         address = guide.get_absolute_url()
         page = self.client.get(address, {"plan": f"start=dushanbe&days=3&fixed={self.near.pk},{self.fort.pk}&evil=1"})
-        self.assertContains(page, f"http://testserver/plan/?start=dushanbe&amp;days=3&amp;fixed={self.near.pk},{self.fort.pk}")
-        self.assertNotContains(page, "evil=1</textarea>")
+        self.assertContains(page, f"/plan/?start=dushanbe&amp;days=3&amp;fixed={self.near.pk},{self.fort.pk}")
+        self.assertNotContains(page, "evil=1")
         for bad in ("fixed=<script>", "days=3", "x"):
-            self.assertNotContains(self.client.get(address, {"plan": bad}), "Хочу поехать")
+            self.assertNotContains(self.client.get(address, {"plan": bad}), "Открыть план")
+        # Даже если гость написал свой комментарий, план уйдёт вместе с заявкой.
+        query = urlencode({"plan": f"fixed={self.near.pk}"})
+        self.client.post(f"{address}?{query}", {"tourist_name": "Анна", "tourist_contact": "@anna_t", "notes": "Нас двое"})
+        self.assertEqual(
+            BookingRequest.objects.get().notes, f"Нас двое\nХочу поехать по этому плану: http://testserver/plan/?fixed={self.near.pk}",
+        )
 
     def test_gpx_is_valid_xml_with_escaped_names(self):
         type(self.near).objects.filter(pk=self.near.pk).update(name_ru="Музей <А&Б>")

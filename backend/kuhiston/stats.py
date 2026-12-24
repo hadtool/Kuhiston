@@ -2,13 +2,13 @@
 
 from datetime import timedelta
 
-from django.db.models import Count, Q
+from django.db.models import Count, Exists, OuterRef, Q
 from django.urls import reverse
 from django.utils import timezone
 
 from booking.models import BookingObject, BookingRequest
 from places.models import Place
-from roads.models import RoadReport, RoadSegment
+from roads.models import FRESH_DAYS, RoadReport, RoadSegment
 from routes.models import Route
 from users.models import User
 
@@ -61,6 +61,8 @@ def weekly():
 
 def roads_without_news():
     """Сколько дорог открытых стран осталось без свежего отчёта."""
-    roads = RoadSegment.objects.filter(country__is_active=True).prefetch_related("reports")
-    silent = [road for road in roads if not any(r.is_fresh and not r.is_hidden for r in road.reports.all())]
-    return len(silent), len(roads)
+    roads = RoadSegment.objects.filter(country__is_active=True)
+    fresh = RoadReport.objects.filter(
+        segment=OuterRef("pk"), is_hidden=False, travelled_on__gte=timezone.localdate() - timedelta(days=FRESH_DAYS),
+    )
+    return roads.filter(~Exists(fresh)).count(), roads.count()

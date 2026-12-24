@@ -17,8 +17,10 @@ logger = logging.getLogger(__name__)
 def _send(address, subject, lines, request_obj):
     try:
         send_mail(subject, "\n".join(line for line in lines if line is not None), None, [address])
+        return True
     except Exception:  # сеть, логин, лимит провайдера — заявка всё равно видна в кабинете
         logger.exception("Не удалось отправить письмо о заявке %s", request_obj.pk)
+        return False
 
 
 def _dates(request_obj):
@@ -38,11 +40,10 @@ def notify_owner(request_obj, event, make_url):
             "reminder": (_("%s: турист ждёт ответа"), _("Заявка без ответа больше суток. Подтвердите её или откажите:")),
             "cancelled": (_("%s: турист отменил заявку"), _("Эти даты снова свободны. Все заявки:")),
         }[event]
-        _send(address, subject % brand.APP_NAME, [
+        return _send(address, subject % brand.APP_NAME, [
             obj.get_name(language), _dates(request_obj), f"{request_obj.tourist_name}: {request_obj.tourist_contact}",
             request_obj.notes, "", action, make_url("booking:my_panel", language),
         ], request_obj)
-    return True
 
 
 def _tourist_address(request_obj):

@@ -116,6 +116,18 @@ class BookingTests(BookingTestCase):
         self.assertEqual(len(mail.outbox), 1)
         self.assertNotContains(self.client.get(reverse("booking:my_requests")), url)
 
+    def test_failed_reminder_can_be_repeated(self):
+        self.object.email = "host@example.com"
+        self.object.save()
+        self.request()
+        BookingRequest.objects.update(created_at=timezone.now() - timedelta(days=2))
+        self.client.force_login(self.tourist)
+        url = reverse("booking:remind_owner", args=[BookingRequest.objects.get().pk])
+        with mock.patch("booking.notify.send_mail", side_effect=OSError), self.assertLogs("booking.notify", "ERROR"):
+            self.assertContains(self.client.post(url, follow=True), "отправить не удалось")
+        self.client.post(url)
+        self.assertEqual(len(mail.outbox), 1)
+
     def test_late_answer_does_not_overwrite_a_cancellation(self):
         request = self.request()
         stale = BookingRequest.objects.get(pk=request.pk)  # владелец открыл страницу до отмены
@@ -187,6 +199,9 @@ class GuestReviewTests(BookingTestCase):
         page = self.client.get(self.url)
         self.assertContains(page, "Тепло и вкусно")
         self.assertEqual((page.context["object"].rating, page.context["object"].reviews_count), (5, 1))
+        BookingRequest.objects.filter(pk=done.pk).update(status="cancelled")
+        self.assertNotContains(self.client.get(self.url), "Тепло и вкусно")
+        BookingRequest.objects.filter(pk=done.pk).update(status="confirmed")
         GuestReview.objects.update(is_hidden=True)
         page = self.client.get(self.url)
         self.assertNotContains(page, "Тепло и вкусно")
