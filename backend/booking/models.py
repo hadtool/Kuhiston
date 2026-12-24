@@ -124,6 +124,7 @@ class BookingObject(ThumbnailMixin, models.Model):
     thumb = models.ImageField(upload_to="booking/thumbs/%Y/%m/", blank=True, editable=False, verbose_name="миниатюра")
 
     is_active = models.BooleanField(default=True, verbose_name="активен")
+    qr_visits = models.PositiveIntegerField(default=0, editable=False, verbose_name="переходы по QR-коду")
     moderation_status = models.CharField(
         max_length=20, choices=ModerationStatus.choices, default=ModerationStatus.PUBLISHED,
         db_index=True, verbose_name="статус модерации",

@@ -1,16 +1,20 @@
 from datetime import timedelta
 
+import segno
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import redirect_to_login
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import F, Q
 from django.http import QueryDict
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone, translation
+from django.utils.safestring import mark_safe
 from django.utils.translation import get_language
 from django.utils.translation import gettext as _
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
 from places.models import Place, Region
@@ -198,6 +202,28 @@ def object_toggle(request, pk):
     obj.is_active = not obj.is_active
     obj.save(update_fields=["is_active", "updated_at"])
     return redirect("booking:my_panel")
+
+
+@never_cache
+def short_link(request, pk):
+    """Адрес из QR-кода: короткий и без языка, поэтому гость попадает на страницу на своём языке."""
+    obj = get_object_or_404(BookingObject.objects.select_related("region__country"), pk=pk)
+    with translation.override(translation.get_language_from_request(request)):
+        if not obj.is_visible:
+            return redirect("booking:object_list")  # плакат висит, а объявление на зиму скрыли
+        if request.method == "GET":
+            BookingObject.objects.filter(pk=pk).update(qr_visits=F("qr_visits") + 1)
+        return redirect(obj)
+
+
+@login_required
+def poster(request, pk):
+    """Плакат с QR-кодом, который владелец печатает и вешает у себя."""
+    obj = get_object_or_404(BookingObject.objects.visible().select_related("region__country"), pk=pk, owner=request.user)
+    short_url = f"{request.scheme}://{settings.SITE_DOMAIN or request.get_host()}{reverse('short_link', args=[pk])}"
+    # error="m": код читается, даже если плакат потёрся.
+    qr = segno.make(short_url, error="m", micro=False).svg_inline(scale=8, border=2, omitsize=True)
+    return render(request, "booking/poster.html", {"object": obj, "short_url": short_url, "qr": mark_safe(qr)})
 
 
 @login_required

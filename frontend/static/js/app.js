@@ -81,7 +81,10 @@ window.Kuh = (() => {
     const visit = event.target.closest("[data-visited]");
     if (fav) toast(favorites.toggle(fav.dataset.fav) ? strings.favAdded : strings.favRemoved);
     else if (visit) toast(visited.toggle(visit.dataset.visited) ? strings.visited : strings.unvisited);
-    else if (event.target.closest("[data-share]")) share(location.href.split("#")[0], document.title);
+    else if (event.target.closest("[data-share]")) {
+      const { share: address, shareTitle } = event.target.closest("[data-share]").dataset;
+      share(address ? new URL(address, location.origin).href : location.href.split("#")[0], shareTitle || document.title);
+    }
   });
   document.addEventListener("kuh:change", () => syncButtons());
   window.addEventListener("storage", () => document.dispatchEvent(new CustomEvent("kuh:change")));

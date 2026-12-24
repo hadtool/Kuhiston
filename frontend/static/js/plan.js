@@ -11,6 +11,7 @@
   const number = new Intl.NumberFormat(document.documentElement.lang);
 
   let plan = null;
+  let planQuery = ""; // с какими параметрами составлен план: форму после этого могли поменять
   let fixed = [];    // порядок мест, если пользователь правил план руками
   let must = [];     // обязательные места из ссылки (?must=)
   let geo = null;    // "lat,lng" вместо города
@@ -20,6 +21,7 @@
 
   /* Последний план остаётся на устройстве: он нужнее всего там, где нет связи. */
   const SAVED = "kuh.plan.v1";
+  const lang = document.documentElement.lang;
   const TRIP = "kuh.trip.v1"; // поездка, которую сохранили кнопкой: новые планы её не затирают
   function readSaved(key) {
     try {
@@ -32,12 +34,13 @@
     /* Ровно тот план, который просят; иначе сохранённая кнопкой поездка; иначе последний открытый. */
     get(query) {
       const all = [readSaved(TRIP), readSaved(SAVED)].filter(Boolean);
-      return all.find((saved) => saved.query === query) || all[0];
+      const same = all.filter((saved) => saved.query === query);
+      return same.find((saved) => saved.lang === lang) || same[0] || all[0];
     },
     put(query, data) {
       if (!data.order.length) return;
       try {
-        localStorage.setItem(SAVED, JSON.stringify({ query, plan: data }));
+        localStorage.setItem(SAVED, JSON.stringify({ query, lang, plan: data }));
       } catch { /* нет места: план просто не сохранится */ }
     },
   };
@@ -97,18 +100,20 @@
     result.setAttribute("aria-busy", "true");
     if (!plan) result.innerHTML = `<div class="plan-empty">${esc(T.loading)}</div>`;
     history.replaceState(null, "", url(location.pathname));
+    const query = params().toString();
     try {
       const data = await Kuh.getJson(url(form.dataset.api));
       if (id !== requestId) return;
       plan = data;
+      planQuery = query;
       savedNote = "";
-      savedPlan.put(params().toString(), data);
+      savedPlan.put(query, data);
       render();
     } catch (error) {
       if (id !== requestId) return;
       // Отказ сервера по делу (4xx) показываем как есть; обрыв и поломка сервера — повод достать копию.
       const broken = !error.status || error.status >= 500;
-      const saved = broken && savedPlan.get(params().toString());
+      const saved = broken && savedPlan.get(query);
       if (saved) {
         showSaved(saved, T.saved_plan);
         return;
@@ -126,6 +131,7 @@
 
   function showSaved(saved, note) {
     plan = saved.plan;
+    planQuery = saved.query;
     savedNote = note;
     applyQuery(new URLSearchParams(saved.query));
     history.replaceState(null, "", url(location.pathname));
@@ -136,7 +142,7 @@
   const visitsOf = (day) => day.events.filter((e) => e.kind === "visit");
 
   async function saveTrip(button) {
-    const query = params().toString();
+    const query = planQuery;
     const current = plan;
     button.disabled = true;
     Kuh.toast(T.saving);
@@ -148,7 +154,7 @@
       const files = (await Promise.all(saved.map((response) => response.json()))).flatMap(Kuh.placeFiles).filter((path) => !data.includes(path));
       files.push(...["/sos/", "/before/", "/plan/", "/roads/"].map(Kuh.url));
       missing += await Kuh.saveFiles(files);
-      localStorage.setItem(TRIP, JSON.stringify({ query, plan: current, files: [...data, ...files] }));
+      localStorage.setItem(TRIP, JSON.stringify({ query, lang, plan: current, files: [...data, ...files] }));
       Kuh.toast(missing ? T.missing.replace("%s", missing) : T.trip_saved);
     } catch (error) {
       Kuh.toast(error.name === "QuotaExceededError" ? T.storage_full : T.error);
@@ -162,7 +168,9 @@
   async function showTripState() {
     const button = document.getElementById("plan-save");
     const trip = readSaved(TRIP);
-    if (!button || trip?.query !== params().toString()) return;
+    // Дороги или места с тех пор изменились — предлагаем сохранить заново.
+    const same = trip && trip.lang === lang && trip.query === planQuery && JSON.stringify(trip.plan) === JSON.stringify(plan);
+    if (!button || !same) return;
     const cache = await caches.open(Kuh.SAVED_CACHE);
     const found = await Promise.all(trip.files.map((path) => cache.match(path)));
     const missing = found.filter((response) => !response).length;
@@ -248,7 +256,7 @@
   /* В ссылке фиксируем порядок: у друга или гида откроется ровно этот план,
      даже если в каталог добавят новые места. */
   function sharedQuery() {
-    const query = params();
+    const query = new URLSearchParams(planQuery);
     query.delete("must");
     query.set("fixed", plan.order.join(","));
     return query.toString().replaceAll("%2C", ",");

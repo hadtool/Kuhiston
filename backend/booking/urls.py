@@ -9,6 +9,7 @@ urlpatterns = [
     path("object/<int:pk>/", views.object_detail, name="object_detail"),
     path("add/", views.object_add, name="object_add"),
     path("object/<int:pk>/edit/", views.object_edit, name="object_edit"),
+    path("object/<int:pk>/poster/", views.poster, name="poster"),
     path("object/<int:pk>/toggle/", views.object_toggle, name="object_toggle"),
     path("mine/", views.my_requests, name="my_requests"),
     path("mine/<int:pk>/cancel/", views.cancel_request, name="cancel_request"),

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Плакат с QR-кодом" %} — {{ brand_name }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<div class="no-print">
+  <h1 class="page-title">{% trans "Плакат с QR-кодом" %}</h1>
+  <p class="page-meta">{% trans "Распечатайте и повесьте у входа, на стойке или в машине. Гость наведёт камеру, откроет ваше объявление на своём языке и сможет забронировать снова или отправить ссылку друзьям." %}</p>
+  <div class="actions"><button class="btn ochre" type="button" onclick="print()">{% trans "Распечатать" %}</button> <a class="btn ghost" href="{% url 'booking:my_panel' %}">{% trans "Мой кабинет" %}</a></div>
+</div>
+<section class="poster">
+  <p class="poster__name">{{ object.name_ru }}</p>
+  {% if object.name_en and object.name_en != object.name_ru %}<p class="poster__name-en" lang="en">{{ object.name_en }}</p>{% endif %}
+  <div class="poster__qr" role="img" aria-label="QR: {{ short_url }}">{{ qr }}</div>
+  <ul>
+    <li lang="ru">Забронировать снова, без комиссии</li>
+    <li lang="en">Book again, no commission</li>
+    <li lang="tg">Боз фармоиш диҳед, бе комиссия</li>
+  </ul>
+  <p class="poster__url">{{ short_url }}</p>
+  <p class="poster__sos">SOS {{ object.region.country.emergency_phone }}</p>
+</section>
+{% endblock %}

@@ -75,6 +75,7 @@ def robots(request):
     lines = [
         "User-agent: *",
         "Disallow: /admin/",
+        "Disallow: /b/",  # короткие адреса QR-кодов: робот накрутил бы счётчик
         # С любой языковой приставкой.
         "Disallow: /*api/",
         "Disallow: /*booking/my/",

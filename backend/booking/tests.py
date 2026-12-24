@@ -2,7 +2,7 @@ from datetime import timedelta
 from unittest import mock
 
 from django.core import mail
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone, translation
 
@@ -148,6 +148,11 @@ class BookingTests(BookingTestCase):
         for name in ("Второй дом того же", "Слишком далеко", "Скрытый"):
             self.assertNotContains(page(), name)
 
+    def test_date_far_in_the_future_is_rejected(self):
+        self.client.force_login(self.tourist)
+        self.assertContains(self.client.post(self.url, {**self.data, "check_in": "9999-12-31"}), "ближайшие два года")
+        self.assertFalse(BookingRequest.objects.exists())
+
     def test_owner_is_warned_about_overlapping_dates(self):
         day = timezone.localdate() + timedelta(days=10)
         stay = lambda start, end, **extra: BookingRequest.objects.create(  # noqa: E731
@@ -182,6 +187,26 @@ class BookingTests(BookingTestCase):
         self.assertNotContains(self.client.get(url), "anna_t")
         self.client.force_login(User.objects.create_user("stranger", password="x"))
         self.assertEqual(self.client.get(url).status_code, 404)
+
+    @override_settings(SITE_DOMAIN="kuh.example")
+    def test_poster_leads_guests_to_the_listing_in_their_language(self):
+        poster = reverse("booking:poster", args=[self.object.pk])
+        self.client.force_login(self.tourist)
+        self.assertEqual(self.client.get(poster).status_code, 404)
+        self.client.force_login(self.owner)
+        page = self.client.get(poster)
+        self.assertContains(page, f"http://kuh.example/b/{self.object.pk}/")
+        self.assertContains(page, "<svg")
+        self.client.logout()
+        link = f"/b/{self.object.pk}/"
+        english = self.client.get(link, headers={"accept-language": "en-GB,en;q=0.9"})
+        self.assertRedirects(english, f"/en/booking/object/{self.object.pk}/")
+        self.client.cookies.clear()
+        self.assertRedirects(self.client.get(link, headers={"accept-language": "de"}), self.url)
+        self.object.refresh_from_db()
+        self.assertEqual(self.object.qr_visits, 2)
+        BookingObject.objects.update(is_active=False)
+        self.assertRedirects(self.client.get(link), reverse("booking:object_list"))
 
     def test_late_answer_does_not_overwrite_a_cancellation(self):
         request = self.request()

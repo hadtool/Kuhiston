@@ -1,4 +1,5 @@
 import re
+from datetime import timedelta
 
 from django import forms
 from django.core.validators import validate_email
@@ -13,6 +14,8 @@ from .models import BookingObject, BookingRequest, GuestReview
 
 # Дальше этого расстояния от любого известного места координаты почти наверняка ошибочны.
 MAX_DISTANCE_KM = 250
+
+MAX_AHEAD = timedelta(days=730)
 
 
 class BookingObjectForm(forms.ModelForm):
@@ -168,6 +171,10 @@ class BookingRequestForm(forms.ModelForm):
         check_out = cleaned.get("check_out")
         if check_in and check_in < timezone.localdate():
             self.add_error("check_in", _("Дата заезда уже прошла."))
+        latest = timezone.localdate() + MAX_AHEAD
+        for name in ("check_in", "check_out"):
+            if cleaned.get(name) and cleaned[name] > latest:
+                self.add_error(name, _("Выберите дату в ближайшие два года."))
         if check_out and not check_in and "check_in" not in self.errors:
             self.add_error("check_in", _("Укажите дату заезда."))
         if check_in and check_out and check_out < check_in:

@@ -35,7 +35,9 @@
     {% if obj.moderation_status != "published" %}<span class="badge status-{{ obj.moderation_status }}">{{ obj.get_moderation_status_display|capfirst }}</span>{% elif not obj.is_active %}<span class="badge">{% trans "Скрыто вами" %}</span>{% endif %}
     <h3>{% if obj.is_visible %}<a href="{{ obj.get_absolute_url }}">{{ obj|get_name:LANGUAGE_CODE }}</a>{% else %}{{ obj|get_name:LANGUAGE_CODE }}{% endif %}</h3>
     <p>{% include "booking/_price.html" %}</p>
+    {% if obj.qr_visits %}<p class="muted">{% trans "Переходов по QR-коду:" %} {{ obj.qr_visits }}</p>{% endif %}
     <div class="actions">
+      {% if obj.is_visible %}<a class="btn small ghost" href="{% url 'booking:poster' obj.pk %}">{% trans "Плакат с QR-кодом" %}</a>{% endif %}
       <a class="btn small ghost" href="{% url 'booking:object_edit' obj.pk %}">{% trans "Изменить" %}</a>
       <form method="post" action="{% url 'booking:object_toggle' obj.pk %}">{% csrf_token %}<button class="btn small ghost" type="submit">{% if obj.is_active %}{% trans "Временно скрыть" %}{% else %}{% trans "Показывать снова" %}{% endif %}</button></form>
     </div>

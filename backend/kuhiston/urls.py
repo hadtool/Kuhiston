@@ -11,6 +11,7 @@ from places import api, views
 from places.sitemaps import SITEMAPS
 from routes import api as routes_api
 
+from booking.views import short_link
 from users.forms import LimitedAdminAuthenticationForm
 
 from . import pwa
@@ -22,6 +23,7 @@ urlpatterns = [
     path('sw.js', pwa.service_worker, name='service_worker'),
     path('robots.txt', pwa.robots, name='robots'),
     path('sitemap.xml', sitemap, {'sitemaps': SITEMAPS}, name='sitemap'),
+    path('b/<int:pk>/', short_link, name='short_link'),
     path('admin/', admin.site.urls),
     path('i18n/', include('django.conf.urls.i18n')),
 ]

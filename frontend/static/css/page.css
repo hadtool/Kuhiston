@@ -215,3 +215,20 @@ td form { display: inline; }
 .photo-credits { margin: 6px 0 0; font-size: 0.8rem; color: var(--muted); }
 .photo-credits a { color: inherit; }
 .cell { overflow-wrap: anywhere; min-width: 0; }
+
+/* Плакат владельца: на листе остаётся только он. */
+.poster { margin: 24px auto; padding: 32px 24px; max-width: 480px; text-align: center; background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); color: var(--ink); }
+.poster p, .poster ul { margin: 0; }
+.poster__name { font-family: var(--font-display); font-size: 2rem; font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
+.poster__name-en { font-size: 1.2rem; }
+.poster__qr svg { display: block; width: min(300px, 100%); height: auto; margin: 20px auto; }
+.poster ul { padding: 0; list-style: none; line-height: 1.6; }
+.poster .poster__url { margin-top: 14px; color: var(--muted); font-size: 0.9rem; overflow-wrap: anywhere; }
+.poster .poster__sos { margin-top: 14px; font-weight: 700; color: #a93226; }
+@media print {
+  .no-print { display: none; }
+  .poster { border: 0; max-width: none; padding: 0; margin: 0; }
+  .poster__name { font-size: 2.8rem; }
+  .poster__qr svg { width: 11cm; }
+  .poster ul { font-size: 1.3rem; }
+}

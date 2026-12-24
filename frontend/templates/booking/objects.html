@@ -37,9 +37,10 @@
 {% else %}
 <div class="plan-empty"><p>{% trans "Здесь пока нет предложений. Загляните позже или посмотрите всю страну." %}</p></div>
 {% endif %}
-<div class="card invite">
+<div class="card invite" id="owners">
   <h2>{% trans "Принимаете гостей, водите туры или возите туристов?" %}</h2>
   <p>{% trans "Бесплатно и без комиссии: турист оставляет заявку, вы договариваетесь с ним напрямую." %}</p>
   <a class="btn" href="{% url 'booking:object_add' %}">{% trans "Разместить объявление" %}</a>
+  <p>{% trans "Знаете хороший гостевой дом, гида или водителя? Отправьте им ссылку." %} <button class="btn small ghost" type="button" data-share="{% url 'booking:object_list' %}#owners" data-share-title="{% trans 'Разместите объявление бесплатно, без комиссии' %}"><svg class="icon"><use href="#i-share"/></svg>{% trans "Пригласить" %}</button></p>
 </div>
 {% endblock %}
