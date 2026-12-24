@@ -98,7 +98,13 @@ img { max-width: 100%; }
   .tabbar a[aria-current="page"] .icon { color: var(--ochre-text); }
   .tabbar .tab-sos { color: var(--danger); }
 }
-@media (max-width: 860px) { .account a.account__secondary { display: none; } }
+/* Эти ссылки есть и на странице «Ещё», поэтому в тесной шапке их можно убрать. */
+@media (max-width: 1320px) { .account a.account__secondary { display: none; } }
+@media (min-width: 861px) and (max-width: 1080px) {
+  #site-header { gap: 8px; padding-inline: 12px; }
+  .site-nav { gap: 0; }
+  .site-nav a, .account a, .account button { padding-inline: 7px; font-size: 0.87rem; }
+}
 
 /* ---------- кнопки ---------- */
 .btn {

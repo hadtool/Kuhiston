@@ -60,7 +60,7 @@ def tour_detail(request, pk):
     if request.method == "POST" and form.is_valid():
         return _send_request(request, tour, form)
     return render(request, "tours/detail.html", {
-        "tour": tour, "form": form, "places": tour.places.published(), "name": tour.get_name(request.LANGUAGE_CODE),
+        "tour": tour, "form": form, "name": tour.get_name(request.LANGUAGE_CODE),
     })
 
 

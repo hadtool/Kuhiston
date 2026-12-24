@@ -1,5 +1,5 @@
 {% load i18n localize tours %}<a class="card" href="{{ tour.get_absolute_url }}">
-  {% if tour.image %}<img class="card__photo" src="{{ tour.small_url }}" alt="" loading="lazy">{% endif %}
+  {% if tour.image %}<img class="card__photo" src="{{ tour.small_url }}" alt="" loading="lazy">{% elif tour.place_with_photo %}<img class="card__photo" src="{{ tour.place_with_photo.photos.all.0.small_url }}" alt="" loading="lazy">{% endif %}
   {% if tour.agency.is_demo %}<span class="badge status-pending">{% trans "Пример" %}</span>{% endif %}
   {% if tour.is_promoted %}<span class="badge promoted">★ {% trans "Продвинутое" %}</span>{% endif %}
   <h3>{{ tour|get_name:LANGUAGE_CODE }}</h3>

@@ -8,7 +8,8 @@
 {% block main_class %}narrow{% endblock %}
 {% block content %}
 <p><a href="{% url 'tours:list' %}">{% trans "Все туры" %}</a></p>
-{% if tour.image %}<div class="hero"><img src="{{ tour.image.url }}" alt="{{ name }}"></div>{% endif %}
+{% if tour.image %}<div class="hero"><img src="{{ tour.image.url }}" alt="{{ name }}"></div>{% elif tour.place_with_photo %}{% with place=tour.place_with_photo %}<div class="hero"><img src="{{ place.photos.all.0.image.url }}" alt="{{ place|get_name:LANGUAGE_CODE }}"></div>
+<p class="photo-credits"><a href="{{ place.get_absolute_url }}">{{ place|get_name:LANGUAGE_CODE }}</a>{% if place.photos.all.0.author %}, {% trans "Фото:" %} {{ place.photos.all.0.author }}{% endif %}</p>{% endwith %}{% endif %}
 <h1 class="page-title">{{ name }}</h1>
 <p class="page-meta">{% trans "Дней:" %} {{ tour.days }} · {% trans "человек в группе, не больше:" %} {{ tour.group_max }}{% if tour.languages %} · {{ tour.languages }}{% endif %}</p>
 <p><strong>{% trans "от" %} {{ tour|tour_price:LANGUAGE_CODE }}</strong> {% trans "с человека" %}</p>
@@ -19,7 +20,7 @@
 </div>
 <h2 class="section-title">{% trans "Программа" %}</h2>
 <p>{{ tour|get_description:LANGUAGE_CODE|linebreaksbr }}</p>
-{% if places %}<p>{% trans "Вы увидите:" %} {% for place in places %}<a href="{{ place.get_absolute_url }}">{{ place|get_name:LANGUAGE_CODE }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+{% if tour.stops %}<p>{% trans "Вы увидите:" %} {% for place in tour.stops %}<a href="{{ place.get_absolute_url }}">{{ place|get_name:LANGUAGE_CODE }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
 <h2 class="section-title">{% trans "Что входит в цену, а что нет" %}</h2>
 <p>{{ tour|tour_included:LANGUAGE_CODE|linebreaksbr }}</p>
 {% if tour.ahead %}

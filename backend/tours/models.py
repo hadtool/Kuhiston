@@ -75,7 +75,10 @@ class TourQuerySet(models.QuerySet):
 
     def for_cards(self):
         ahead = TourDeparture.objects.filter(start_date__gte=timezone.localdate()).with_free_seats()
-        return self.select_related("agency__city__country").prefetch_related(Prefetch("departures", queryset=ahead, to_attr="ahead"))
+        return self.select_related("agency__city__country").prefetch_related(
+            Prefetch("departures", queryset=ahead, to_attr="ahead"),
+            Prefetch("places", queryset=Place.objects.published().prefetch_related("photos"), to_attr="stops"),
+        )
 
 
 class Tour(ThumbnailMixin, models.Model):
@@ -137,6 +140,11 @@ class Tour(ThumbnailMixin, models.Model):
 
     def get_absolute_url(self):
         return reverse("tours:detail", args=[self.pk])
+
+    @property
+    def place_with_photo(self):
+        """Своего снимка нет: покажем фото первого места тура. Требует for_cards()."""
+        return next((place for place in self.stops if place.photos.all()), None)
 
     @property
     def is_visible(self):
