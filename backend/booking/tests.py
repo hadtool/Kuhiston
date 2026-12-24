@@ -10,6 +10,7 @@ from kuhiston.testing import make_place
 from places.models import Country
 from users.models import User
 
+from .account import delete_account
 from .models import BookingCategory, BookingObject, BookingRequest, GuestReview
 
 
@@ -199,7 +200,20 @@ class BookingTests(BookingTestCase):
         request.refresh_from_db()
         self.assertEqual((request.status, request.tourist_contact, request.notes), ("cancelled", "—", ""))
         self.assertEqual(len(mail.outbox), 1)
+        self.assertNotIn("Рудаки", mail.outbox[0].body)
+        self.assertNotIn(self.data["tourist_contact"], mail.outbox[0].body)
         self.assertTrue(BookingObject.objects.get().is_active)
+
+    def test_review_survives_the_deleted_account(self):
+        request = BookingRequest.objects.create(
+            booking_object=self.object, tourist=self.tourist, tourist_name="Анна", tourist_contact="@anna_t",
+            status="confirmed", check_in=timezone.localdate(),
+        )
+        GuestReview.objects.create(request=request, rating=5, text="Тепло и вкусно")
+        delete_account(self.tourist, lambda name, language: "")
+        page = self.client.get(self.url)
+        self.assertContains(page, "Тепло и вкусно")
+        self.assertNotContains(page, "Анна")
 
     def test_deleting_an_owner_hides_listings_and_answers_guests(self):
         self.tourist.email = "guest@example.com"

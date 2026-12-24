@@ -1804,8 +1804,8 @@ msgstr "Account: your username, a hashed password, and your email if you gave on
 msgid "Заявка: имя, контакт, даты и комментарий. Их видит владелец, которому вы пишете."
 msgstr "Request: name, contact, dates and comment. The owner you write to sees them."
 
-msgid "Поиск попутчиков: текст видят все, контакт — только вошедшие. Через месяц после старта объявление стираем."
-msgstr "Travel buddies: everyone sees the text, only logged-in people see the contact. We erase the post a month after the start date."
+msgid "Поиск попутчиков: текст видят все, контакт — только вошедшие. Через месяц после старта объявление стираем при следующем посещении доски."
+msgstr "Travel buddies: everyone sees the text, only logged-in people see the contact. A month after the start date we erase the post the next time someone opens the board."
 
 msgid "Отзывы, отчёты о дорогах и добавленные места: они видны всем."
 msgstr "Reviews, road reports and places you add: visible to everyone."

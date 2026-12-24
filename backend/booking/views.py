@@ -79,6 +79,8 @@ def object_detail(request, pk):
         request.user.remember_language()
         with transaction.atomic():
             User.objects.select_for_update().get(pk=request.user.pk)  # два нажатия подряд ждут друг друга
+            # Объявление могли скрыть или удалить вместе с аккаунтом, пока гость заполнял форму.
+            get_object_or_404(BookingObject.objects.visible().select_for_update(of=("self",)), pk=obj.pk)
             repeated = BookingRequest.objects.filter(
                 booking_object=obj, tourist=request.user, status=BookingRequest.Status.NEW,
                 created_at__gte=timezone.now() - REPEAT_WINDOW, **form.cleaned_data,
