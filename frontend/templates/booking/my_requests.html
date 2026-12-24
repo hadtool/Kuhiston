@@ -3,6 +3,7 @@
 {% block title %}{% trans "Мои заявки" %} — {{ brand_name }}{% endblock %}
 {% block content %}
 <h1 class="page-title">{% trans "Мои заявки" %}</h1>
+<p class="page-meta">{% if user.email %}{% trans "Ответы придут на" %} {{ user.email }}. <a href="{% url 'users:email' %}">{% trans "Изменить" %}</a>{% else %}<a href="{% url 'users:email' %}">{% trans "Укажите почту" %}</a>, {% trans "чтобы не пропустить ответ владельца." %}{% endif %}</p>
 {% if requests %}
 <div class="grid">
 {% for r in requests %}
@@ -11,6 +12,13 @@
   <h3><a href="{% url 'booking:object_detail' r.booking_object_id %}">{{ r.booking_object|get_name:LANGUAGE_CODE }}</a></h3>
   <p>{% if r.check_in %}{{ r.check_in|date:"d.m.Y" }}{% if r.check_out %} – {{ r.check_out|date:"d.m.Y" }}{% endif %}{% else %}{% trans "Даты не указаны" %}{% endif %}</p>
   {% if r.status == "confirmed" and r.booking_object.phone %}<p><a href="tel:{{ r.booking_object.phone }}">{{ r.booking_object.phone }}</a></p>{% endif %}
+  {% if r.can_remind %}
+  <p class="muted">{% trans "Владелец молчит больше суток." %}</p>
+  <div class="actions">
+    <form method="post" action="{% url 'booking:remind_owner' r.pk %}">{% csrf_token %}<button class="btn small" type="submit">{% trans "Напомнить владельцу" %}</button></form>
+    {% if r.booking_object.phone %}<a class="btn small ghost" href="tel:{{ r.booking_object.phone }}">{{ r.booking_object.phone }}</a>{% endif %}
+  </div>
+  {% endif %}
   {% if r.status == "new" or r.status == "confirmed" %}
   <form method="post" action="{% url 'booking:cancel_request' r.pk %}">{% csrf_token %}<button class="btn small ghost" type="submit">{% trans "Отменить заявку" %}</button></form>
   {% endif %}

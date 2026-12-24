@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Моя почта" %} — {{ brand_name }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<h1 class="page-title">{% trans "Моя почта" %}</h1>
+<p class="page-meta">{% trans "Сюда придёт ответ владельца. По этому же адресу можно восстановить пароль." %}</p>
+<form method="post" class="form-card">
+  {% csrf_token %}
+  {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+  {% include "_form_fields.html" %}
+  <button class="btn ochre" type="submit">{% trans "Сохранить" %}</button>
+</form>
+{% endblock %}

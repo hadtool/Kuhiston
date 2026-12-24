@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Забыли пароль?" %} — {{ brand_name }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<h1 class="page-title">{% trans "Забыли пароль?" %}</h1>
+<p class="page-meta">{% trans "Напишите почту, которую указали в аккаунте. Пришлём ссылку для нового пароля." %}</p>
+<form method="post" class="form-card">
+  {% csrf_token %}
+  {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+  {% include "_form_fields.html" %}
+  <button class="btn ochre" type="submit">{% trans "Отправить ссылку" %}</button>
+</form>
+{% endblock %}

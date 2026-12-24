@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from django.conf import settings
 from django.core.validators import MinValueValidator
 from django.db import models
@@ -166,6 +168,9 @@ class BookingObject(models.Model):
         return self.name_ru
 
 
+REMIND_AFTER = timedelta(days=1)
+
+
 class BookingRequest(models.Model):
     """Заявка на бронирование без онлайн-оплаты (PROJECT.md раздел 7).
 
@@ -205,6 +210,8 @@ class BookingRequest(models.Model):
         default=Status.NEW,
         verbose_name="статус",
     )
+    answered_at = models.DateTimeField(null=True, blank=True, editable=False, verbose_name="когда ответил владелец")
+    reminded_at = models.DateTimeField(null=True, blank=True, editable=False, verbose_name="когда турист напомнил")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -215,11 +222,21 @@ class BookingRequest(models.Model):
 
     def change_status(self, status, *, allowed_from):
         """Меняет статус, только если за это время его не поменял другой человек."""
-        changed = BookingRequest.objects.filter(pk=self.pk, status__in=allowed_from).update(
-            status=status, updated_at=timezone.now(),
-        )
-        self.refresh_from_db(fields=["status", "updated_at"])
+        now = timezone.now()
+        values = {"status": status, "updated_at": now}
+        if status in {self.Status.CONFIRMED, self.Status.REJECTED}:
+            values["answered_at"] = now
+        changed = BookingRequest.objects.filter(pk=self.pk, status__in=allowed_from).update(**values)
+        self.refresh_from_db(fields=list(values))
         return bool(changed)
+
+    @property
+    def can_remind(self):
+        """Владелец молчит больше суток: турист может напомнить о себе, но только один раз."""
+        return (
+            self.status == self.Status.NEW and self.reminded_at is None
+            and self.created_at < timezone.now() - REMIND_AFTER
+        )
 
     @property
     def reply_language(self):

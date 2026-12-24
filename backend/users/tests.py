@@ -1,8 +1,55 @@
+import re
+
+from django.core import mail
 from django.core.cache import cache
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils import translation
 
 from .models import User
+
+
+class PasswordResetTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.addCleanup(cache.clear)
+        self.addCleanup(translation.deactivate)
+        self.user = User.objects.create_user("host", email="host@example.com", password="old-pass-123", language="en")
+
+    def ask(self, **extra):
+        return self.client.post(reverse("users:password_reset"), {"email": "host@example.com"}, **extra)
+
+    def test_link_from_the_letter_changes_the_password(self):
+        self.assertRedirects(self.ask(), reverse("users:login"))
+        link = re.search(r"http://testserver(/en/\S+)", mail.outbox[0].body)[1]
+        page = self.client.get(link, follow=True)
+        new = {"new_password1": "brand-new-pass-9", "new_password2": "brand-new-pass-9"}
+        self.assertRedirects(self.client.post(page.request["PATH_INFO"], new), "/en/users/login/")
+        self.assertTrue(self.client.login(username="host", password="brand-new-pass-9"))
+        self.client.logout()
+        self.assertContains(self.client.get(link, follow=True), "Request a new one")
+
+    def test_page_does_not_reveal_who_is_registered(self):
+        known = self.ask()
+        unknown = self.client.post(reverse("users:password_reset"), {"email": "nobody@example.com"})
+        self.assertEqual((known.status_code, known.url), (unknown.status_code, unknown.url))
+        self.assertEqual(len(mail.outbox), 1)
+
+    def test_letters_are_limited(self):
+        for _ in range(5):
+            self.ask()
+        self.assertEqual(len(mail.outbox), 3)
+
+    @override_settings(SITE_DOMAIN="kuh.example", ALLOWED_HOSTS=["*"])
+    def test_forged_host_does_not_get_into_the_letter(self):
+        self.ask(headers={"host": "evil.example"})
+        self.assertIn("http://kuh.example/", mail.outbox[0].body)
+        self.assertNotIn("evil", mail.outbox[0].body)
+
+    @override_settings(EMAIL_READY=False)
+    def test_hidden_without_mail(self):
+        self.assertEqual(self.client.get(reverse("users:password_reset")).status_code, 404)
+        self.assertNotContains(self.client.get(reverse("users:login")), "/users/password/")
 
 
 class LoginTests(TestCase):

@@ -26,7 +26,14 @@
     } else marker.setLngLat(point);
   }
 
+  let measured = ""; // высота от GPS верна только для той точки, где её измерили
+  function forgetElevation() {
+    if (elevation && measured && elevation.value === measured) elevation.value = "";
+    measured = "";
+  }
+
   function setPoint(latitude, longitude, zoom) {
+    forgetElevation();
     lat.value = Number(latitude).toFixed(6);
     lng.value = Number(longitude).toFixed(6);
     showMarker();
@@ -37,7 +44,7 @@
     try {
       const { coords } = await Kuh.locate();
       setPoint(coords.latitude, coords.longitude, 15);
-      if (elevation && coords.altitude != null) elevation.value = Math.round(coords.altitude);
+      if (elevation && coords.altitude != null) elevation.value = measured = String(Math.round(coords.altitude));
     } catch {
       Kuh.toast(picker.dataset.fail);
     }
@@ -47,6 +54,7 @@
   });
   for (const input of [lat, lng]) {
     input.addEventListener("change", () => {
+      forgetElevation();
       showMarker();
       if (filled()) map?.jumpTo({ center: [Number(lng.value), Number(lat.value)] });
     });

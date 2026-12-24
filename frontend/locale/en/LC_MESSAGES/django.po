@@ -1322,3 +1322,91 @@ msgstr "Nearest town"
 
 msgid "Выберите город, затем нажмите на карте точное место. Метку можно перетащить."
 msgstr "Choose a town, then tap the exact spot on the map. You can drag the pin."
+
+msgid "Email (необязательно)"
+msgstr "Email (optional)"
+
+msgid "Для ответов на заявки и восстановления пароля."
+msgstr "For replies to your requests and password recovery."
+
+#, python-format
+msgid "%s: новый пароль"
+msgstr "%s: new password"
+
+#, python-format
+msgid "Вы или кто-то другой попросили сменить пароль для аккаунта «%s»."
+msgstr "You or someone else asked to change the password for the account “%s”."
+
+msgid "Откройте ссылку и придумайте новый пароль:"
+msgstr "Open the link and choose a new password:"
+
+msgid "Если это были не вы, просто удалите письмо: пароль останется прежним."
+msgstr "If it was not you, delete this email and your password will stay the same."
+
+msgid "Почта сохранена."
+msgstr "Email saved."
+
+msgid "Если такой адрес есть, мы отправили на него ссылку. Проверьте и папку «Спам»."
+msgstr "If that address is registered, we have sent a link to it. Check your spam folder too."
+
+msgid "Пароль изменён. Войдите с новым паролем."
+msgstr "Password changed. Log in with the new one."
+
+msgid "Моя почта"
+msgstr "My email"
+
+msgid "Сюда придёт ответ владельца. По этому же адресу можно восстановить пароль."
+msgstr "The owner's reply will come here. You can also use this address to recover your password."
+
+msgid "Забыли пароль?"
+msgstr "Forgot your password?"
+
+msgid "Напишите почту, которую указали в аккаунте. Пришлём ссылку для нового пароля."
+msgstr "Enter the email from your account. We will send a link to set a new password."
+
+msgid "Отправить ссылку"
+msgstr "Send the link"
+
+msgid "Новый пароль"
+msgstr "New password"
+
+msgid "После сохранения войдите с новым паролем."
+msgstr "After saving, log in with the new password."
+
+msgid "Ссылка устарела или уже использована. Запросите новую."
+msgstr "This link has expired or was already used. Request a new one."
+
+msgid "Ответы придут на"
+msgstr "Replies will go to"
+
+msgid "Укажите почту"
+msgstr "Add your email"
+
+msgid "чтобы не пропустить ответ владельца."
+msgstr "so you don't miss the owner's reply."
+
+#, python-format
+msgid "%s: турист ждёт ответа"
+msgstr "%s: a traveller is waiting for your reply"
+
+msgid "Заявка без ответа больше суток. Подтвердите её или откажите:"
+msgstr "This request has had no reply for over a day. Confirm or decline it:"
+
+#, python-format
+msgid "%s: турист отменил заявку"
+msgstr "%s: a traveller cancelled a request"
+
+msgid "Эти даты снова свободны. Все заявки:"
+msgstr "These dates are free again. All requests:"
+
+msgid "Напомнили владельцу. Если он не ответит, посмотрите другие предложения рядом."
+msgstr "We reminded the owner. If there is no reply, take a look at other listings nearby."
+
+msgid "У владельца не указана почта. Позвоните ему или посмотрите другие предложения рядом."
+msgstr "This owner has no email on file. Call them or look at other listings nearby."
+
+msgid "Владелец молчит больше суток."
+msgstr "No reply from the owner for over a day."
+
+msgid "Напомнить владельцу"
+msgstr "Remind the owner"

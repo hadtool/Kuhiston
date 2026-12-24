@@ -10,5 +10,6 @@
   {% include "_form_fields.html" %}
   <button class="btn ochre" type="submit">{% trans "Войти" %}</button>
 </form>
+{% if email_ready %}<p class="auth-links"><a href="{% url 'users:password_reset' %}">{% trans "Забыли пароль?" %}</a></p>{% endif %}
 <p class="auth-links">{% trans "Нет аккаунта?" %} <a href="{% url 'users:signup' %}{% if next %}?next={{ next|urlencode }}{% endif %}">{% trans "Зарегистрироваться" %}</a></p>
 {% endblock %}

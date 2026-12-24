@@ -1,9 +1,16 @@
+from django.conf import settings
+from django.contrib import messages
 from django.contrib.auth import login, logout
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.views import PasswordResetConfirmView, PasswordResetView
+from django.http import Http404
 from django.shortcuts import redirect, render
+from django.urls import reverse_lazy
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
-from .forms import LimitedAuthenticationForm, TouristSignupForm
+from .forms import EmailForm, LimitedAuthenticationForm, LimitedPasswordResetForm, TouristSignupForm
 
 
 def _next_url(request):
@@ -32,10 +39,47 @@ def login_view(request):
         form.get_user().remember_language()
         login(request, form.get_user())
         return redirect(next_url or "home")
-    return render(request, "registration/login.html", {"form": form, "next": next_url})
+    return render(request, "registration/login.html", {
+        "form": form, "next": next_url, "email_ready": settings.EMAIL_READY,
+    })
 
 
 @require_POST
 def logout_view(request):
     logout(request)
     return redirect("home")
+
+
+@login_required
+def email(request):
+    """Почта для ответов на заявки и восстановления пароля."""
+    form = EmailForm(request.POST or None, instance=request.user)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, _("Почта сохранена."))
+        return redirect(_next_url(request) or "booking:my_requests")
+    return render(request, "registration/email.html", {"form": form, "next": _next_url(request)})
+
+
+class PasswordReset(PasswordResetView):
+    template_name = "registration/reset.html"
+    form_class = LimitedPasswordResetForm
+    success_url = reverse_lazy("users:login")
+
+    def dispatch(self, request, *args, **kwargs):
+        if not settings.EMAIL_READY:
+            raise Http404
+        return super().dispatch(request, *args, **kwargs)
+
+    def form_valid(self, form):
+        messages.success(self.request, _("Если такой адрес есть, мы отправили на него ссылку. Проверьте и папку «Спам»."))
+        return super().form_valid(form)
+
+
+class PasswordResetConfirm(PasswordResetConfirmView):
+    template_name = "registration/reset_confirm.html"
+    success_url = reverse_lazy("users:login")
+
+    def form_valid(self, form):
+        messages.success(self.request, _("Пароль изменён. Войдите с новым паролем."))
+        return super().form_valid(form)

@@ -88,6 +88,32 @@ class BookingTests(TestCase):
         for text in ("House", "confirmed your request", "+992 900", "/en/booking/"):
             self.assertIn(text, letter.body)
 
+    def test_owner_learns_about_cancellation_in_their_language(self):
+        self.addCleanup(translation.deactivate)
+        self.object.email = "host@example.com"
+        self.object.save()
+        request = self.request(status="confirmed")
+        self.client.force_login(self.tourist)
+        self.client.post(f"/en/booking/mine/{request.pk}/cancel/")
+        self.assertEqual(mail.outbox[-1].to, ["host@example.com"])
+        self.assertIn("отменил", mail.outbox[-1].subject)
+        self.assertIn("http://testserver/booking/my/", mail.outbox[-1].body)
+
+    def test_silent_owner_can_be_reminded_once(self):
+        self.object.email = "host@example.com"
+        self.object.save()
+        request = self.request()
+        url = reverse("booking:remind_owner", args=[request.pk])
+        self.client.force_login(self.tourist)
+        self.client.post(url)
+        self.assertEqual(mail.outbox, [])  # сутки ещё не прошли
+        BookingRequest.objects.update(created_at=timezone.now() - timedelta(days=2))
+        self.assertContains(self.client.get(reverse("booking:my_requests")), url)
+        self.client.post(url)
+        self.client.post(url)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertNotContains(self.client.get(reverse("booking:my_requests")), url)
+
     def test_late_answer_does_not_overwrite_a_cancellation(self):
         request = self.request()
         stale = BookingRequest.objects.get(pk=request.pk)  # владелец открыл страницу до отмены

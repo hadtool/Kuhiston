@@ -12,7 +12,7 @@
 <p class="lead">{{ description|linebreaksbr }}</p>
 <dl class="plan-totals">
   <div><dt>{% trans "Дней" %}</dt><dd>{{ route.duration_days }}</dd></div>
-  <div><dt>{% trans "Мест" %}</dt><dd>{{ route.visible_stops }}</dd></div>
+  <div><dt>{% trans "Мест" %}</dt><dd>{{ route.open_stops|length }}</dd></div>
   {% if top %}<div><dt>{% trans "Высшая точка" %}</dt><dd>{{ top }} {% trans "м" %}</dd></div>{% endif %}
 </dl>
 <div class="actions">

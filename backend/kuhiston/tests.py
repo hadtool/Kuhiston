@@ -261,6 +261,7 @@ class RoutePageTests(LanguageTestCase):
         page = self.client.get(f"/en/routes/{self.route.pk}/")
         self.assertContains(page, "Озеро en")
         self.assertNotContains(page, "Секрет")
+        self.assertRegex(page.content.decode(), r"Places[^<]*(<[^>]+>\s*)*:?\s*1\b")
         self.assertContains(self.client.get("/en/routes/"), "Pamir")
         self.assertContains(self.client.get("/sitemap.xml"), f"/tg/routes/{self.route.pk}/")
 

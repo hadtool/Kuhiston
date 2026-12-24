@@ -2,6 +2,7 @@
 
 import logging
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.mail import send_mail
 from django.core.validators import validate_email
@@ -24,17 +25,24 @@ def _dates(request_obj):
     return " – ".join(day.strftime("%d.%m.%Y") for day in (request_obj.check_in, request_obj.check_out) if day)
 
 
-def notify_owner(request_obj, panel_url):
-    """Владельцу: пришла новая заявка."""
+def notify_owner(request_obj, event, make_url):
+    """Владельцу: заявка пришла, турист напомнил о себе или передумал."""
     obj = request_obj.booking_object
     address = obj.email or (obj.owner.email if obj.owner else "")
     if not address:
-        return
-    with translation.override(obj.owner.language if obj.owner else "ru"):
-        _send(address, _("%s: новая заявка") % brand.APP_NAME, [
-            obj.name_ru, _dates(request_obj), f"{request_obj.tourist_name}: {request_obj.tourist_contact}",
-            request_obj.notes, "", _("Ответить на заявку:"), panel_url,
+        return False
+    language = obj.owner.language if obj.owner else settings.LANGUAGE_CODE
+    with translation.override(language):
+        subject, action = {
+            "new": (_("%s: новая заявка"), _("Ответить на заявку:")),
+            "reminder": (_("%s: турист ждёт ответа"), _("Заявка без ответа больше суток. Подтвердите её или откажите:")),
+            "cancelled": (_("%s: турист отменил заявку"), _("Эти даты снова свободны. Все заявки:")),
+        }[event]
+        _send(address, subject % brand.APP_NAME, [
+            obj.get_name(language), _dates(request_obj), f"{request_obj.tourist_name}: {request_obj.tourist_contact}",
+            request_obj.notes, "", action, make_url("booking:my_panel", language),
         ], request_obj)
+    return True
 
 
 def _tourist_address(request_obj):
@@ -45,7 +53,7 @@ def _tourist_address(request_obj):
         return request_obj.tourist.email if request_obj.tourist else ""
 
 
-def notify_tourist(request_obj, requests_url):
+def notify_tourist(request_obj, confirmed, make_url):
     """Туристу: владелец ответил. Иначе он узнает об этом, только если сам зайдёт на сайт."""
     address = _tourist_address(request_obj)
     if not address:
@@ -53,10 +61,11 @@ def notify_tourist(request_obj, requests_url):
     obj = request_obj.booking_object
     language = request_obj.reply_language
     with translation.override(language):
-        confirmed = request_obj.status == request_obj.Status.CONFIRMED
-        _send(address, f"{brand.APP_NAME}: {request_obj.get_status_display()}", [
+        # Ответ передают явно: за это время турист мог отменить заявку, и статус уже другой.
+        status = request_obj.Status.CONFIRMED if confirmed else request_obj.Status.REJECTED
+        _send(address, f"{brand.APP_NAME}: {status.label}", [
             obj.get_name(language), _dates(request_obj),
             _("Владелец подтвердил вашу заявку. Договоритесь с ним о деталях.") if confirmed
             else _("Владелец не сможет вас принять. Посмотрите другие предложения рядом."),
-            obj.phone if confirmed else None, "", _("Ваши заявки:"), requests_url,
+            obj.phone if confirmed else None, "", _("Ваши заявки:"), make_url("booking:my_requests", language),
         ], request_obj)

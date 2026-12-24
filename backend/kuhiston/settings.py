@@ -51,6 +51,10 @@ if os.environ.get('RENDER_EXTERNAL_HOSTNAME'):
 if DEBUG:
     ALLOWED_HOSTS += ['testserver']
 
+# Адрес для ссылок в письмах. Заголовку Host тут верить нельзя: подменив его, можно
+# увести ссылку восстановления пароля на чужой сайт.
+SITE_DOMAIN = os.environ.get('SITE_DOMAIN') or os.environ.get('RENDER_EXTERNAL_HOSTNAME', '')
+
 # Render завершает HTTPS на своём прокси. Без этих настроек Django считает
 # соединение незащищённым и отклоняет все формы (вход, заявки) с ошибкой CSRF.
 CSRF_TRUSTED_ORIGINS = [o.strip() for o in os.environ.get('DJANGO_CSRF_TRUSTED_ORIGINS', '').split(',') if o.strip()]
@@ -260,6 +264,8 @@ if os.environ.get('EMAIL_HOST'):
             'timeout': 10,
         },
     }
+# Без почты ссылку «Забыли пароль?» не показываем: письмо всё равно не придёт.
+EMAIL_READY = DEBUG or bool(os.environ.get('EMAIL_HOST'))
 DEFAULT_FROM_EMAIL = os.environ.get('EMAIL_FROM', 'webmaster@localhost')
 
 

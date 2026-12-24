@@ -30,12 +30,11 @@ def road_list(request):
             data = form.cleaned_data
             rude = any(find_forbidden_words(data["comment"], code) for code in FORBIDDEN_WORDS)
             same_day = {"segment": data["segment"], "author": request.user, "travelled_on": data["travelled_on"]}
-            # Решение модератора новая правка не отменяет.
-            hidden = rude or RoadReport.objects.filter(**same_day, is_hidden=True).exists()
-            RoadReport.objects.update_or_create(
-                **same_day, defaults={"status": data["status"], "comment": data["comment"], "is_hidden": hidden},
-            )
-            if hidden:
+            changes = {"status": data["status"], "comment": data["comment"]}
+            if rude:  # открыть скрытый отчёт может только модератор, поэтому False не пишем
+                changes["is_hidden"] = True
+            report, _created = RoadReport.objects.update_or_create(**same_day, defaults=changes)
+            if report.is_hidden:
                 messages.warning(request, _("Отчёт сохранён, но сначала его проверит модератор."))
             else:
                 messages.success(request, _("Спасибо! Ваш отчёт поможет тем, кто едет следом."))

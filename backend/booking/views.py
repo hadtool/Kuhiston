@@ -5,8 +5,8 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import redirect_to_login
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse, translate_url
-from django.utils import timezone
+from django.urls import reverse
+from django.utils import timezone, translation
 from django.utils.translation import get_language
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
@@ -20,6 +20,14 @@ from .notify import notify_owner, notify_tourist
 
 MAX_WAITING = 10
 REPEAT_WINDOW = timedelta(minutes=10)  # та же заявка за это время — повтор из-за плохой связи
+
+
+def _url_maker(request):
+    """Ссылки для писем: на языке получателя, а не того, кто нажал кнопку."""
+    def make_url(name, language):
+        with translation.override(language):
+            return request.build_absolute_uri(reverse(name))
+    return make_url
 
 
 def object_list(request):
@@ -68,7 +76,7 @@ def object_detail(request, pk):
         if repeated:
             messages.info(request, _("Эта заявка уже отправлена. Владелец её видит."))
             return redirect("booking:my_requests")
-        notify_owner(request_obj, request.build_absolute_uri(reverse("booking:my_panel")))
+        notify_owner(request_obj, "new", _url_maker(request))
         messages.success(request, _("Заявка отправлена! Владелец свяжется с вами."))
         return redirect("booking:my_requests")
     return render(request, "booking/object_detail.html", {
@@ -92,7 +100,21 @@ def cancel_request(request, pk):
     """Отмена своей заявки туристом."""
     req_obj = get_object_or_404(BookingRequest, pk=pk, tourist=request.user)
     if req_obj.change_status(BookingRequest.Status.CANCELLED, allowed_from=[BookingRequest.Status.NEW, BookingRequest.Status.CONFIRMED]):
+        notify_owner(req_obj, "cancelled", _url_maker(request))
         messages.success(request, _("Заявка отменена."))
+    return redirect("booking:my_requests")
+
+
+@login_required
+@require_POST
+def remind_owner(request, pk):
+    """Турист один раз напоминает владельцу, который молчит больше суток."""
+    req_obj = get_object_or_404(BookingRequest, pk=pk, tourist=request.user)
+    if req_obj.can_remind and BookingRequest.objects.filter(pk=pk, reminded_at=None).update(reminded_at=timezone.now()):
+        if notify_owner(req_obj, "reminder", _url_maker(request)):
+            messages.success(request, _("Напомнили владельцу. Если он не ответит, посмотрите другие предложения рядом."))
+        else:
+            messages.info(request, _("У владельца не указана почта. Позвоните ему или посмотрите другие предложения рядом."))
     return redirect("booking:my_requests")
 
 
@@ -160,6 +182,6 @@ def set_status(request, pk, status):
     )
     # Отменённую туристом заявку подтвердить уже нельзя.
     if status in {"confirmed", "rejected"} and req_obj.change_status(status, allowed_from=[BookingRequest.Status.NEW]):
-        notify_tourist(req_obj, request.build_absolute_uri(translate_url(reverse("booking:my_requests"), req_obj.reply_language)))
+        notify_tourist(req_obj, status == "confirmed", _url_maker(request))
         messages.success(request, _("Заявка: %s.") % req_obj.get_status_display().lower())
     return redirect("booking:my_panel")

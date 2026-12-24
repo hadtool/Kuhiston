@@ -12,6 +12,7 @@ urlpatterns = [
     path("object/<int:pk>/toggle/", views.object_toggle, name="object_toggle"),
     path("mine/", views.my_requests, name="my_requests"),
     path("mine/<int:pk>/cancel/", views.cancel_request, name="cancel_request"),
+    path("mine/<int:pk>/remind/", views.remind_owner, name="remind_owner"),
     path("my/", views.my_panel, name="my_panel"),
     path("my/<int:pk>/<str:status>/", views.set_status, name="set_status"),
 ]
