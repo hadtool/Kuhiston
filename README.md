@@ -15,6 +15,8 @@ cp .env.example .env              # впишите MAPTILER_API_KEY
 .venv/bin/python manage.py runserver
 ```
 
+Посмотреть разделы с выдуманными примерами: `manage.py seed_demo_tours` и `seed_demo_hosts` (убрать: `--clear`). На настоящем сайте они не работают.
+
 Сайт: http://127.0.0.1:8000, админка: http://127.0.0.1:8000/admin/
 
 Тесты: `.venv/bin/python manage.py test --parallel`
@@ -42,6 +44,11 @@ DATABASE_URL="postgresql://…" .venv/bin/python manage.py seed_tajikistan
 | `backend/routes` | готовые маршруты |
 | `backend/booking` | объявления владельцев и заявки |
 | `backend/roads` | состояние дорог |
+| `backend/tours` | турагентства и туры |
+| `backend/live` | «Кто где сейчас» и ссылка для близких |
+| `backend/hosting` | бесплатное гостеприимство |
+| `backend/rides` | общие такси |
+| `backend/companions` | попутчики |
 | `backend/kuhiston` | настройки, маршрутизация, погода, офлайн |
 | `frontend` | шаблоны, стили, скрипты, переводы |
 

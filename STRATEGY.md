@@ -30,3 +30,18 @@
 ## По каким числам судить
 
 Раз в неделю смотреть в админке: новые объявления, новые заявки, доля подтверждённых заявок, свежие отчёты о дорогах. Если заявки есть, а подтверждений мало, сначала чинить это: турист, которому не ответили, не вернётся.
+
+## Турагентства, которым стоит предложить страницу
+
+Источник: каталог [pamirs.org](https://pamirs.org/tour_operators_and_services), 24.12.2026. Там же предупреждают, что данные могли устареть. Работают ли фирмы сейчас и есть ли у них лицензия, мы не проверяли. На сайт добавлять только с их согласия: они регистрируются сами на `/tours/agency/`, это бесплатно.
+
+| Где | Агентства |
+|---|---|
+| Хорог | Badakhshan Travel Company (visitbadakhshan.com), Pamir Ecotourism (pamirecotourism.com), Pamir Highway (pamir-highway.tj) |
+| Бартанг | Discover the Pamirs / Sarez Travel (discoverthepamirs.com), Ibex Pamir Tourism (pamirtourism.com) |
+| Мургаб | Pamir Highway Adventure (pamirhighwayadventure.com) |
+| Душанбе | Orom Travel (oromtravel.tj), Pamir Adventure (pamir-adventure.com), Pamir Peaks (pamirpeaks.tj), Tajik Safari (tajiksafari.com) |
+| Пенджикент | Marco Polo |
+| Город не указан | Pamir Guides (pamirguides.com), Pamir Silk Travel (pamirsilk.travel) |
+
+Начать с пяти: первые живые туры важнее длинного списка. Лицензию смотреть самим и только потом ставить в админке отметку «документы проверены».
