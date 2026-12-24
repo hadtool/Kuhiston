@@ -12,6 +12,7 @@
   <a class="card" href="{% url 'hosting:list' %}"><h3>{% trans "В гости бесплатно" %}</h3><p>{% trans "Ночлег, ужин или прогулка с местными, без денег." %}</p></a>
   <a class="card" href="{% url 'companions:list' %}"><h3>{% trans "Попутчики" %}</h3><p>{% trans "Разделите дорогу и машину." %}</p></a>
   <a class="card" href="{% url 'routes:list' %}"><h3>{% trans "Готовые маршруты" %}</h3><p>{% trans "Проверенные поездки по дням." %}</p></a>
+  <a class="card" href="{% url 'rides:list' %}"><h3>{% trans "Общие такси и маршрутки" %}</h3><p>{% trans "Сколько стоит место и где садиться." %}</p></a>
   <a class="card" href="{% url 'roads:list' %}"><h3>{% trans "Состояние дорог" %}</h3><p>{% trans "Что пишут те, кто проехал недавно." %}</p></a>
   <a class="card" href="{% url 'before' %}"><h3>{% trans "Виза и правила" %}</h3><p>{% trans "Что оформить до поездки." %}</p></a>
   {% if user.is_authenticated %}<a class="card" href="{% url 'booking:my_requests' %}"><h3>{% trans "Мои заявки" %}</h3><p>{% trans "Ответы хозяев и агентств." %}</p></a>

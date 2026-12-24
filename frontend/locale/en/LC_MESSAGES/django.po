@@ -2707,3 +2707,90 @@ msgstr "you are expected"
 
 msgid "отменена"
 msgstr "cancelled"
+
+msgid "Общие такси и маршрутки"
+msgstr "Shared taxis and minibuses"
+
+msgid "Сколько стоит место и где садиться."
+msgstr "What a seat costs and where to board."
+
+msgid "Отзывы, отчёты о дорогах, рассказы об общих такси и добавленные места: они видны всем."
+msgstr "Reviews, road reports, shared taxi reports and added places: everyone can see them."
+
+msgid "Общие такси и маршрутки: цены и откуда едут"
+msgstr "Shared taxis and minibuses: prices and departure points"
+
+msgid "Сколько стоит место, где садиться и сколько ждать. Рассказывают те, кто недавно ехал."
+msgstr "What a seat costs, where to board and how long to wait. Told by people who travelled recently."
+
+msgid "Машина едет, когда заняты все места. Расписания нет, поэтому цены и место посадки рассказывают сами пассажиры. Приходите утром: после обеда машин меньше."
+msgstr "A car leaves when all seats are taken. There is no timetable, so passengers share prices and boarding points themselves. Come in the morning: there are fewer cars after noon."
+
+msgid "за место"
+msgstr "per seat"
+
+msgid "в пути, часов:"
+msgstr "hours on the road:"
+
+msgid "ждать, мин:"
+msgstr "wait, min:"
+
+msgid "Рассказов за полгода:"
+msgstr "Reports in six months:"
+
+msgid "Свежих рассказов нет. Ехали здесь? Подскажите другим."
+msgstr "No recent reports. Travelled here? Help others."
+
+msgid "Я здесь ехал"
+msgstr "I travelled this way"
+
+msgid "Расскажите о своей поездке"
+msgstr "Tell about your ride"
+
+msgid "Отправить"
+msgstr "Send"
+
+msgid "Войти и рассказать"
+msgstr "Log in and tell"
+
+msgid "На сегодня рассказов достаточно. Продолжите завтра."
+msgstr "That is enough reports for today. Continue tomorrow."
+
+msgid "Рассказ сохранён, но сначала его проверит модератор."
+msgstr "Your report is saved, but a moderator will check it first."
+
+msgid "Спасибо! Следующий пассажир не переплатит."
+msgstr "Thank you! The next passenger will not overpay."
+
+msgid "Направление"
+msgstr "Route"
+
+msgid "На чём ехали"
+msgstr "Vehicle"
+
+msgid "Сколько отдали за одно место, в валюте страны"
+msgstr "What you paid for one seat, in local currency"
+
+msgid "Где садились"
+msgstr "Where you boarded"
+
+msgid "Часов в пути"
+msgstr "Hours on the road"
+
+msgid "Сколько ждали, пока машина наберётся, мин"
+msgstr "How long you waited for the car to fill, min"
+
+msgid "Рынок, автостанция или улица. Имена и телефоны водителей не пишите."
+msgstr "A market, bus station or street. Do not write drivers' names or phones."
+
+msgid "Пишите о поездках за последние полгода: цены меняются."
+msgstr "Write about rides from the past six months: prices change."
+
+msgid "легковая"
+msgstr "car"
+
+msgid "внедорожник"
+msgstr "4x4"
+
+msgid "маршрутка"
+msgstr "minibus"

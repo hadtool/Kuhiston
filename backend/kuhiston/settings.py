@@ -87,6 +87,7 @@ INSTALLED_APPS = [
     'tours',
     'live',
     'hosting',
+    'rides',
 ]
 
 MIDDLEWARE = [

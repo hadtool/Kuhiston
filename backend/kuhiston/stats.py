@@ -10,6 +10,7 @@ from booking.models import BookingObject, BookingRequest
 from companions.models import CompanionPost
 from hosting.models import Host, StayReport, StayRequest
 from places.models import Place
+from rides.models import RideReport
 from roads.models import FRESH_DAYS, RoadReport, RoadSegment
 from routes.models import Route
 from tours.models import Agency, Tour, TourRequest
@@ -31,6 +32,8 @@ def waiting():
          reverse("admin:routes_route_changelist") + "?moderation_status__exact=pending"),
         ("Скрытые отчёты о дорогах", RoadReport.objects.filter(is_hidden=True).count(),
          reverse("admin:roads_roadreport_changelist") + "?is_hidden__exact=1"),
+        ("Скрытые рассказы об общих такси", RideReport.objects.filter(is_hidden=True).count(),
+         reverse("admin:rides_ridereport_changelist") + "?is_hidden__exact=1"),
         ("Попутчики: скрытые и с жалобами", CompanionPost.objects.active().filter(Q(is_hidden=True) | Q(reported_by__isnull=False)).distinct().count(),
          reverse("admin:companions_companionpost_changelist")),
         ("Жалобы на встречи в гостях", StayReport.objects.filter(is_done=False).count(),
@@ -74,6 +77,7 @@ def weekly():
         ("Заявки на туры", _by_week(TourRequest.objects.all(), now)),
         ("Просьбы о гостеприимстве", _by_week(StayRequest.objects.all(), now)),
         ("Поиски попутчиков", _by_week(CompanionPost.objects.all(), now)),
+        ("Рассказы об общих такси", _by_week(RideReport.objects.all(), now)),
         ("Отчёты о дорогах", _by_week(RoadReport.objects.all(), now)),
     ]
 

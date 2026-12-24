@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Общие такси и маршрутки: цены и откуда едут" %} — {{ brand_name }}{% endblock %}
+{% block description %}{% trans "Сколько стоит место, где садиться и сколько ждать. Рассказывают те, кто недавно ехал." %}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<h1 class="page-title">{% trans "Общие такси и маршрутки" %}</h1>
+<p class="page-meta">{% trans "Машина едет, когда заняты все места. Расписания нет, поэтому цены и место посадки рассказывают сами пассажиры. Приходите утром: после обеда машин меньше." %}</p>
+<ul class="road-list">
+{% for line in lines %}
+  <li class="card">
+    <h2>{{ line.name }}</h2>
+    {% if line.summary %}
+    <p><strong>{{ line.summary.price }} {{ line.currency }}</strong> {% trans "за место" %}{% if line.summary.price_min != line.summary.price_max %} ({{ line.summary.price_min }}–{{ line.summary.price_max }}){% endif %} · {% trans "в пути, часов:" %} {{ line.summary.hours }}{% if line.summary.waited is not None %} · {% trans "ждать, мин:" %} {{ line.summary.waited }}{% endif %}</p>
+    <p class="muted">{% trans "Рассказов за полгода:" %} {{ line.summary.count }}</p>
+    {% for report in line.reports %}<p><strong>{{ report.travelled_on|date:"d.m.Y" }}</strong> · {{ report.get_vehicle_display }}, {{ report.price }} {{ line.currency }}. {{ report.departure }}{% if report.comment %}. {{ report.comment }}{% endif %}</p>{% endfor %}
+    {% else %}<p class="muted">{% trans "Свежих рассказов нет. Ехали здесь? Подскажите другим." %}</p>{% endif %}
+    <a class="btn small ghost" href="{% if user.is_authenticated %}?line={{ line.id }}#report{% else %}{% url 'users:login' %}?next={{ request.path|urlencode }}%3Fline%3D{{ line.id }}%23report{% endif %}">{% trans "Я здесь ехал" %}<span class="visually-hidden">: {{ line.name }}</span></a>
+  </li>
+{% endfor %}
+</ul>
+<h2 class="section-title" id="report">{% trans "Расскажите о своей поездке" %}</h2>
+{% if form %}
+<form class="form-card" method="post">
+  {% csrf_token %}
+  {% include "_form_fields.html" %}
+  <button class="btn ochre" type="submit">{% trans "Отправить" %}</button>
+</form>
+{% else %}<p><a class="btn" href="{% url 'users:login' %}?next={{ request.path|urlencode }}">{% trans "Войти и рассказать" %}</a></p>{% endif %}
+{% endblock %}
