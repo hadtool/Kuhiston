@@ -16,7 +16,7 @@
   <h3>{{ r.name }}</h3>
   <p>{{ r.arrive|date:"d.m.Y" }} · {% trans "ночей:" %} {{ r.nights }} · {{ r.people }} {% trans "чел." %}</p>
   <p>{{ r.message|linebreaksbr }}</p>
-  {% if r.contacts_open %}<p><strong>{{ r.contact }}</strong>{% with link=r.contact|whatsapp %}{% if link %} · <a href="{{ link }}" rel="noopener" target="_blank">WhatsApp</a>{% endif %}{% endwith %}</p>{% endif %}
+  {% if r.contacts_open %}<p><strong>{{ r.contact }}</strong>{% with link=r.contact|whatsapp %}{% if link %} · <a href="{{ link }}" rel="noopener" target="_blank">WhatsApp</a>{% endif %}{% endwith %}</p><form method="post" action="{% url 'chat:ask' 'stay' r.pk %}">{% csrf_token %}<button class="btn small ghost" type="submit">{% trans "Написать" %}</button></form>{% endif %}
   {% for review in r.about_guest %}{% if forloop.first %}<p><strong>{% trans "Что пишут другие хозяева" %}</strong></p>{% endif %}{% include "hosting/_review.html" with who="" %}{% endfor %}
   {% if r.status == "new" and r.is_ahead %}<div class="actions">
     <form method="post" action="{% url 'hosting:answer' r.pk 'accept' %}">{% csrf_token %}<button class="btn small" type="submit">{% trans "Принять" %}</button></form>
@@ -32,7 +32,7 @@
   <span class="badge {% if r.status == 'accepted' %}status-confirmed{% elif r.status != 'new' %}status-cancelled{% endif %}">{{ r.get_status_display }}</span>
   <h3>{{ r.host.name }}, {{ r.host.city|get_name:LANGUAGE_CODE }}</h3>
   <p>{{ r.arrive|date:"d.m.Y" }} · {% trans "ночей:" %} {{ r.nights }}</p>
-  {% if r.contacts_open %}<p><strong>{{ r.host.address }}</strong><br>{{ r.host.contact }}{% with link=r.host.contact|whatsapp %}{% if link %} · <a href="{{ link }}" rel="noopener" target="_blank">WhatsApp</a>{% endif %}{% endwith %}</p>{% endif %}
+  {% if r.contacts_open %}<p><strong>{{ r.host.address }}</strong><br>{{ r.host.contact }}{% with link=r.host.contact|whatsapp %}{% if link %} · <a href="{{ link }}" rel="noopener" target="_blank">WhatsApp</a>{% endif %}{% endwith %}</p><form method="post" action="{% url 'chat:ask' 'stay' r.pk %}">{% csrf_token %}<button class="btn small ghost" type="submit">{% trans "Написать" %}</button></form>{% endif %}
   {% include "hosting/_after.html" with side="guest" %}
 </div>{% endfor %}</div>
 {% else %}<div class="plan-empty"><p>{% trans "Вы ещё ни к кому не просились." %}</p><a class="btn" href="{% url 'hosting:list' %}">{% trans "Найти хозяина" %}</a></div>{% endif %}

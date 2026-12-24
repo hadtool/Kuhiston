@@ -2817,3 +2817,294 @@ msgstr "There are no seats left for this departure. Choose another date."
 
 msgid "После жалобы принять этого гостя нельзя."
 msgstr "You cannot accept this guest after a report."
+
+msgid "Сообщения"
+msgstr "Messages"
+
+msgid "Разговоры с путешественниками, водителями и хозяевами."
+msgstr "Chats with travellers, drivers and hosts."
+
+msgid "с новыми сообщениями"
+msgstr "with new messages"
+
+msgid "Написать"
+msgstr "Write"
+
+msgid "Написать:"
+msgstr "Write to:"
+
+msgid "Спросить того, кто там"
+msgstr "Ask someone who is there"
+
+msgid "Человек увидит ваше имя на сайте. В горах связи может не быть часами, поэтому ответ приходит не сразу."
+msgstr "They will see your name on the site. In the mountains there may be no signal for hours, so a reply can take time."
+
+msgid "новое"
+msgstr "new"
+
+msgid "Вы"
+msgstr "You"
+
+msgid "Точка на карте"
+msgstr "Point on the map"
+
+msgid "Разговоров пока нет. Спросите того, кто сейчас в горах, или напишите попутчику."
+msgstr "No chats yet. Ask someone who is in the mountains now, or write to a travel companion."
+
+msgid "Кто готов ответить"
+msgstr "Who can answer"
+
+msgid "Заблокированные"
+msgstr "Blocked"
+
+msgid "Разблокировать"
+msgstr "Unblock"
+
+msgid "Все сообщения"
+msgstr "All messages"
+
+msgid "Безопасность и настройки"
+msgstr "Safety and settings"
+
+msgid "Не платите заранее незнакомым людям и не сообщайте, где ночуете один или одна. Пейзаж на фото тоже выдаёт место. Встречайтесь там, где есть люди."
+msgstr "Do not pay strangers in advance and do not say where you are sleeping alone. The view in a photo gives a place away too. Meet where there are other people."
+
+msgid "Точка исчезает через 3 часа, фото через 7 дней, текст через 30 дней. Переписку видите только вы двое. Модератор увидит последние сообщения, если кто-то из вас пожалуется."
+msgstr "A point disappears after 3 hours, a photo after 7 days, text after 30 days. Only the two of you see this chat. A moderator sees the latest messages if one of you reports it."
+
+msgid "Удалить переписку у себя"
+msgstr "Delete the chat on my side"
+
+msgid "Заблокировать"
+msgstr "Block"
+
+msgid "Пожаловаться и заблокировать"
+msgstr "Report and block"
+
+msgid "Переписка"
+msgstr "Chat"
+
+msgid "Ждём ответа. Когда человек ответит, можно будет писать дальше и отправлять фото."
+msgstr "Waiting for a reply. Once they answer, you can keep writing and send photos."
+
+msgid "Этому человеку сейчас нельзя написать."
+msgstr "You cannot write to this person right now."
+
+msgid "Добавить фото"
+msgstr "Add a photo"
+
+msgid "Отправить точку, где я"
+msgstr "Send the point where I am"
+
+msgid "Сообщение"
+msgstr "Message"
+
+msgid "Собеседник"
+msgstr "The other person"
+
+msgid "Фото из переписки"
+msgstr "Photo from the chat"
+
+msgid "Спросите того, кто там"
+msgstr "Ask someone who is there"
+
+msgid "Эти люди сами согласились ответить: расскажут, какая дорога и погода, и пришлют фото."
+msgstr "These people agreed to answer: they will tell you about the road and the weather and send a photo."
+
+msgid "Вам можно задать вопрос:"
+msgstr "People can ask you about:"
+
+msgid "до"
+msgstr "until"
+
+msgid "Для безопасности другие видят только область."
+msgstr "For safety others see only the region."
+
+msgid "Больше не спрашивать"
+msgstr "Stop questions"
+
+msgid "сейчас там"
+msgstr "there now"
+
+msgid "был(а) там на днях"
+msgstr "was there recently"
+
+msgid "Спросить"
+msgstr "Ask"
+
+msgid "Сейчас никто не отвечает. Будьте первым: расскажите о месте, где вы были."
+msgstr "Nobody is answering right now. Be the first: tell others about a place you visited."
+
+msgid "Я готов(а) отвечать"
+msgstr "I can answer questions"
+
+msgid "Готовы ответить сейчас:"
+msgstr "Ready to answer now:"
+
+msgid "Чтобы спросить или ответить, войдите в аккаунт."
+msgstr "Log in to ask or answer."
+
+msgid "Расскажите тем, кто только собирается: какая дорога, есть ли снег, стоит ли ехать."
+msgstr "Tell those who are still planning: what the road is like, whether there is snow, whether it is worth going."
+
+msgid "Что увидят другие."
+msgstr "What others will see."
+
+msgid "Место и вашу подпись, но не имя и не точку на карте. Имя откроется, только когда вы ответите. На Памире и у границы вместо места будет одна область."
+msgstr "The place and your note, but not your name or a point on the map. Your name opens only when you answer. In the Pamirs and near the border only the region is shown instead of the place."
+
+msgid "Если вы там один или одна, выберите «был(а) на днях» и отвечайте уже после отъезда: так безопаснее."
+msgstr "If you are there alone, choose “was there recently” and answer after you leave: it is safer."
+
+msgid "Включить"
+msgstr "Turn on"
+
+msgid "Отправлено. Как только вам ответят, разговор продолжится здесь."
+msgstr "Sent. As soon as they reply, the chat continues here."
+
+msgid "Нет связи. Сообщение осталось в поле, отправьте его позже."
+msgstr "No connection. Your message is still in the field, send it later."
+
+msgid "Фото готово к отправке."
+msgstr "The photo is ready to send."
+
+msgid "Не удалось открыть это фото."
+msgstr "Could not open this photo."
+
+msgid "Телефон не дал местоположение."
+msgstr "The phone did not give a location."
+
+msgid "Отправляем…"
+msgstr "Sending…"
+
+msgid "Отправить собеседнику точку, где вы сейчас? Она исчезнет через три часа."
+msgstr "Send the point where you are now? It disappears after three hours."
+
+msgid "Переписка удалена у вас."
+msgstr "The chat is deleted on your side."
+
+msgid "Этот человек больше не сможет вам писать."
+msgstr "This person can no longer write to you."
+
+msgid "Человек снова может вам писать."
+msgstr "This person can write to you again."
+
+msgid "Спасибо. Модератор получит последние сообщения, а человек больше не сможет вам писать."
+msgstr "Thank you. A moderator will get the latest messages, and this person can no longer write to you."
+
+msgid "вам написали"
+msgstr "you have a message"
+
+msgid "Вам пришло сообщение. Прочитать и ответить:"
+msgstr "You have a new message. Read and reply:"
+
+msgid "Ваш вопрос"
+msgstr "Your question"
+
+msgid "Без ссылок и телефонов. Следующее сообщение можно отправить после ответа."
+msgstr "No links or phone numbers. You can send the next message after a reply."
+
+msgid "Фото слишком большое. Уменьшите его и попробуйте снова."
+msgstr "The photo is too large. Make it smaller and try again."
+
+msgid "Напишите сообщение или добавьте фото."
+msgstr "Write a message or add a photo."
+
+msgid "Без ссылок, телефонов и адресов: ими обменяетесь, когда вам ответят."
+msgstr "No links, phone numbers or addresses: you can exchange them once they reply."
+
+msgid "В тексте есть слова, которые мы не публикуем. Напишите иначе."
+msgstr "The text has words we do not publish. Please rephrase."
+
+msgid "Это вы сами."
+msgstr "That is you."
+
+msgid "На вас поступило несколько жалоб. Модератор их разберёт, и вы снова сможете писать новым людям."
+msgstr "Several people have reported you. After a moderator reviews the reports you will be able to write to new people again."
+
+msgid "Сегодня вы уже написали многим. Продолжите завтра."
+msgstr "You have written to many people today. Continue tomorrow."
+
+msgid "Дождитесь ответа: пока можно отправить только одно сообщение."
+msgstr "Wait for a reply: for now you can send only one message."
+
+msgid "Фото и точку можно отправить, когда вам ответят."
+msgstr "You can send photos and points once they reply."
+
+msgid "На сегодня сообщений достаточно. Продолжите завтра."
+msgstr "That is enough messages for today. Continue tomorrow."
+
+msgid "На сегодня фотографий достаточно. Продолжите завтра."
+msgstr "That is enough photos for today. Continue tomorrow."
+
+msgid "Место для фотографий закончилось. Попробуйте позже, текст отправить можно."
+msgstr "There is no room for photos right now. Try later; you can still send text."
+
+msgid "Вопрос о месте"
+msgstr "Question about a place"
+
+msgid "Автостоп"
+msgstr "Hitchhiking"
+
+msgid "Гостеприимство"
+msgstr "Hospitality"
+
+msgid "Вы договорились о поездке. Уточните место и время."
+msgstr "You agreed on a ride. Settle the place and time."
+
+msgid "Пассажир сел в машину."
+msgstr "The passenger got into the car."
+
+msgid "Пассажир доехал."
+msgstr "The passenger has arrived."
+
+msgid "Поездка отменена."
+msgstr "The ride is cancelled."
+
+msgid "На сегодня изменений достаточно. Продолжите завтра."
+msgstr "That is enough changes for today. Continue tomorrow."
+
+msgid "Готово. Вопросы придут в «Сообщения»."
+msgstr "Done. Questions will arrive in Messages."
+
+msgid "Новых вопросов не будет. Начатые разговоры остались в «Сообщениях»."
+msgstr "There will be no new questions. Your chats are still in Messages."
+
+msgid "я сейчас там"
+msgstr "I am there now"
+
+msgid "я был(а) там на днях"
+msgstr "I was there recently"
+
+msgid "3 часа"
+msgstr "3 hours"
+
+msgid "12 часов"
+msgstr "12 hours"
+
+msgid "сутки"
+msgstr "a day"
+
+msgid "три дня"
+msgstr "three days"
+
+msgid "Сколько времени готовы отвечать"
+msgstr "How long you can answer"
+
+msgid "О каком месте"
+msgstr "About which place"
+
+msgid "Когда вы там"
+msgstr "When you are there"
+
+msgid "Что можете рассказать"
+msgstr "What you can tell"
+
+msgid "Например: дорога сухая, вода тёплая, пришлю фото озера. Без имён и телефонов."
+msgstr "For example: the road is dry, the water is warm, I can send a photo of the lake. No names or phone numbers."
+
+msgid "Сообщения: их видите только вы и собеседник. Точка исчезает через 3 часа, фото через 7 дней, текст через 30 дней. Если кто-то из вас пожалуется, модератор получит последние двенадцать сообщений и фото."
+msgstr "Messages: only you and the other person see them. A point disappears after 3 hours, a photo after 7 days, text after 30 days. If one of you reports the chat, a moderator gets the last twelve messages and a photo."
+
+msgid "«Спросите меня»: другие видят место и подпись, но не имя, пока вы сами не ответите. Запись исчезает в срок, который вы выбрали."
+msgstr "“Ask me”: others see the place and your note but not your name until you answer. The entry disappears at the time you chose."

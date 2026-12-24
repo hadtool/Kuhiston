@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.cache import cache
@@ -10,15 +12,18 @@ from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
+from chat.service import is_muted
 from kuhiston.limits import spend
 from places.models import City, Country, Place
 from users.models import User
 
 from . import feed
-from .forms import CheckinForm
-from .models import LINK_LIFE, Checkin, FamilyLink
+from .forms import CheckinForm, ResponderForm
+from .models import LINK_LIFE, Checkin, FamilyLink, Responder
 
 CHECKINS_PER_DAY = 20
+ANSWERS_PER_DAY = 10
+RESPONDERS_SHOWN = 60
 LANDMARKS = ["dushanbe", "khujand", "khorog"]  # подписи на карте, чтобы понять, где что
 
 
@@ -26,6 +31,7 @@ def _forget_old():
     if cache.add("live:cleanup", 1, 3600):
         Checkin.objects.outdated().delete()
         FamilyLink.objects.filter(expires_at__lt=timezone.now()).delete()
+        Responder.objects.filter(until__lt=timezone.now()).delete()
 
 
 @require_GET
@@ -46,23 +52,73 @@ def live_map(request):
         "searching": _("Ищем вас…"), "no_location": _("Телефон не дал местоположение. Выберите место сами."),
         "far": _("Рядом нет мест из каталога. Можно добавить точку для близких."),
         "point_on": _("Точка добавлена. Её увидят только те, у кого есть ваша ссылка."), "point_off": _("Точка убрана."),
-        "copied": _("Ссылка скопирована"),
+        "copied": _("Ссылка скопирована"), "ask": _("Спросить того, кто там"),
     }, "cities": [
         {"name": city.get_name(request.LANGUAGE_CODE), "point": [float(city.latitude), float(city.longitude)]}
         for city in City.objects.filter(country__is_active=True, code__in=LANDMARKS)
     ], "places": [
         {"id": place.pk, "name": place.get_name(request.LANGUAGE_CODE), "point": place.get_coordinates()}
         for place in Place.objects.published()
-    ]}
+    ], "responders_total": Responder.objects.active().count()}
     if request.user.is_authenticated:
+        responders = _responders(request)
+        # На карте один значок на место, какой бы человек там ни отвечал.
+        context["askable"] = list({person.place_id: {
+            "name": person.where_name, "point": person.place.get_coordinates(), "now": person.is_there_now,
+            "url": reverse("chat:ask", args=["place", person.pk]),
+        } for person in reversed(responders) if not person.is_vague}.values())
         link = FamilyLink.objects.filter(user=request.user, expires_at__gt=timezone.now()).first()
         context |= {
             "form": CheckinForm(language=request.LANGUAGE_CODE, initial={"place": request.GET.get("place")}),
+            "responders": responders,
+            "my_answer": Responder.objects.active().filter(user=request.user).select_related("place__region").first(),
             "mine": request.user.checkins.fresh().select_related("place"),
             "link": link,
             "link_url": request.build_absolute_uri(reverse("live:family", args=[link.token])) if link else "",
         }
     return render(request, "live/map.html", context)
+
+
+def _responders(request):
+    """Кто согласился ответить. Имени и точки здесь нет, только место."""
+    found = list(Responder.objects.for_reader(request.user)[:RESPONDERS_SHOWN])
+    for person in found:
+        person.where_name = person.where(request.LANGUAGE_CODE)
+    # Со страницы места: сначала те, кто знает именно его. Памир и граница остаются на своих местах в списке.
+    wanted = request.GET.get("about", "")
+    return sorted(found, key=lambda person: person.is_vague or str(person.place_id) != wanted)
+
+
+@login_required
+def answer(request):
+    """«Спросите меня»: включить или поправить."""
+    current = Responder.objects.filter(user=request.user).first()
+    form = ResponderForm(
+        request.POST or None, instance=current, language=request.LANGUAGE_CODE,
+        initial=None if current else {"place": request.GET.get("place")},
+    )
+    if request.method == "POST" and form.is_valid():
+        if is_muted(request.user):
+            messages.warning(request, _("На вас поступило несколько жалоб. Модератор их разберёт, и вы снова сможете писать новым людям."))
+        elif not spend(request.user, "answer", ANSWERS_PER_DAY):
+            messages.warning(request, _("На сегодня изменений достаточно. Продолжите завтра."))
+        else:
+            form.instance.user = request.user
+            form.instance.created_at = timezone.now()
+            form.instance.until = form.instance.created_at + timedelta(hours=form.cleaned_data["hours"])
+            form.save()
+            request.user.remember_language()
+            messages.success(request, _("Готово. Вопросы придут в «Сообщения»."))
+        return redirect("live:map")
+    return render(request, "live/answer.html", {"form": form, "current": current})
+
+
+@login_required
+@require_POST
+def answer_stop(request):
+    Responder.objects.filter(user=request.user).delete()
+    messages.success(request, _("Новых вопросов не будет. Начатые разговоры остались в «Сообщениях»."))
+    return redirect("live:map")
 
 
 @login_required

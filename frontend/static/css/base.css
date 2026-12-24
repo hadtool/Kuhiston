@@ -150,3 +150,7 @@ img { max-width: 100%; }
 @media (prefers-reduced-motion: no-preference) {
   .btn, .card, .chip { transition: background-color 0.15s, border-color 0.15s, transform 0.15s; }
 }
+
+/* ---------- непрочитанное в шапке ---------- */
+.account .chat-link { position: relative; display: inline-flex; padding: 8px; }
+.chat-link .count { position: absolute; top: 0; right: 0; min-width: 18px; padding: 0 4px; border-radius: 9px; background: var(--ochre-light); color: var(--ink); font-size: 0.72rem; font-weight: 700; line-height: 18px; text-align: center; }

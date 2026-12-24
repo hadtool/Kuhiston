@@ -79,6 +79,7 @@ def robots(request):
         # С любой языковой приставкой.
         "Disallow: /*api/",
         "Disallow: /*live/with/",
+        "Disallow: /*chat/",
         "Disallow: /*booking/my/",
         "Disallow: /*booking/mine/",
         "Disallow: /*users/",

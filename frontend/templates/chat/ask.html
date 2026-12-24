@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load i18n l10n %}
+{% block title %}{% trans "Написать" %} — {{ brand_name }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<h1 class="page-title">{% if name %}{% trans "Написать:" %} {{ name }}{% else %}{% trans "Спросить того, кто там" %}{% endif %}</h1>
+{% if title %}<p class="page-meta">{{ title }}</p>{% endif %}
+<form class="form-card" method="post">
+  {% csrf_token %}
+  {% include "_form_fields.html" %}
+  <button class="btn ochre" type="submit">{% trans "Отправить" %}</button>
+</form>
+<p class="muted">{% trans "Человек увидит ваше имя на сайте. В горах связи может не быть часами, поэтому ответ приходит не сразу." %}</p>
+{% endblock %}

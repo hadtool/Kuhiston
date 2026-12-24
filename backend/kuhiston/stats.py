@@ -7,6 +7,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from booking.models import BookingObject, BookingRequest
+from chat.models import Complaint, Conversation
 from companions.models import CompanionPost
 from hosting.models import Host, StayReport, StayRequest
 from places.models import Place
@@ -36,6 +37,8 @@ def waiting():
          reverse("admin:rides_ridereport_changelist") + "?is_hidden__exact=1"),
         ("Попутчики: скрытые и с жалобами", CompanionPost.objects.active().filter(Q(is_hidden=True) | Q(reported_by__isnull=False)).distinct().count(),
          reverse("admin:companions_companionpost_changelist")),
+        ("Жалобы на людей в переписке и автостопе", Complaint.objects.filter(is_done=False).count(),
+         reverse("admin:chat_complaint_changelist") + "?is_done__exact=0"),
         ("Жалобы на встречи в гостях", StayReport.objects.filter(is_done=False).count(),
          reverse("admin:hosting_stayreport_changelist") + "?is_done__exact=0"),
         ("Хозяева ждут звонка модератора", Host.objects.filter(moderation_status="pending").count(),
@@ -77,6 +80,7 @@ def weekly():
         ("Заявки на туры", _by_week(TourRequest.objects.all(), now)),
         ("Просьбы о гостеприимстве", _by_week(StayRequest.objects.all(), now)),
         ("Поиски попутчиков", _by_week(CompanionPost.objects.all(), now)),
+        ("Новые разговоры", _by_week(Conversation.objects.all(), now)),
         ("Рассказы об общих такси", _by_week(RideReport.objects.all(), now)),
         ("Отчёты о дорогах", _by_week(RoadReport.objects.all(), now)),
     ]

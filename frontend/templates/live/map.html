@@ -7,7 +7,7 @@
 <p class="page-meta">{% trans "Живая карта: где сейчас путешественники в Таджикистане. Без имён и точных адресов." %}</p>
 <section id="live" data-api="{% url 'api-live' %}" data-place-url="{% url 'places:detail' 0 %}">
   <p class="notice" id="live-example" hidden><strong>{% trans "Это выдуманный пример." %}</strong> {% trans "Так карта будет выглядеть, когда на ней появятся люди." %}</p>
-  <svg class="live-map" viewBox="0 0 632 467" role="img" aria-label="{% trans 'Карта Таджикистана. Те же данные в списке ниже.' %}">{% include "live/_outline.html" %}<g id="live-cities"></g><g id="live-dots"></g></svg>
+  <svg class="live-map" viewBox="0 0 632 467" role="group" aria-label="{% trans 'Карта Таджикистана. Те же данные в списке ниже.' %}">{% include "live/_outline.html" %}<g id="live-cities"></g><g id="live-dots"></g><g id="live-ask"></g></svg>
   <p class="muted" id="live-status" role="status">{% trans "Загружаем…" %}</p>
   <div class="live-lists">
     <div id="live-places" hidden><h2 class="section-title">{% trans "Популярные места прямо сейчас" %}</h2><ul class="fav-list"></ul></div>
@@ -17,6 +17,31 @@
     <p>{% trans "Место появляется, только если там отметились хотя бы пять человек с аккаунтами старше трёх дней. Показываем с опозданием от одного до трёх часов, на Памире на сутки и больше и только областью. Места у границы не показываем никогда. Так по карте трудно выследить одного человека." %}</p>
   </details>
 </section>
+
+<h2 class="section-title" id="ask">{% trans "Спросите того, кто там" %}</h2>
+<p>{% trans "Эти люди сами согласились ответить: расскажут, какая дорога и погода, и пришлют фото." %}</p>
+{% if user.is_authenticated %}
+{% if my_answer %}
+<div class="notice"><strong>{% trans "Вам можно задать вопрос:" %}</strong> {{ my_answer.place|get_name:LANGUAGE_CODE }}, {% trans "до" %} {{ my_answer.until|date:"d.m H:i" }}.{% if my_answer.is_vague %} {% trans "Для безопасности другие видят только область." %}{% endif %}
+  <div class="actions"><a class="btn small" href="{% url 'live:answer' %}">{% trans "Изменить" %}</a><form method="post" action="{% url 'live:answer_stop' %}">{% csrf_token %}<button class="btn small ghost" type="submit">{% trans "Больше не спрашивать" %}</button></form></div>
+</div>
+{% endif %}
+{% if responders %}<div class="grid" id="responders">{% for r in responders %}
+<article class="card">
+  <span class="badge{% if r.is_there_now %} season{% endif %}">{% if r.is_there_now %}{% trans "сейчас там" %}{% else %}{% trans "был(а) там на днях" %}{% endif %}</span>
+  <h3>{{ r.where_name }}</h3>
+  {% if r.note %}<p>{{ r.note }}</p>{% endif %}
+  <a class="btn small" href="{% url 'chat:ask' 'place' r.pk %}">{% trans "Спросить" %}</a>
+</article>{% endfor %}</div>
+{% else %}<p class="muted">{% trans "Сейчас никто не отвечает. Будьте первым: расскажите о месте, где вы были." %}</p>{% endif %}
+{% if not my_answer %}<div class="actions"><a class="btn ochre" href="{% url 'live:answer' %}">{% trans "Я готов(а) отвечать" %}</a></div>{% endif %}
+{% else %}
+<p>{% if responders_total %}<strong>{% trans "Готовы ответить сейчас:" %} {{ responders_total }}.</strong> {% endif %}{% trans "Чтобы спросить или ответить, войдите в аккаунт." %}</p>
+<div class="actions">
+  <a class="btn ochre" href="{% url 'users:signup' %}?next={{ request.path|urlencode }}%23ask">{% trans "Регистрация" %}</a>
+  <a class="btn ghost" href="{% url 'users:login' %}?next={{ request.path|urlencode }}%23ask">{% trans "Вход" %}</a>
+</div>
+{% endif %}
 
 <h2 class="section-title" id="me">{% trans "Я здесь" %}</h2>
 {% if user.is_authenticated %}
@@ -60,6 +85,6 @@
   <a class="btn ghost" href="{% url 'users:login' %}?next={{ request.path|urlencode }}">{% trans "Вход" %}</a>
 </div>
 {% endif %}
-{{ places|json_script:"live-catalog" }}{{ cities|json_script:"live-cities-data" }}{{ js_strings|json_script:"page-strings" }}
+{{ places|json_script:"live-catalog" }}{{ cities|json_script:"live-cities-data" }}{% if askable %}{{ askable|json_script:"live-askable" }}{% endif %}{{ js_strings|json_script:"page-strings" }}
 {% endblock %}
 {% block scripts %}<script src="{% static 'js/live.js' %}"></script>{% endblock %}

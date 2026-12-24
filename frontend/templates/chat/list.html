@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Сообщения" %} — {{ brand_name }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<h1 class="page-title">{% trans "Сообщения" %}</h1>
+{% if conversations %}
+<ul class="chat-list">{% for c in conversations %}<li><a href="{% url 'chat:detail' c.pk %}"{% if c.is_unread %} class="is-unread"{% endif %}>
+  <span><strong>{{ c.name }}</strong> <span class="muted">{{ c.topic }}</span>{% if c.is_unread %} <span class="badge promoted">{% trans "новое" %}</span>{% endif %}
+  <br><span class="chat-list__last">{% if c.last.author_id == user.pk %}{% trans "Вы" %}: {% endif %}{% if c.last.event %}{{ c.last.get_event_display }}{% elif c.last.text %}{{ c.last.text|truncatechars:90 }}{% elif c.last.latitude is not None %}{% trans "Точка на карте" %}{% else %}{% trans "Фото" %}{% endif %}</span></span>
+  <time class="muted" datetime="{{ c.updated_at|date:'c' }}">{{ c.updated_at|date:"d.m H:i" }}</time></a></li>{% endfor %}</ul>
+{% else %}
+<div class="plan-empty"><p>{% trans "Разговоров пока нет. Спросите того, кто сейчас в горах, или напишите попутчику." %}</p>
+<a class="btn ochre" href="{% url 'live:map' %}#ask">{% trans "Кто готов ответить" %}</a></div>
+{% endif %}
+{% if blocked %}
+<details><summary>{% trans "Заблокированные" %} ({{ blocked|length }})</summary>
+<ul class="fav-list">{% for b in blocked %}<li><span>{{ b.whom.public_name }}</span><form method="post" action="{% url 'chat:unblock' b.pk %}">{% csrf_token %}<button class="btn small ghost" type="submit">{% trans "Разблокировать" %}</button></form></li>{% endfor %}</ul></details>
+{% endif %}
+{% endblock %}

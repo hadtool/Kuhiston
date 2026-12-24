@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{{ state.name }} — {{ brand_name }}{% endblock %}
+{% block main_class %}narrow chat-page{% endblock %}
+{% block content %}
+<p class="auth-links"><a href="{% url 'chat:list' %}">{% trans "Все сообщения" %}</a></p>
+<h1 class="page-title" id="chat-name">{{ state.name }}</h1>
+<p class="page-meta">{{ topic }}</p>
+<details class="chat-menu"><summary>{% trans "Безопасность и настройки" %}</summary>
+  <p>{% trans "Не платите заранее незнакомым людям и не сообщайте, где ночуете один или одна. Пейзаж на фото тоже выдаёт место. Встречайтесь там, где есть люди." %}</p>
+  <p class="muted">{% trans "Точка исчезает через 3 часа, фото через 7 дней, текст через 30 дней. Переписку видите только вы двое. Модератор увидит последние сообщения, если кто-то из вас пожалуется." %}</p>
+  <div class="actions">
+    <form method="post" action="{% url 'chat:clear' conversation.pk %}">{% csrf_token %}<button class="btn small ghost" type="submit">{% trans "Удалить переписку у себя" %}</button></form>
+    <form method="post" action="{% url 'chat:block' conversation.pk %}">{% csrf_token %}<button class="btn small ghost" type="submit">{% trans "Заблокировать" %}</button></form>
+  </div>
+  <form method="post" action="{% url 'chat:report' conversation.pk %}">{% csrf_token %}
+    <div class="field"><label for="{{ complaint.reason.id_for_label }}">{{ complaint.reason.label }}</label>{{ complaint.reason }}</div>
+    <button class="btn small danger" type="submit">{% trans "Пожаловаться и заблокировать" %}</button>
+  </form>
+</details>
+
+<div id="chat" data-feed="{% url 'chat:feed' conversation.pk %}" data-last="{{ last }}" data-open="{{ state.is_open|yesno:'1,0' }}">
+  <div class="chat-log" id="chat-log" role="log" aria-live="polite" aria-label="{% trans 'Переписка' %}" tabindex="0">{% for message in chat_messages %}{% include "chat/_message.html" %}{% endfor %}</div>
+  <p class="notice" id="chat-waiting"{% if not state.waiting %} hidden{% endif %}>{% trans "Ждём ответа. Когда человек ответит, можно будет писать дальше и отправлять фото." %}</p>
+  <p class="notice" id="chat-blocked"{% if not state.blocked %} hidden{% endif %}>{% trans "Этому человеку сейчас нельзя написать." %}</p>
+  <form class="chat-form" id="chat-form" method="post" enctype="multipart/form-data"{% if state.waiting or state.blocked %} hidden{% endif %}>
+    {% csrf_token %}
+    <input type="hidden" name="point"><input type="hidden" name="nonce">
+    <p class="muted" id="chat-hint" role="status"></p>
+    <div class="chat-form__row">
+      <span id="chat-extras"{% if not state.is_open %} hidden{% endif %}>
+        <label class="chat-tool"><svg class="icon" aria-hidden="true"><use href="#i-camera"/></svg><span class="visually-hidden">{% trans "Добавить фото" %}</span><input type="file" name="photo" accept="image/*"></label>
+        <button class="chat-tool" type="button" id="chat-point" hidden><svg class="icon" aria-hidden="true"><use href="#i-near"/></svg><span class="visually-hidden">{% trans "Отправить точку, где я" %}</span></button>
+      </span>
+      <label class="visually-hidden" for="chat-text">{% trans "Сообщение" %}</label>
+      <textarea id="chat-text" name="text" rows="1" maxlength="1000" placeholder="{% trans 'Сообщение' %}"></textarea>
+      <button class="btn ochre" type="submit"><svg class="icon" aria-hidden="true"><use href="#i-up"/></svg><span class="visually-hidden">{% trans "Отправить" %}</span></button>
+    </div>
+  </form>
+</div>
+{{ js_strings|json_script:"page-strings" }}
+{% endblock %}
+{% block footer %}{% endblock %}
+{% block scripts %}<script src="{% static 'js/chat.js' %}"></script>{% endblock %}

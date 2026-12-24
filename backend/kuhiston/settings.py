@@ -88,6 +88,7 @@ INSTALLED_APPS = [
     'live',
     'hosting',
     'rides',
+    'chat',
 ]
 
 MIDDLEWARE = [
@@ -123,6 +124,7 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 'django.template.context_processors.i18n',
                 'kuhiston.context_processors.brand_context_processor',
+                'chat.context.unread',
             ],
         },
     },

@@ -28,6 +28,7 @@
   {% if tours_count %}<a class="btn ghost" href="{% url 'tours:list' %}?place={{ place.pk }}"><svg class="icon"><use href="#i-days"/></svg>{% trans "Туры сюда" %} ({{ tours_count }})</a>{% endif %}
   <button class="btn ghost" type="button" data-fav="{{ place.pk }}" aria-pressed="false"><svg class="icon"><use href="#i-heart"/></svg>{% trans "В избранное" %}</button>
   <button class="btn ghost" type="button" data-visited="{{ place.pk }}" aria-pressed="false"><svg class="icon"><use href="#i-check"/></svg>{% trans "Я здесь был" %}</button>
+  {% if responders_count %}<a class="btn ochre" href="{% url 'live:map' %}?about={{ place.pk }}#ask"><svg class="icon"><use href="#i-chat"/></svg>{% trans "Спросить того, кто там" %}</a>{% endif %}
   <a class="btn ghost" href="{% url 'live:map' %}?place={{ place.pk }}#me"><svg class="icon"><use href="#i-near"/></svg>{% trans "Я сейчас здесь" %}</a>
   <button class="btn ghost" type="button" data-share><svg class="icon"><use href="#i-share"/></svg>{% trans "Поделиться" %}</button>
 </div>

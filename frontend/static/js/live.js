@@ -43,6 +43,20 @@
     }).filter(Boolean));
   }
 
+  /* Кто сам согласился ответить: значок стоит на месте из каталога, а не там, где человек. */
+  function drawAskable() {
+    const people = document.getElementById("live-askable") ? Kuh.readJson("live-askable") : [];
+    $("live-ask").replaceChildren(...people.map((person) => {
+      const group = at(person.point, `live-ask${person.now ? " is-now" : ""}`);
+      if (!group) return null;
+      const link = node("a", { href: person.url, "aria-label": `${T.ask}: ${person.name}` });
+      // Значок выше точки места, чтобы не закрывать число людей.
+      link.append(node("title", {}, `${T.ask}: ${person.name}`), node("circle", { r: 13, cy: -16 }), node("path", { d: "M-6-21h12v8h-7l-3 3v-3h-2z" }));
+      group.append(link);
+      return group;
+    }).filter(Boolean));
+  }
+
   function list(id, items, row) {
     const box = $(id);
     box.hidden = !items.length;
@@ -80,12 +94,13 @@
     $("live-status").textContent = data.regions.length ? `${T.updated} ${time}` : T.empty;
   }
 
-  let shown = null;
+  let shown = null; // последняя сводка
   function draw() {
     drawCities();
+    drawAskable();
     if (shown) show(shown);
   }
-  drawCities();
+  draw();
   window.addEventListener("resize", draw);
 
   let loadedAt = 0;

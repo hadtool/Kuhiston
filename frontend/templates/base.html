@@ -44,6 +44,7 @@
   </nav>
   <div class="account">
     {% if user.is_authenticated %}
+      <a class="chat-link" href="{% url 'chat:list' %}"{% if request.resolver_match.app_name == 'chat' %} aria-current="page"{% endif %}><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg><span class="visually-hidden">{% trans "Сообщения" %}</span>{% if unread_chats %}<span class="count">{{ unread_chats }}<span class="visually-hidden"> {% trans "с новыми сообщениями" %}</span></span>{% endif %}</a>
       {% if user.is_volunteer %}<a class="account__secondary" href="{% url 'places:volunteer_place_add' %}">{% trans "Добавить место" %}</a>{% endif %}
       {% if user.is_place_owner %}<a class="account__secondary" href="{% url 'booking:my_panel' %}">{% trans "Кабинет" %}</a>{% endif %}
       <a class="account__secondary" href="{% url 'booking:my_requests' %}">{% trans "Мои заявки" %}</a>

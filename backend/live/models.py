@@ -12,6 +12,7 @@ from django.conf import settings
 from django.db import models
 from django.db.models import Q
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 from places.models import Place
 
@@ -77,3 +78,60 @@ class FamilyLink(models.Model):
     class Meta:
         verbose_name = "ссылка для близких"
         verbose_name_plural = "ссылки для близких"
+
+
+class ResponderQuerySet(models.QuerySet):
+    def active(self):
+        return self.filter(
+            until__gt=timezone.now(), user__is_active=True, place__moderation_status=Place.ModerationStatus.PUBLISHED,
+            place__region__country__is_active=True,
+        )
+
+    def for_reader(self, user):
+        """Кого показать этому человеку: без него самого и без тех, с кем они заблокировали друг друга."""
+        return self.active().exclude(user=user).exclude(
+            user__blocks__whom=user,
+        ).exclude(user__blocked_by__who=user).select_related("place__region__country")
+
+    def about(self, place):
+        """Ответы о месте. Памир и граница сюда не попадают: иначе перебором мест можно узнать, где человек."""
+        return self.active().filter(place=place, place__near_border=False, place__region__needs_permit=False)
+
+
+class Responder(models.Model):
+    """«Спросите меня»: человек сам согласился ответить на вопросы о месте и прислать фото.
+
+    На общей карте отдельных людей по-прежнему нет. Здесь видно место, но не имя и не точка.
+    """
+
+    class When(models.TextChoices):
+        NOW = "now", _("я сейчас там")
+        RECENT = "recent", _("я был(а) там на днях")
+
+    HOURS = [(3, _("3 часа")), (12, _("12 часов")), (24, _("сутки")), (72, _("три дня"))]
+
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="responder", verbose_name="человек")
+    place = models.ForeignKey(Place, on_delete=models.CASCADE, related_name="responders", verbose_name="место")
+    when = models.CharField(max_length=8, choices=When.choices, default=When.RECENT, verbose_name="когда")
+    note = models.CharField(max_length=160, blank=True, verbose_name="подпись")
+    created_at = models.DateTimeField(default=timezone.now)
+    until = models.DateTimeField(db_index=True, verbose_name="отвечает до")
+
+    objects = ResponderQuerySet.as_manager()
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "готов ответить с места"
+        verbose_name_plural = "готовы ответить с места"
+
+    @property
+    def is_vague(self):
+        """На Памире и у границы людей мало: называем только область и не говорим, что человек там сейчас."""
+        return self.place.region.needs_permit or self.place.near_border
+
+    def where(self, language):
+        return (self.place.region if self.is_vague else self.place).get_name(language)
+
+    @property
+    def is_there_now(self):
+        return self.when == self.When.NOW and not self.is_vague

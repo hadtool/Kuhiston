@@ -20,6 +20,7 @@ from kuhiston.geo import haversine_km
 from kuhiston.languages import suggested_language
 from kuhiston.moderation import check_place
 from kuhiston.seasons import SEASONS, is_good_month, season_labels, season_of_month
+from live.models import Responder
 from routes.models import RouteStop
 from routes.views import published_routes
 from tours.models import Tour
@@ -345,6 +346,7 @@ def place_detail(request, pk):
         "currency": place.region.country.get_currency(language),
         "booking_objects": BookingObject.objects.visible().filter(places=place).select_related("category")[:4],
         "tours_count": Tour.objects.visible().filter(places=place).count(),
+        "responders_count": Responder.objects.about(place).count(),
         "reviews": place.reviews.select_related("author")[:20],
         "needs_permit": place.region.needs_permit,
         "high_altitude": (place.elevation_m or 0) >= 3000,
