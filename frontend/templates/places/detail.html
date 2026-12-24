@@ -50,7 +50,7 @@
     {% endif %}
     {% for review in reviews %}
     <div class="review-item">
-      <strong>{{ review.author.username|default:"—" }}</strong>
+      <strong>{{ review.author.public_name|default:"—" }}</strong>
       <span class="stars" aria-label="{{ review.rating }}/5">{% for n in "12345" %}{% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}{% endfor %}</span>
       <span class="muted">{{ review.created_at|date:"d.m.Y" }}</span>
       {% if review.text %}<p>{{ review.text|linebreaksbr }}</p>{% endif %}

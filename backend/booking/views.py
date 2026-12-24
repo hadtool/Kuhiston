@@ -31,7 +31,7 @@ MAX_WITH_ALTERNATIVES = 5  # подбор стоит запроса, а стар
 REPEAT_WINDOW = timedelta(minutes=10)  # та же заявка за это время — повтор из-за плохой связи
 
 
-def _url_maker(request):
+def url_maker(request):
     """Ссылки для писем: на языке получателя, а не того, кто нажал кнопку."""
     def make_url(name, language):
         with translation.override(language):
@@ -91,7 +91,7 @@ def object_detail(request, pk):
         if repeated:
             messages.info(request, _("Эта заявка уже отправлена. Владелец её видит."))
             return redirect("booking:my_requests")
-        notify_owner(request_obj, "new", _url_maker(request))
+        notify_owner(request_obj, "new", url_maker(request))
         messages.success(request, _("Заявка отправлена! Владелец свяжется с вами."))
         return redirect("booking:my_requests")
     return render(request, "booking/object_detail.html", {
@@ -123,9 +123,11 @@ def my_requests(request):
 @require_POST
 def cancel_request(request, pk):
     """Отмена своей заявки туристом."""
-    req_obj = get_object_or_404(BookingRequest, pk=pk, tourist=request.user)
-    if req_obj.can_cancel and req_obj.change_status(BookingRequest.Status.CANCELLED, allowed_from=[req_obj.status]):
-        notify_owner(req_obj, "cancelled", _url_maker(request))
+    with transaction.atomic():  # та же блокировка, что у отзыва: иначе они могли бы пройти одновременно
+        req_obj = get_object_or_404(BookingRequest.objects.select_for_update(), pk=pk, tourist=request.user)
+        cancelled = req_obj.can_cancel and req_obj.change_status(BookingRequest.Status.CANCELLED, allowed_from=[req_obj.status])
+    if cancelled:
+        notify_owner(req_obj, "cancelled", url_maker(request))
         messages.success(request, _("Заявка отменена."))
     return redirect("booking:my_requests")
 
@@ -137,7 +139,7 @@ def remind_owner(request, pk):
     req_obj = get_object_or_404(BookingRequest, pk=pk, tourist=request.user)
     waiting = BookingRequest.objects.filter(pk=pk, status=BookingRequest.Status.NEW, reminded_at=None)
     if req_obj.can_remind and waiting.update(reminded_at=timezone.now()):
-        if notify_owner(req_obj, "reminder", _url_maker(request)):
+        if notify_owner(req_obj, "reminder", url_maker(request)):
             messages.success(request, _("Напомнили владельцу. Если он не ответит, посмотрите другие предложения рядом."))
         else:
             BookingRequest.objects.filter(pk=pk).update(reminded_at=None)  # письма не было — попытка не потрачена
@@ -153,7 +155,11 @@ def review_add(request, pk):
         return redirect("booking:my_requests")
     form = GuestReviewForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        GuestReview.objects.get_or_create(request=req_obj, defaults=form.cleaned_data)
+        with transaction.atomic():
+            fresh = BookingRequest.objects.select_for_update().get(pk=pk)
+            if not fresh.can_review:
+                return redirect("booking:my_requests")
+            GuestReview.objects.get_or_create(request=fresh, defaults=form.cleaned_data)
         messages.success(request, _("Спасибо! Отзыв сохранён"))
         return redirect("booking:my_requests")
     return render(request, "booking/review_form.html", {"form": form, "object": req_obj.booking_object})
@@ -270,6 +276,6 @@ def set_status(request, pk, status):
     # Отменённую туристом заявку подтвердить уже нельзя.
     if status in {"confirmed", "rejected"} and req_obj.change_status(status, allowed_from=[BookingRequest.Status.NEW]):
         if req_obj.status == status:  # турист мог отменить заявку, пока владелец отвечал
-            notify_tourist(req_obj, status == "confirmed", _url_maker(request))
+            notify_tourist(req_obj, status == "confirmed", url_maker(request))
         messages.success(request, _("Заявка: %s.") % req_obj.get_status_display().lower())
     return redirect("booking:my_panel")

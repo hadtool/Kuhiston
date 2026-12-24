@@ -184,6 +184,38 @@ class BookingTests(BookingTestCase):
         opened.refresh_from_db()
         self.assertEqual((opened.name_ru, opened.qr_visits), ("Новое имя", 1))
 
+    def test_deleting_an_account_erases_contacts_but_not_other_people(self):
+        self.object.email = "host@example.com"
+        self.object.save()
+        self.tourist.set_password("tourist-pass-1")
+        self.tourist.save()
+        request = self.request(notes="Мой адрес: Рудаки 1")
+        self.client.force_login(self.tourist)
+        url = reverse("users:delete")
+        self.client.post(url, {"password": "guess"})
+        self.assertTrue(User.objects.filter(pk=self.tourist.pk).exists())
+        self.client.post(url, {"password": "tourist-pass-1"})
+        self.assertFalse(User.objects.filter(username="tourist").exists())
+        request.refresh_from_db()
+        self.assertEqual((request.status, request.tourist_contact, request.notes), ("cancelled", "—", ""))
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertTrue(BookingObject.objects.get().is_active)
+
+    def test_deleting_an_owner_hides_listings_and_answers_guests(self):
+        self.tourist.email = "guest@example.com"
+        self.tourist.save()
+        self.owner.set_password("owner-pass-1")
+        self.owner.save()
+        self.object.phone = "+992900112233"
+        self.object.save()
+        request = self.request()
+        self.client.force_login(self.owner)
+        self.client.post(reverse("users:delete"), {"password": "owner-pass-1"})
+        self.object.refresh_from_db()
+        request.refresh_from_db()
+        self.assertEqual((self.object.is_active, self.object.phone, request.status), (False, "", "rejected"))
+        self.assertEqual(mail.outbox[0].to, ["guest@example.com"])
+
     def test_owner_is_warned_about_overlapping_dates(self):
         day = timezone.localdate() + timedelta(days=10)
         stay = lambda start, end, **extra: BookingRequest.objects.create(  # noqa: E731

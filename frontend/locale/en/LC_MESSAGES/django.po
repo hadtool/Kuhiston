@@ -1761,3 +1761,81 @@ msgstr "All posts"
 
 msgid "Увидят только те, кто вошёл в аккаунт. Чужой контакт не указывайте."
 msgstr "Only people who are logged in will see it. Do not enter someone else's contact."
+
+msgid "Ваши данные"
+msgstr "Your data"
+
+msgid "Что мы делаем с вашими данными"
+msgstr "What we do with your data"
+
+msgid "Удалить аккаунт"
+msgstr "Delete account"
+
+msgid "Вернуть аккаунт будет нельзя. Будущие поездки отменим и предупредим вторую сторону, если у неё указана почта."
+msgstr "You cannot get the account back. We will cancel upcoming trips and tell the other side if they left an email."
+
+msgid "Имя, контакт и комментарий из ваших заявок сотрём."
+msgstr "We erase the name, contact and comment from your requests."
+
+msgid "Ваши объявления скроем, телефон и почту из них уберём."
+msgstr "We hide your listings and remove the phone and email from them."
+
+msgid "Отчёты о дорогах и поиски попутчиков удалим."
+msgstr "We delete your road reports and travel buddy posts."
+
+msgid "Отзывы и добавленные места останутся без вашего имени."
+msgstr "Reviews and places you added stay without your name."
+
+msgid "Удалить навсегда"
+msgstr "Delete forever"
+
+msgid "Аккаунт удалён."
+msgstr "Account deleted."
+
+msgid "Коротко: рекламы и слежки нет, карту и поездки можно смотреть без регистрации."
+msgstr "In short: no ads, no tracking, and you can use the map and trip planner without an account."
+
+msgid "Что хранится на сайте"
+msgstr "What the site stores"
+
+msgid "Аккаунт: имя пользователя, пароль в зашифрованном виде и почта, если вы её указали."
+msgstr "Account: your username, a hashed password, and your email if you gave one."
+
+msgid "Заявка: имя, контакт, даты и комментарий. Их видит владелец, которому вы пишете."
+msgstr "Request: name, contact, dates and comment. The owner you write to sees them."
+
+msgid "Поиск попутчиков: текст видят все, контакт — только вошедшие. Через месяц после старта объявление стираем."
+msgstr "Travel buddies: everyone sees the text, only logged-in people see the contact. We erase the post a month after the start date."
+
+msgid "Отзывы, отчёты о дорогах и добавленные места: они видны всем."
+msgstr "Reviews, road reports and places you add: visible to everyone."
+
+msgid "Что остаётся в телефоне"
+msgstr "What stays on your phone"
+
+msgid "Избранное, паспорт путешественника и сохранённые поездки. Мы их не видим, и при очистке браузера они пропадут."
+msgstr "Favourites, your traveller passport and saved trips. We do not see them, and clearing the browser removes them."
+
+msgid "Ваше местоположение"
+msgstr "Your location"
+
+msgid "Спрашиваем его, только когда вы сами нажали кнопку. Чтобы построить дорогу, отправляем координаты сервису маршрутов OSRM. В базу их не записываем."
+msgstr "We ask for it only when you press a button. To draw a route we send the coordinates to the OSRM routing service. We do not write them to our database."
+
+msgid "Другие сервисы"
+msgstr "Other services"
+
+msgid "Карту ваш браузер загружает у MapTiler, поэтому MapTiler видит ваш IP-адрес. Погоду берём у Open-Meteo и отправляем туда только координаты места."
+msgstr "Your browser loads the map from MapTiler, so MapTiler sees your IP address. We get weather from Open-Meteo and send only the coordinates of the place."
+
+msgid "Удаление"
+msgstr "Deletion"
+
+msgid "Аккаунт и личные данные можно удалить самому."
+msgstr "You can delete your account and personal data yourself."
+
+msgid "Проверяет модератор"
+msgstr "Waiting for a moderator"
+
+msgid "Путешественник"
+msgstr "Traveller"

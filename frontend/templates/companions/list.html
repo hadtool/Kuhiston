@@ -12,10 +12,11 @@
 {% for post in posts %}
 <article class="card">
   <span class="badge">{% trans "Ищут человек:" %} {{ post.seats }}</span>
+  {% if post.is_hidden %}<span class="badge status-pending">{% trans "Проверяет модератор" %}</span>{% endif %}
   <h2>{{ post.start_date|date:"d.m.Y" }} · {{ post.city_name }}</h2>
   <p>{% trans "Дней:" %} {{ post.days }}{% if post.places %} · {{ post.places|join:" → " }}{% endif %}</p>
   <p>{{ post.note|linebreaksbr }}</p>
-  <p class="muted">{{ post.author.username }}</p>
+  <p class="muted">{{ post.author.public_name }}</p>
   {% if user.is_authenticated %}{% if post.author_id != user.pk %}<form method="post" action="{% url 'companions:contact' post.pk %}">{% csrf_token %}<button class="btn small" type="submit">{% trans "Показать контакт" %}</button></form>{% endif %}{% else %}<p><a href="{% url 'users:login' %}?next={{ request.path|urlencode }}">{% trans "Войдите, чтобы увидеть контакт" %}</a></p>{% endif %}
   <div class="actions">
     {% if post.plan_query %}<a class="btn small ghost" href="{% url 'trips:plan' %}?{{ post.plan_query }}">{% trans "Открыть план" %}</a>{% endif %}

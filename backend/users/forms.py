@@ -38,6 +38,23 @@ class TouristSignupForm(UserCreationForm):
         self.fields["email"].help_text = _("Для ответов на заявки и восстановления пароля.")
 
 
+class DeleteAccountForm(forms.Form):
+    """Открытой сессии мало: удаление необратимо."""
+
+    password = forms.CharField(
+        label=_lazy("Текущий пароль"), strip=False, widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}),
+    )
+
+    def __init__(self, *args, user, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.user = user
+
+    def clean_password(self):
+        if not self.user.check_password(self.cleaned_data["password"]):
+            raise forms.ValidationError(_("Неверный пароль."))
+        return self.cleaned_data["password"]
+
+
 class EmailForm(forms.ModelForm):
     """По почте восстанавливают пароль, поэтому открытой сессии для её смены мало."""
 

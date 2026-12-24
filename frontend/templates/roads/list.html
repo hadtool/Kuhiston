@@ -12,7 +12,7 @@
     {% if road.latest %}<span class="badge road-{{ road.latest.status }}">{{ road.latest.get_status_display }}</span>{% else %}<span class="badge">{% trans "Нет свежих отчётов" %}</span>{% endif %}
     <h2>{{ road.name }}</h2>
     {% for report in road.reports %}
-    <p><strong>{{ report.travelled_on|date:"d.m.Y" }}</strong> · {{ report.get_status_display }}{% if report.comment %}: {{ report.comment }}{% endif %} <span class="muted">— {{ report.author.username }}</span></p>
+    <p><strong>{{ report.travelled_on|date:"d.m.Y" }}</strong> · {{ report.get_status_display }}{% if report.comment %}: {{ report.comment }}{% endif %} <span class="muted">— {{ report.author.public_name }}</span></p>
     {% endfor %}
     <a class="btn small ghost" href="{% if user.is_authenticated %}?road={{ road.id }}#report{% else %}{% url 'users:login' %}?next={{ request.path|urlencode }}%3Froad%3D{{ road.id }}%23report{% endif %}">{% trans "Я здесь проехал" %}<span class="visually-hidden">: {{ road.name }}</span></a>
   </li>

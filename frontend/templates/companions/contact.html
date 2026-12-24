@@ -3,7 +3,7 @@
 {% block title %}{% trans "Контакт" %} — {{ brand_name }}{% endblock %}
 {% block main_class %}narrow{% endblock %}
 {% block content %}
-<h1 class="page-title">{{ post.author.username }}</h1>
+<h1 class="page-title">{{ post.author.public_name }}</h1>
 <p>{{ post.start_date|date:"d.m.Y" }}. {{ post.note|linebreaksbr }}</p>
 <p class="form-card"><strong>{{ post.contact }}</strong>{% with link=post.contact|whatsapp %}{% if link %}<br><a href="{{ link }}" rel="noopener" target="_blank">WhatsApp</a>{% endif %}{% endwith %}</p>
 <p class="notice">{% trans "Мы не проверяем людей на этой странице. Встретьтесь сначала в людном месте, не платите заранее, сообщите близким маршрут и имя попутчика." %}</p>

@@ -146,6 +146,10 @@ def before_trip(request):
     return render(request, "before.html", {"checked": BEFORE_TRIP_CHECKED})
 
 
+def privacy(request):
+    return render(request, "privacy.html")
+
+
 def sos(request):
     """Экстренная страница: номера, координаты, памятка. Работает без сети."""
     return render(request, "sos.html", {"countries": Country.objects.active(), "js_strings": {

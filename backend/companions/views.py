@@ -39,7 +39,13 @@ def _public_plan(plan, post):
 
 
 def post_list(request):
-    posts = list(CompanionPost.objects.visible().select_related("author", "start_city")[:POSTS_SHOWN])
+    if cache.add("companions:cleanup", 1, 3600):
+        CompanionPost.objects.outdated().delete()  # контакты не должны лежать у нас вечно
+    everyone = CompanionPost.objects.select_related("author", "start_city")
+    # Свои — отдельно: автор должен видеть и удалить даже скрытое объявление.
+    own = list(everyone.active().filter(author=request.user)) if request.user.is_authenticated else []
+    others = everyone.visible().exclude(pk__in=[post.pk for post in own])
+    posts = own + list(others[:POSTS_SHOWN])
     places = Place.objects.published().in_bulk({pk for post in posts for pk in post.place_ids})
     for post in posts:
         post.places = [places[pk].get_name(request.LANGUAGE_CODE) for pk in post.place_ids if pk in places]
@@ -64,7 +70,6 @@ def post_add(request):
             if request.user.companion_posts.active().count() >= MAX_ACTIVE:
                 messages.warning(request, _("У вас уже три объявления. Удалите одно, чтобы добавить новое."))
                 return redirect("companions:list")
-            CompanionPost.objects.outdated().delete()
             post = form.save(commit=False)
             post.author, post.plan_query = request.user, _public_plan(plan, post)
             post.is_hidden = any(find_forbidden_words(post.note, code) for code in FORBIDDEN_WORDS)
@@ -101,11 +106,14 @@ def post_close(request, pk):
 @login_required
 @require_POST
 def post_report(request, pk):
-    post = get_object_or_404(CompanionPost.objects.visible().exclude(author=request.user), pk=pk)
-    already = post.reported_by.filter(pk=request.user.pk).exists()
-    post.reported_by.add(request.user)
-    # Ровно на третьей жалобе: если модератор вернул объявление, следующая его уже не скроет.
-    if not already and post.reported_by.count() == REPORTS_TO_HIDE:
-        CompanionPost.objects.filter(pk=pk).update(is_hidden=True)
+    with transaction.atomic():
+        # Блокируем объявление: две жалобы сразу могли бы проскочить мимо третьей.
+        locked = CompanionPost.objects.visible().exclude(author=request.user).select_for_update(of=("self",))
+        post = get_object_or_404(locked, pk=pk)
+        already = post.reported_by.filter(pk=request.user.pk).exists()
+        post.reported_by.add(request.user)
+        # Ровно на третьей жалобе: если модератор вернул объявление, следующая его уже не скроет.
+        if not already and post.reported_by.count() == REPORTS_TO_HIDE:
+            CompanionPost.objects.filter(pk=pk).update(is_hidden=True)
     messages.success(request, _("Спасибо, модератор проверит объявление."))
     return redirect("companions:list")

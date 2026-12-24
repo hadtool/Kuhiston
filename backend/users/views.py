@@ -10,7 +10,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
-from .forms import EmailForm, LimitedAuthenticationForm, LimitedPasswordResetForm, TouristSignupForm
+from .forms import DeleteAccountForm, EmailForm, LimitedAuthenticationForm, LimitedPasswordResetForm, TouristSignupForm
 
 
 def _next_url(request):
@@ -59,6 +59,24 @@ def email(request):
         messages.success(request, _("Почта сохранена."))
         return redirect(_next_url(request) or "booking:my_requests")
     return render(request, "registration/email.html", {"form": form, "next": _next_url(request)})
+
+
+@login_required
+def delete(request):
+    """Удаление аккаунта самим человеком. Сотрудников удаляют в админке."""
+    from booking.account import delete_account  # booking сам зависит от users
+    from booking.views import url_maker
+
+    if request.user.is_staff:
+        raise Http404
+    form = DeleteAccountForm(request.POST or None, user=request.user)
+    if request.method == "POST" and form.is_valid():
+        user, make_url = request.user, url_maker(request)
+        logout(request)
+        delete_account(user, make_url)
+        messages.success(request, _("Аккаунт удалён."))
+        return redirect("home")
+    return render(request, "registration/delete.html", {"form": form})
 
 
 class PasswordReset(PasswordResetView):

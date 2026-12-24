@@ -2,6 +2,7 @@ from django.conf import settings
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.utils.translation import get_language
+from django.utils.translation import gettext as _
 
 
 class User(AbstractUser):
@@ -30,6 +31,14 @@ class User(AbstractUser):
     class Meta:
         verbose_name = "пользователь"
         verbose_name_plural = "пользователи"
+
+    @property
+    def public_name(self):
+        """Имя для чужих глаз: в логин часто вписывают свою почту или телефон."""
+        name = self.get_username()
+        if "@" in name or sum(char.isdigit() for char in name) >= 7:
+            return _("Путешественник")
+        return name
 
     def remember_language(self):
         """Письма приходят на том языке, на котором человек пользуется сайтом."""

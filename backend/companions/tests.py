@@ -57,6 +57,11 @@ class CompanionTests(TestCase):
         self.assertNotContains(page, "@anna_t")
         self.assertEqual(self.client.post(contact).status_code, 302)
 
+    def test_email_as_username_is_not_shown(self):
+        User.objects.filter(pk=self.anna.pk).update(username="anna@example.com")
+        self.post()
+        self.assertNotContains(self.client.get(self.url), "anna@example.com")
+
     def test_contacts_cannot_be_harvested(self):
         contact = reverse("companions:contact", args=[self.post().pk])
         self.login("collector")
@@ -79,6 +84,8 @@ class CompanionTests(TestCase):
         self.post(start_date=today - timedelta(days=1), note="Вчерашнее")
         self.client.force_login(self.anna)
         self.client.post(self.add, {**self.data, "note": "Все дурак"})
+        self.assertContains(self.client.get(self.url), "Проверяет модератор")  # автор видит и может удалить
+        self.client.logout()
         page = self.client.get(self.url)
         for text in ("Старое", "Вчерашнее", "дурак"):
             self.assertNotContains(page, text)

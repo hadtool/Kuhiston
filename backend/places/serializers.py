@@ -209,7 +209,7 @@ class ReviewSerializer(serializers.ModelSerializer):
         fields = ["id", "author", "rating", "text", "created_at"]
 
     def get_author(self, obj):
-        return obj.author.username if obj.author else ""
+        return obj.author.public_name if obj.author else ""
 
 
 class RegionSerializer(serializers.ModelSerializer):

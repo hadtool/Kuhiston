@@ -265,6 +265,13 @@
     return query.toString().replaceAll("%2C", ",");
   }
 
+  /* Для доски попутчиков: без точных координат дома — они остались бы в адресе и журналах сервера. */
+  function publicQuery() {
+    const query = new URLSearchParams(sharedQuery());
+    if (query.get("start")?.includes(",")) query.delete("start");
+    return query.toString().replaceAll("%2C", ",");
+  }
+
   function roadsHtml() {
     if (!plan.roads?.length) return "";
     return `<section><h2 class="section-title">${esc(T.roads)}</h2><ul class="fav-list">${plan.roads.map((road) => `<li>
@@ -340,7 +347,7 @@
         <button class="btn" type="button" id="plan-share">${Kuh.icon("share")}${esc(form.dataset.shareLabel)}</button>
         ${"caches" in window ? `<button class="btn ghost" type="button" id="plan-save">${Kuh.icon("offline")}${esc(T.save_trip)}</button>` : ""}
         <a class="btn ghost" id="plan-gpx" href="${esc(url(form.dataset.gpx))}" download>${Kuh.icon("offline")}GPX</a>
-        <a class="btn ghost" href="${esc(form.dataset.companions)}?plan=${encodeURIComponent(sharedQuery())}">${esc(T.companions)}</a>
+        <a class="btn ghost" href="${esc(form.dataset.companions)}?plan=${encodeURIComponent(publicQuery())}">${esc(T.companions)}</a>
         <button class="btn ghost" type="button" onclick="print()">${esc(form.dataset.printLabel)}</button>
       </div>
       ${plan.days.map((day) => `

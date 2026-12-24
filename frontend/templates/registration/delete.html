@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Удалить аккаунт" %} — {{ brand_name }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<h1 class="page-title">{% trans "Удалить аккаунт" %}</h1>
+<p class="notice danger">{% trans "Вернуть аккаунт будет нельзя. Будущие поездки отменим и предупредим вторую сторону, если у неё указана почта." %}</p>
+<ul>
+  <li>{% trans "Имя, контакт и комментарий из ваших заявок сотрём." %}</li>
+  <li>{% trans "Ваши объявления скроем, телефон и почту из них уберём." %}</li>
+  <li>{% trans "Отчёты о дорогах и поиски попутчиков удалим." %}</li>
+  <li>{% trans "Отзывы и добавленные места останутся без вашего имени." %}</li>
+</ul>
+<form class="form-card" method="post">
+  {% csrf_token %}
+  {% include "_form_fields.html" %}
+  <button class="btn danger" type="submit">{% trans "Удалить навсегда" %}</button>
+</form>
+{% endblock %}
