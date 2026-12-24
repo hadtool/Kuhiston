@@ -16,6 +16,7 @@ def shrink_image(field_file, side=MAX_SIDE, quality=JPEG_QUALITY):
     """Возвращает JPEG не больше side по длинной стороне, без EXIF."""
     field_file.seek(0)
     with Image.open(field_file) as source:
+        source.draft("RGB", (side * 2, side * 2))  # JPEG сразу читаем уменьшенным: полный снимок занял бы сотни мегабайт
         image = ImageOps.exif_transpose(source)
         image.thumbnail((side, side))
         if image.mode in ("RGBA", "LA", "P"):

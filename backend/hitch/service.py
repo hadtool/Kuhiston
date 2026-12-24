@@ -3,14 +3,16 @@
 from django.db import transaction
 from django.db.models import F
 from django.utils import timezone
+from django.utils.crypto import salted_hmac
 from django.utils.translation import gettext as _
 
 from chat import service as chat
 from chat.models import Conversation, Message
 from live.models import LINK_LIFE, FamilyLink
 
-from .models import KEEP, SHARE_LIFE, Driver, HitchMatch, HitchPost
+from .models import KEEP, SHARE_LIFE, Driver, HitchMatch, HitchPost, RideCredit
 
+MAX_ACTIVE = 3
 Status = HitchMatch.Status
 Event = Message.Event
 
@@ -41,7 +43,10 @@ def propose(user, post, people):
             post=post, driver=driver, passenger=passenger, defaults={"people": post.people if is_driver else people},
         )
         if not is_new:
-            raise chat.Refused(_("Вы уже отправляли это предложение."))
+            if match.status != Status.CANCELLED:
+                raise chat.Refused(_("Вы уже отправляли это предложение."))
+            match.people = post.people if is_driver else people
+            _set(match, Status.NEW, "people")
         return match
 
 
@@ -57,15 +62,15 @@ def accept(user, match_pk):
             raise chat.Refused(_("Это объявление уже закрыто."))
         if post.kind == HitchPost.Kind.OFFER and match.people > post.free_seats:
             raise chat.Refused(_("Столько мест уже нет."))
-        car = Driver.objects.filter(user=match.driver_id).first()
-        if not car:
-            raise chat.Refused(_("Водитель убрал свою машину."))
+        # Под блокировкой: после предложения водитель мог сменить машину и потерять отметку модератора.
+        car = Driver.objects.select_for_update().filter(user=match.driver_id).first()
+        if not car or not car.can_take(post):
+            raise chat.Refused(_("Водитель изменил свою карточку. Выберите другое предложение."))
         match.status, match.car, match.plate = Status.AGREED, car.car, car.plate
         match.save(update_fields=["status", "car", "plate"])
         if post.kind == HitchPost.Kind.NEED:
+            # Остальные предложения не отклоняем: если поездка сорвётся, они снова станут живыми.
             HitchPost.objects.filter(pk=post.pk).update(is_closed=True)
-        if post.kind == HitchPost.Kind.NEED or not post.free_seats:
-            post.matches.filter(status=Status.NEW).update(status=Status.DECLINED)
         chat.connect(user, match.other(user), Conversation.Kind.HITCH, Event.AGREED)
         return match
 
@@ -86,12 +91,15 @@ def cancel(user, match_pk):
             return None
         if match.status == Status.AGREED:
             _tell(match, Event.CANCELLED)
+            if match.post.kind == HitchPost.Kind.NEED:
+                HitchPost.objects.filter(pk=match.post_id).update(is_closed=False)
         return _set(match, Status.CANCELLED)
 
 
 def board(user, match_pk, share):
     """«Я в машине» нажимает только пассажир: это его безопасность."""
     with transaction.atomic():
+        chat.lock_people(user)  # одновременно человек может выключать ссылку для близких
         match = _lock(match_pk, user, [Status.AGREED], "passenger")
         if not match:
             return None
@@ -111,13 +119,47 @@ def arrive(user, match_pk):
         match = _lock(match_pk, user, [Status.BOARDED], "passenger")
         if not match:
             return None
-        # Повторные поездки той же пары в счёт не идут: иначе отметку легко накрутить вдвоём.
-        before = HitchMatch.objects.filter(driver=match.driver_id, passenger=match.passenger_id, status=Status.ARRIVED)
-        if not before.exists():
-            Driver.objects.filter(user=match.driver_id).update(rides=F("rides") + 1)
+        driver = Driver.objects.filter(user=match.driver_id).first()
+        if driver:
+            # Повторные поездки той же пары в счёт не идут: иначе отметку легко накрутить вдвоём.
+            mark = salted_hmac("hitch.credit", f"{match.driver_id}-{match.passenger_id}", algorithm="sha256").hexdigest()
+            _credit, is_first = RideCredit.objects.get_or_create(driver=driver, mark=mark)
+            if is_first:
+                Driver.objects.filter(pk=driver.pk).update(rides=F("rides") + 1)
         match.arrived_at = timezone.now()
         _tell(match, Event.ARRIVED)
         return _set(match, Status.ARRIVED, "arrived_at")
+
+
+def close(user, post_pk):
+    """Автор убирает объявление. Если с кем-то уже договорились, поездка остаётся."""
+    with transaction.atomic():
+        post = HitchPost.objects.select_for_update().filter(pk=post_pk, author=user).first()
+        if not post:
+            return False
+        if post.matches.filter(status__in=HitchMatch.TOGETHER).exists():
+            HitchPost.objects.filter(pk=post.pk).update(is_closed=True)
+        else:
+            post.delete()
+        return True
+
+
+def publish(user, post):
+    """False — у человека уже предельное число объявлений."""
+    with transaction.atomic():
+        chat.lock_people(user)
+        if HitchPost.objects.active().filter(author=user).count() >= MAX_ACTIVE:
+            return False
+        post.author = user
+        post.save()
+        return True
+
+
+def is_driving(user):
+    """Прямо сейчас везёт пассажира: до приезда его близкие должны видеть, в какой он машине."""
+    return HitchMatch.objects.filter(
+        driver=user, status=Status.BOARDED, boarded_at__gt=timezone.now() - SHARE_LIFE,
+    ).exists()
 
 
 def _set(match, status, *fields):
@@ -141,6 +183,7 @@ def complain(user, match_pk, reason):
         f"Водитель {match.driver.username}, машина {match.car} {match.plate}, пассажир {match.passenger.username}."
     )
     with transaction.atomic():
+        chat.lock_people(user)
         cancel(user, match_pk)
         chat.complain(user, match.other(user), reason, evidence=evidence)
     return match

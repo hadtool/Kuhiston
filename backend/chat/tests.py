@@ -79,6 +79,13 @@ class FirstMessageTests(ChatCase):
         service.send(conversation, self.guide, "Снега нет")
         self.assertContains(self.client.get(reverse("chat:list")), "guide")
 
+    def test_blocked_guide_stays_nameless(self):
+        self.ask()
+        self.client.post(reverse("chat:block", args=[Conversation.objects.get().pk]))
+        response = self.client.get(reverse("chat:list"))
+        self.assertContains(response, "Заблокированные")
+        self.assertNotContains(response, "guide")
+
     def test_no_contacts_links_or_bad_words_in_first_message(self):
         for text in ("Звони +992 90 123 45 67", "пиши @stranger_1", "https://evil.example", "a@b.ru", "это лохотрон"):
             self.assertEqual(self.ask(text).status_code, 200, text)
@@ -181,6 +188,34 @@ class ConversationTests(ChatCase):
         self.assertNotContains(self.client.get(reverse("live:map")), 'id="responders"')
         self.client.post(reverse("chat:unblock", args=[Block.objects.get().pk]))
         self.assertEqual(self.write(conversation, text="Привет").status_code, 200)
+
+    def test_block_takes_back_photos_and_points(self):
+        conversation = self.talk()
+        self.write(conversation, photo=picture((50, 50)))
+        self.write(conversation, point="39.07,68.37")
+        service.send(conversation, self.guide, "", photo=picture((50, 50)))
+        self.client.post(reverse("chat:block", args=[conversation.pk]))
+        self.assertEqual([photo.message.author for photo in Photo.objects.all()], [self.guide])
+        self.assertFalse(Message.objects.filter(latitude__isnull=False).exists())
+
+    def test_second_complaint_is_not_stored(self):
+        conversation = self.talk()
+        for _attempt in range(2):
+            self.client.post(reverse("chat:report", args=[conversation.pk]))
+        self.assertEqual(Complaint.objects.count(), 1)
+
+    def test_long_absence_does_not_lose_messages(self):
+        conversation = self.talk()
+        url, last = reverse("chat:feed", args=[conversation.pk]), Message.objects.latest("pk").pk
+        later = timezone.now() + timedelta(days=1)
+        Message.objects.bulk_create([
+            Message(conversation=conversation, author=self.guide, text=f"№{n}.", expires_at=later) for n in range(150)
+        ])
+        html = ""
+        for _poll in range(2):
+            data = self.client.get(url, {"after": last}).json()
+            html, last = html + data["html"], data["last"]
+        self.assertTrue(all(f"№{n}." in html for n in range(150)))
 
     def test_complaint_keeps_a_fragment_and_blocks(self):
         conversation = self.talk()

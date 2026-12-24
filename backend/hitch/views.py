@@ -14,6 +14,7 @@ from chat.forms import ComplaintForm
 from chat.models import Conversation
 from chat.service import Refused, is_muted
 from kuhiston.limits import spend
+from live.models import FamilyLink
 
 from . import service
 from .forms import DirectionForm, DriverForm, PostForm
@@ -21,8 +22,8 @@ from .models import Driver, HitchMatch, HitchPost, is_on_way
 from .notify import notify_match
 
 POSTS_SHOWN = 60
+POSTS_READ = 400  # столько просматриваем, чтобы отобрать попутных
 POSTS_PER_DAY = 6
-MAX_ACTIVE = 3
 PROPOSALS_PER_DAY = 15
 Kind = HitchPost.Kind
 Status = HitchMatch.Status
@@ -61,13 +62,13 @@ def post_list(request):
     )}
     if request.user.is_authenticated:
         visible = HitchPost.objects.for_reader(request.user).with_stops()
-        offers = [post for post in visible.filter(kind=Kind.OFFER, author__driver__isnull=False)[:POSTS_SHOWN] if post.free_seats]
-        context["offers"] = _show(_in_direction(offers, form), language)
+        offers = [post for post in visible.filter(kind=Kind.OFFER, author__driver__isnull=False).with_seats()[:POSTS_READ] if post.free_seats]
+        context["offers"] = _show(_in_direction(offers, form)[:POSTS_SHOWN], language)
         if driver:
             needs = visible.filter(kind=Kind.NEED)
             if not (driver.is_woman and driver.is_checked):
                 needs = needs.filter(women_only=False)
-            context["needs"] = _show(_in_direction(needs[:POSTS_SHOWN], form), language)
+            context["needs"] = _show(_in_direction(needs[:POSTS_READ], form)[:POSTS_SHOWN], language)
         context["asked"] = set(HitchMatch.objects.filter(
             Q(driver=request.user) | Q(passenger=request.user),
         ).values_list("post_id", flat=True))
@@ -86,13 +87,11 @@ def post_add(request, kind):
     if request.method == "POST" and form.is_valid():
         if is_muted(request.user):
             messages.warning(request, _("На вас поступило несколько жалоб. Модератор их разберёт, и вы снова сможете писать новым людям."))
-        elif HitchPost.objects.active().filter(author=request.user).count() >= MAX_ACTIVE:
-            messages.warning(request, _("Можно держать три объявления сразу. Уберите лишнее."))
         elif not spend(request.user, "hitch-post", POSTS_PER_DAY):
             messages.warning(request, _("На сегодня объявлений достаточно. Продолжите завтра."))
+        elif not service.publish(request.user, form.instance):
+            messages.warning(request, _("Можно держать три объявления сразу. Уберите лишнее."))
         else:
-            form.instance.author = request.user
-            form.save()
             request.user.remember_language()
             messages.success(request, _("Опубликовано. Предложения придут сюда."))
         return redirect("hitch:mine")
@@ -120,7 +119,7 @@ def driver_edit(request):
 def propose(request, pk):
     post = get_object_or_404(HitchPost.objects.for_reader(request.user).select_related("author"), pk=pk)
     driver = _driver(request.user)
-    if post.kind == Kind.NEED and (not driver or post.women_only and not (driver.is_woman and driver.is_checked)):
+    if post.kind == Kind.NEED and (not driver or not driver.can_take(post)):
         raise Http404
     people = request.POST.get("people", "1")
     people = int(people) if people.isdecimal() and 1 <= int(people[:3]) <= post.people else 1
@@ -143,9 +142,10 @@ def propose(request, pk):
 def mine(request):
     user, language = request.user, request.LANGUAGE_CODE
     stops = [f"post__{name}" for name in ("start_city", "start_place", "finish_city", "finish_place")]
-    matches = list(HitchMatch.objects.filter(Q(driver=user) | Q(passenger=user)).select_related(
-        "post", "driver__driver", "passenger", *stops,
-    )[:40])
+    found = HitchMatch.objects.filter(Q(driver=user) | Q(passenger=user)).select_related("post", "driver__driver", "passenger", *stops)
+    # Идущие поездки показываем всегда, сколько бы новых предложений ни пришло.
+    going = Q(status__in=[Status.AGREED, Status.BOARDED])
+    matches = [*found.filter(going), *found.exclude(going)[:40]]
     pairs = {
         (talk.low_id, talk.high_id): talk.pk
         for talk in Conversation.objects.of(user) if talk.is_open
@@ -158,6 +158,7 @@ def mine(request):
         match.talk = pairs.get(tuple(sorted([match.driver_id, match.passenger_id])))
     return render(request, "hitch/mine.html", {
         "matches": matches, "posts": _show(list(HitchPost.objects.active().filter(author=user).with_stops()), language),
+        "has_link": FamilyLink.objects.filter(user=user, expires_at__gt=timezone.now()).exists(),
         "driver": _driver(user), "complaint": ComplaintForm(),
     })
 
@@ -165,12 +166,8 @@ def mine(request):
 @login_required
 @require_POST
 def post_close(request, pk):
-    post = get_object_or_404(HitchPost, pk=pk, author=request.user)
-    if post.matches.filter(status__in=HitchMatch.TOGETHER).exists():
-        HitchPost.objects.filter(pk=pk).update(is_closed=True)
-        post.matches.filter(status=Status.NEW).update(status=Status.DECLINED)
-    else:
-        post.delete()
+    if not service.close(request.user, pk):
+        raise Http404
     messages.success(request, _("Объявление убрано."))
     return redirect("hitch:mine")
 

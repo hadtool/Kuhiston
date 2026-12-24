@@ -19,8 +19,17 @@
   log.addEventListener("scroll", () => { atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 60; });
   log.addEventListener("load", () => atEnd && toEnd(), true);
   toEnd();
-  const newNonce = () => { nonce.value = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`; };
-  newNonce();
+  /* Номер принадлежит содержимому: повтор той же отправки его сохраняет, а исправленный текст уходит под новым.
+     Иначе при потерянном ответе сервер принял бы новый текст за старое сообщение. */
+  let numbered = {};
+  function number() {
+    const content = { text: text.value, picture, point: point.value };
+    if (Object.keys(content).some((key) => content[key] !== numbered[key])) {
+      numbered = content;
+      nonce.value = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+    }
+    return numbered;
+  }
 
   function show(data) {
     // Ответы на опрос и на отправку могут прийти вперемешку: одно и то же дважды не показываем.
@@ -66,10 +75,11 @@
   /* ---------- отправка ---------- */
   async function send() {
     if (busy) return;
+    if (!picture && !point.value && !text.value.trim()) return;
+    const sent = number();
     const data = new FormData(form);
     data.delete("photo");
     if (picture) data.append("photo", picture, "photo.jpg");
-    if (!picture && !point.value && !text.value.trim()) return;
     data.append("after", last);
     busy = true;
     hint.textContent = T.sending;
@@ -81,14 +91,17 @@
         point.value = "";
         return;
       }
-      text.value = point.value = photo.value = hint.textContent = "";
-      picture = null;
-      newNonce();
+      // Пока сообщение уходило, человек мог начать следующее: стираем только отправленное.
+      if (text.value === sent.text) text.value = "";
+      if (picture === sent.picture) picture = null;
+      point.value = "";
+      numbered = {};
+      hint.textContent = picture ? T.photo_ready : "";
       grow();
       show(answer);
       toEnd();
     } catch {
-      hint.textContent = T.offline; // номер сообщения прежний: повтор не создаст второго
+      hint.textContent = T.offline;
     } finally {
       busy = false;
       lively = Date.now();
@@ -109,10 +122,13 @@
   }
   text.addEventListener("input", grow);
 
+  let chosen = 0; // большие фото уменьшаются не в том порядке, в каком их выбрали
   photo.addEventListener("change", async () => {
-    picture = null;
     const [file] = photo.files;
     if (!file) return;
+    const turn = ++chosen;
+    picture = null;
+    hint.textContent = "";
     try {
       const image = await createImageBitmap(file);
       const scale = Math.min(1, MAX_SIDE / Math.max(image.width, image.height));
@@ -120,11 +136,14 @@
       canvas.width = Math.round(image.width * scale);
       canvas.height = Math.round(image.height * scale);
       canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
-      picture = await new Promise((done) => canvas.toBlob(done, "image/jpeg", 0.75));
+      const small = await new Promise((done) => canvas.toBlob(done, "image/jpeg", 0.75));
+      if (turn !== chosen) return;
+      picture = small;
       hint.textContent = T.photo_ready;
     } catch {
-      photo.value = "";
-      hint.textContent = T.photo_bad;
+      if (turn === chosen) hint.textContent = T.photo_bad;
+    } finally {
+      if (turn === chosen) photo.value = ""; // тот же снимок можно выбрать ещё раз
     }
   });
 

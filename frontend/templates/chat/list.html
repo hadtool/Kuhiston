@@ -16,6 +16,6 @@
 {% endif %}
 {% if blocked %}
 <details><summary>{% trans "Заблокированные" %} ({{ blocked|length }})</summary>
-<ul class="fav-list">{% for b in blocked %}<li><span>{{ b.whom.public_name }}</span><form method="post" action="{% url 'chat:unblock' b.pk %}">{% csrf_token %}<button class="btn small ghost" type="submit">{% trans "Разблокировать" %}</button></form></li>{% endfor %}</ul></details>
+<ul class="fav-list">{% for b in blocked %}<li><span>{{ b.name }}</span><form method="post" action="{% url 'chat:unblock' b.pk %}">{% csrf_token %}<button class="btn small ghost" type="submit">{% trans "Разблокировать" %}</button></form></li>{% endfor %}</ul></details>
 {% endif %}
 {% endblock %}

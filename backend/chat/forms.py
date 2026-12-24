@@ -6,7 +6,7 @@ from kuhiston.geo import parse_pair
 from .service import check_public_text
 
 MAX_UPLOAD = 12 * 1024 * 1024
-MAX_PIXELS = 60_000_000  # больше телефоны не снимают, а распаковка такого файла займёт всю память сервера
+MAX_PIXELS = 50_000_000  # обычно фото уменьшает сам телефон; больший файл занял бы всю память сервера
 
 
 class FirstMessageForm(forms.Form):

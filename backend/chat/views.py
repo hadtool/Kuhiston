@@ -66,8 +66,14 @@ def conversation_list(request):
     for row in conversations:
         row.name, row.last, row.is_unread = row.name_for(user), last.get(row.newest), row.pk in unread
         row.topic = row.place.get_name(request.LANGUAGE_CODE) if row.place else row.get_kind_display()
+    # Заблокировать можно и того, кто не ответил: его имя и тогда не раскрываем.
+    known = {row.other(user).pk for row in rows if row.is_open or row.starter_id != user.pk}
+    blocked = [
+        {"pk": item.pk, "name": item.whom.public_name if item.whom_id in known else _("Путешественник")}
+        for item in Block.objects.filter(who=user).select_related("whom")
+    ]
     return render(request, "chat/list.html", {
-        "conversations": conversations, "blocked": Block.objects.filter(who=user).select_related("whom"),
+        "conversations": conversations, "blocked": blocked,
         "ride_offers": HitchMatch.objects.waiting_for(user).count(),
     })
 
@@ -120,7 +126,8 @@ def _read(member, news):
 def _news(request, member, after=0):
     """Сообщения после указанного номера и состояние разговора — одинаково для страницы, опроса и отправки."""
     found = Message.objects.seen_by(member).filter(pk__gt=after).defer("photo__data").select_related("photo", "author")
-    news = list(found.order_by("-pk")[:SHOWN])[::-1]
+    # При открытии нужны последние сообщения, при опросе — следующие по порядку: иначе часть пропала бы.
+    news = list(found.order_by("pk")[:SHOWN]) if after else list(found.order_by("-pk")[:SHOWN])[::-1]
     _read(member, news)
     conversation = member.conversation
     return news, {

@@ -6,7 +6,7 @@ from io import BytesIO
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import Sum
+from django.db.models import Q, Sum
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from PIL import Image
@@ -63,6 +63,11 @@ def check_can_meet(user, other):
         raise Refused(_("На вас поступило несколько жалоб. Модератор их разберёт, и вы снова сможете писать новым людям."))
 
 
+def lock_people(*people):
+    """Блокировка людей всегда в одном порядке: иначе два встречных запроса ждали бы друг друга вечно."""
+    list(User.objects.select_for_update(no_key=True).filter(pk__in=[person.pk for person in people]).order_by("pk"))
+
+
 def _conversation(user, other, kind, place, is_open):
     """Разговор пары под блокировкой. Вызывать внутри транзакции."""
     conversation, is_new = Conversation.objects.get_or_create(
@@ -82,7 +87,7 @@ def start(user, other, kind, text, place=None):
     """Первое сообщение незнакомому человеку. Дальше ждём его ответа."""
     check_can_meet(user, other)
     with transaction.atomic():
-        User.objects.select_for_update().get(pk=user.pk)  # иначе два запроса сразу обошли бы суточный предел
+        lock_people(user, other)  # иначе два запроса сразу обошли бы суточный предел
         known = Conversation.objects.filter(**Conversation.pair(user, other)).exists()
         if not known:
             limit = STARTS_PER_DAY if user.date_joined < timezone.now() - DAY else STARTS_FOR_NEWCOMER
@@ -118,6 +123,7 @@ def waits_for_answer(conversation, user):
 
 def send(conversation, user, text="", photo=None, point=None, nonce=None):
     with transaction.atomic():
+        lock_people(user)  # суточные пределы общие для всех разговоров человека
         conversation = Conversation.objects.select_for_update().get(pk=conversation.pk)
         return _post(conversation, user, text, photo, point, nonce)
 
@@ -164,17 +170,25 @@ def _post(conversation, user, text, photo=None, point=None, nonce=None):
 def _prepare(upload, sent_today):
     if sent_today.filter(photo__isnull=False).count() >= PHOTOS_PER_DAY:
         raise Refused(_("На сегодня фотографий достаточно. Продолжите завтра."))
-    used = Photo.objects.aggregate(total=Sum("size"))["total"] or 0
-    if used >= PHOTO_BUDGET:
-        raise Refused(_("Место для фотографий закончилось. Попробуйте позже, текст отправить можно."))
     data = shrink_image(upload, PHOTO_SIDE, PHOTO_QUALITY).read()  # заодно стирает место съёмки из файла
+    used = Photo.objects.aggregate(total=Sum("size"))["total"] or 0
+    if used + len(data) > PHOTO_BUDGET:
+        raise Refused(_("Место для фотографий закончилось. Попробуйте позже, текст отправить можно."))
     with Image.open(BytesIO(data)) as image:
         width, height = image.size
     return Photo(data=data, size=len(data), width=width, height=height)
 
 
 def complain(author, about, reason, conversation=None, evidence=""):
-    """Жалоба сразу блокирует человека для того, кто пожаловался."""
+    """Жалоба сразу блокирует человека для того, кто пожаловался. Пока модератор её не закрыл, вторая не нужна."""
+    with transaction.atomic():
+        lock_people(author)
+        if not Complaint.objects.filter(author=author, about=about, is_done=False).exists():
+            _save_complaint(author, about, reason, conversation, evidence)
+        block(author, about)
+
+
+def _save_complaint(author, about, reason, conversation, evidence):
     photo = None
     if conversation:
         member = conversation.members.get(user=author)
@@ -187,15 +201,16 @@ def complain(author, about, reason, conversation=None, evidence=""):
     Complaint.objects.create(
         author=author, about=about, about_name=about.username, reason=reason, evidence=evidence, photo=photo,
     )
-    block(author, about)
 
 
 def block(user, other):
-    """Вместе с блокировкой исчезают и точки, которые человек успел отправить."""
-    Block.objects.get_or_create(who=user, whom=other)
-    Message.objects.filter(
-        author=user, latitude__isnull=False, conversation__in=Conversation.objects.filter(**Conversation.pair(user, other)),
-    ).delete()
+    """Вместе с блокировкой исчезают фото и точки, которые человек успел отправить."""
+    with transaction.atomic():
+        # Под той же блокировкой, что и отправка: точка, посланная в этот миг, не проскочит.
+        talk = Conversation.objects.select_for_update().filter(**Conversation.pair(user, other)).first()
+        Block.objects.get_or_create(who=user, whom=other)
+        if talk:
+            talk.messages.filter(Q(latitude__isnull=False) | Q(photo__isnull=False), author=user).delete()
 
 
 def clean_up():

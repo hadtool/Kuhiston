@@ -15,24 +15,24 @@
 <h2 class="section-title">{% trans "Предложения и поездки" %}</h2>
 {% if matches %}<div class="grid">{% for m in matches %}
 <article class="card">
-  <span class="badge {% if m.status == 'agreed' or m.status == 'boarded' or m.status == 'arrived' %}status-confirmed{% elif m.status != 'new' %}status-cancelled{% endif %}">{{ m.get_status_display }}</span>
+  <span class="badge {% if m.status == 'agreed' or m.status == 'boarded' or m.status == 'arrived' %}status-confirmed{% elif m.status != 'new' %}status-cancelled{% endif %}">{{ m.state }}</span>
   <h3>{{ m.title }}</h3>
   <p>{{ m.post.day|date:"d.m" }}, {{ m.post.get_part_display }} · {% trans "Человек:" %} {{ m.people }}</p>
   {% if m.status == "agreed" or m.status == "boarded" %}
   <p>{{ m.other_name }}{% if not m.i_drive %}<br><strong>{{ m.car }}, {{ m.plate }}</strong>{% endif %}</p>
   {% if m.talk %}<p><a class="btn small" href="{% url 'chat:detail' m.talk %}">{% trans "Открыть разговор" %}</a></p>{% endif %}
   {% elif not m.i_drive and m.driver.driver %}<p>{% include "hitch/_who.html" with d=m.driver.driver %}</p>{% endif %}
-  {% if m.status == "new" and m.i_decide %}<div class="actions">
+  {% if m.is_waiting and m.i_decide %}<div class="actions">
     <form method="post" action="{% url 'hitch:step' m.pk 'accept' %}">{% csrf_token %}<button class="btn small" type="submit">{% trans "Согласиться" %}</button></form>
     <form method="post" action="{% url 'hitch:step' m.pk 'decline' %}">{% csrf_token %}<button class="btn small ghost" type="submit">{% trans "Отказать" %}</button></form></div>{% endif %}
   {% if m.status == "agreed" and not m.i_drive %}<form method="post" action="{% url 'hitch:step' m.pk 'board' %}">{% csrf_token %}
     <div class="field checkbox"><input type="checkbox" name="share" value="1" id="share-{{ m.pk }}" checked><label for="share-{{ m.pk }}">{% trans "Показать поездку близким" %}</label></div>
     <button class="btn ochre" type="submit">{% trans "Я в машине" %}</button></form>{% endif %}
   {% if m.status == "boarded" and not m.i_drive %}
-    {% if m.is_shared %}<p>{% trans "Близкие видят поездку по тайной ссылке." %} <a href="{% url 'live:map' %}#family">{% trans "Взять ссылку" %}</a></p>{% endif %}
+    {% if m.is_shared and has_link %}<p>{% trans "Близкие видят поездку по тайной ссылке." %} <a href="{% url 'live:map' %}#family">{% trans "Взять ссылку" %}</a></p>{% endif %}
     <form method="post" action="{% url 'hitch:step' m.pk 'arrive' %}">{% csrf_token %}<button class="btn ochre" type="submit">{% trans "Я доехал(а)" %}</button></form>
     <p><a href="{% url 'sos' %}">SOS</a></p>{% endif %}
-  {% if m.status == "agreed" or m.status == "new" and not m.i_decide %}<form method="post" action="{% url 'hitch:step' m.pk 'cancel' %}">{% csrf_token %}<button class="btn small ghost" type="submit">{% trans "Отменить" %}</button></form>{% endif %}
+  {% if m.status == "agreed" or m.is_waiting and not m.i_decide %}<form method="post" action="{% url 'hitch:step' m.pk 'cancel' %}">{% csrf_token %}<button class="btn small ghost" type="submit">{% trans "Отменить" %}</button></form>{% endif %}
   <details><summary>{% trans "Пожаловаться" %}</summary><form method="post" action="{% url 'hitch:report' m.pk %}">{% csrf_token %}
     <div class="field"><label for="reason-{{ m.pk }}">{{ complaint.reason.label }}</label><textarea id="reason-{{ m.pk }}" name="reason" rows="3" maxlength="500"></textarea></div>
     <button class="btn small danger" type="submit">{% trans "Пожаловаться и заблокировать" %}</button></form></details>

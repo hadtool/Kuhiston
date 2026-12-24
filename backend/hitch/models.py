@@ -11,6 +11,7 @@ from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import Q, Sum
+from django.db.models.functions import Coalesce
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
@@ -38,12 +39,26 @@ class Driver(models.Model):
     rides = models.PositiveIntegerField(default=0, editable=False, verbose_name="скольких людей довёз")
     created_at = models.DateTimeField(auto_now_add=True)
 
+    def can_take(self, post):
+        """Просьбу «только женщина за рулём» видят лишь женщины, которых проверил модератор."""
+        return not post.women_only or self.is_woman and self.is_checked
+
     class Meta:
         verbose_name = "водитель"
         verbose_name_plural = "водители"
 
     def __str__(self):
         return f"{self.user}: {self.car}"
+
+
+class RideCredit(models.Model):
+    """Водитель уже довёз этого человека. Кого именно, не храним: только отпечаток пары, чтобы не засчитать дважды."""
+
+    driver = models.ForeignKey(Driver, on_delete=models.CASCADE, related_name="credits")
+    mark = models.CharField(max_length=64)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["driver", "mark"], name="hitch_credit_once")]
 
 
 class PostQuerySet(models.QuerySet):
@@ -61,6 +76,10 @@ class PostQuerySet(models.QuerySet):
 
     def with_stops(self):
         return self.select_related("start_city", "start_place", "finish_city", "finish_place", "author__driver")
+
+    def with_seats(self):
+        """Занятые места одним запросом на весь список."""
+        return self.annotate(taken=Coalesce(Sum("matches__people", filter=Q(matches__status__in=HitchMatch.TOGETHER)), 0))
 
 
 class HitchPost(models.Model):
@@ -135,7 +154,9 @@ class HitchPost(models.Model):
     @property
     def free_seats(self):
         """Сколько мест у водителя ещё свободно."""
-        taken = self.matches.filter(status__in=HitchMatch.TOGETHER).aggregate(n=Sum("people"))["n"] or 0
+        taken = self.__dict__.get("taken")
+        if taken is None:
+            taken = self.matches.filter(status__in=HitchMatch.TOGETHER).aggregate(n=Sum("people"))["n"] or 0
         return max(self.people - taken, 0)
 
     def __str__(self):
@@ -197,6 +218,15 @@ class HitchMatch(models.Model):
             models.UniqueConstraint(fields=["post", "driver", "passenger"], name="hitch_match_once"),
             models.CheckConstraint(condition=~Q(driver=models.F("passenger")), name="hitch_two_people"),
         ]
+
+    @property
+    def is_waiting(self):
+        """Ответить ещё можно: объявление открыто и время не вышло."""
+        return self.status == self.Status.NEW and not self.post.is_closed and self.post.expires_at > timezone.now()
+
+    @property
+    def state(self):
+        return _("уже не актуально") if self.status == self.Status.NEW and not self.is_waiting else self.get_status_display()
 
     def other(self, user):
         return self.passenger if user.pk == self.driver_id else self.driver

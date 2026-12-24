@@ -78,9 +78,13 @@ def delete(request):
     """Удаление аккаунта самим человеком. Сотрудников удаляют в админке."""
     from booking.account import delete_account  # booking сам зависит от users
     from booking.views import url_maker
+    from hitch.service import is_driving
 
     if request.user.is_staff:
         raise Http404
+    if is_driving(request.user):
+        messages.warning(request, _("Вы везёте пассажира. Удалить аккаунт можно, когда он доедет, или через сутки."))
+        return redirect("hitch:mine")
     form = DeleteAccountForm(request.POST or None, user=request.user)
     if request.method == "POST" and form.is_valid():
         user, make_url = request.user, url_maker(request)

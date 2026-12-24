@@ -3543,3 +3543,12 @@ msgstr "Open the map"
 
 msgid "Вам ответили про автостоп"
 msgstr "You have ride offers"
+
+msgid "уже не актуально"
+msgstr "no longer relevant"
+
+msgid "Водитель изменил свою карточку. Выберите другое предложение."
+msgstr "The driver has changed their details. Choose another offer."
+
+msgid "Вы везёте пассажира. Удалить аккаунт можно, когда он доедет, или через сутки."
+msgstr "You are carrying a passenger. You can delete the account once they arrive, or in a day."

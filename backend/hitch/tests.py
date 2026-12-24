@@ -193,13 +193,49 @@ class RideTests(HitchCase):
         first, second = service.propose(self.walker, post, 2), service.propose(self.other, post, 1)
         service.accept(self.driver, first.pk)
         second.refresh_from_db()
-        self.assertEqual((post.free_seats, second.status), (0, "declined"))
+        self.assertEqual((post.free_seats, second.status), (0, "new"))
+        with self.assertRaises(Refused):
+            service.accept(self.driver, second.pk)
         extra = User.objects.create_user("extra", password="pass")
         with self.assertRaises(Refused):
             service.propose(extra, post, 1)
         service.cancel(self.walker, first.pk)
         self.assertEqual(post.free_seats, 2)
         self.assertTrue(service.propose(extra, post, 1))
+        self.assertTrue(service.accept(self.driver, second.pk))  # место освободилось, и просьба снова жива
+        self.assertEqual(HitchPost.objects.with_seats().get().free_seats, 1)
+
+    def test_cancelled_ride_reopens_the_request(self):
+        match = self.agree()
+        self.go(self.driver, "step", match.pk, "cancel")
+        self.assertFalse(HitchPost.objects.get().is_closed)
+        self.go(self.driver, "propose", match.post_id)
+        match.refresh_from_db()
+        self.assertEqual(match.status, "new")
+        self.go(self.walker, "step", match.pk, "decline")
+        self.go(self.driver, "propose", match.post_id)
+        match.refresh_from_db()
+        self.assertEqual(match.status, "declined")  # отказ окончательный
+
+    def test_driver_who_lost_the_check_cannot_take_a_woman(self):
+        Driver.objects.update(is_woman=True, is_checked=True)
+        self.go(self.driver, "propose", self.post(self.walker, women_only=True).pk)
+        Driver.objects.update(is_checked=False)
+        self.go(self.walker, "step", HitchMatch.objects.get().pk, "accept")
+        self.assertEqual(HitchMatch.objects.get().status, "new")
+        self.assertFalse(Conversation.objects.exists())
+
+    def test_driver_cannot_vanish_during_the_ride(self):
+        match = self.agree()
+        self.go(self.walker, "step", match.pk, "board", share=1)
+        self.client.force_login(self.driver)
+        self.assertRedirects(self.client.post(reverse("users:delete"), {"password": "pass"}), reverse("hitch:mine"))
+        self.assertTrue(User.objects.filter(pk=self.driver.pk).exists())
+
+    def test_blocked_passenger_stays_nameless(self):
+        self.go(self.driver, "propose", self.post(self.walker).pk)
+        self.go(self.driver, "report", HitchMatch.objects.get().pk)
+        self.assertNotContains(self.client.get(reverse("chat:list")), "walker")
 
     def test_stranger_cannot_touch_a_ride(self):
         match = self.agree()

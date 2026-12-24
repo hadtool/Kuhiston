@@ -19,7 +19,7 @@
   </form>
 </details>
 
-<div id="chat" data-feed="{% url 'chat:feed' conversation.pk %}" data-last="{{ last }}" data-open="{{ state.is_open|yesno:'1,0' }}">
+<div id="chat" data-feed="{% url 'chat:feed' conversation.pk %}" data-last="{{ last }}" >
   <div class="chat-log" id="chat-log" role="log" aria-live="polite" aria-label="{% trans 'Переписка' %}" tabindex="0">{% for message in chat_messages %}{% include "chat/_message.html" %}{% endfor %}</div>
   <p class="notice" id="chat-waiting"{% if not state.waiting %} hidden{% endif %}>{% trans "Ждём ответа. Когда человек ответит, можно будет писать дальше и отправлять фото." %}</p>
   <p class="notice" id="chat-blocked"{% if not state.blocked %} hidden{% endif %}>{% trans "Этому человеку сейчас нельзя написать." %}</p>
