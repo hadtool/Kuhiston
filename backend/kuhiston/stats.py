@@ -1,0 +1,66 @@
+"""Сводка для основателя на главной странице админки: что ждёт ответа и как идут дела."""
+
+from datetime import timedelta
+
+from django.db.models import Count, Q
+from django.urls import reverse
+from django.utils import timezone
+
+from booking.models import BookingObject, BookingRequest
+from places.models import Place
+from roads.models import RoadReport, RoadSegment
+from routes.models import Route
+from users.models import User
+
+WEEKS = 4
+SILENCE = timedelta(days=2)  # столько турист готов ждать ответа
+
+
+def waiting():
+    """[(что, сколько, ссылка)] — только то, что требует действия."""
+    silent = BookingRequest.objects.filter(status="new", created_at__lt=timezone.now() - SILENCE).count()
+    rows = [
+        ("Объявления на проверке", BookingObject.objects.filter(moderation_status="pending").count(),
+         reverse("admin:booking_bookingobject_changelist") + "?moderation_status__exact=pending"),
+        ("Места на проверке", Place.objects.filter(moderation_status="pending").count(),
+         reverse("admin:places_place_changelist") + "?moderation_status__exact=pending"),
+        ("Маршруты на проверке", Route.objects.filter(moderation_status="pending").count(),
+         reverse("admin:routes_route_changelist") + "?moderation_status__exact=pending"),
+        ("Скрытые отчёты о дорогах", RoadReport.objects.filter(is_hidden=True).count(),
+         reverse("admin:roads_roadreport_changelist") + "?is_hidden__exact=1"),
+        ("Заявки без ответа больше двух дней", silent,
+         reverse("admin:booking_bookingrequest_changelist") + "?status__exact=new"),
+    ]
+    return [row for row in rows if row[1]]
+
+
+def _by_week(queryset, now, field="created_at", **conditions):
+    """Количество за каждую из последних недель одним запросом, свежая неделя первой."""
+    counts = queryset.aggregate(**{
+        f"w{n}": Count("pk", filter=Q(**conditions, **{
+            f"{field}__gt": now - timedelta(days=7 * (n + 1)), f"{field}__lte": now - timedelta(days=7 * n),
+        })) for n in range(WEEKS)
+    })
+    return [counts[f"w{n}"] for n in range(WEEKS)]
+
+
+def weekly():
+    now = timezone.now()
+    requests = _by_week(BookingRequest.objects.all(), now)
+    confirmed = _by_week(BookingRequest.objects.all(), now, status="confirmed")
+    return [
+        ("Новые пользователи", _by_week(User.objects.all(), now, "date_joined")),
+        ("Новые объявления", _by_week(BookingObject.objects.all(), now)),
+        ("Заявки туристов", requests),
+        ("Из них подтверждены", [
+            f"{done} ({round(done / total * 100)}%)" if total else "—" for done, total in zip(confirmed, requests)
+        ]),
+        ("Отчёты о дорогах", _by_week(RoadReport.objects.all(), now)),
+    ]
+
+
+def roads_without_news():
+    """Сколько дорог открытых стран осталось без свежего отчёта."""
+    roads = RoadSegment.objects.filter(country__is_active=True).prefetch_related("reports")
+    silent = [road for road in roads if not any(r.is_fresh and not r.is_hidden for r in road.reports.all())]
+    return len(silent), len(roads)

@@ -1,5 +1,6 @@
 import json
 import re
+from datetime import timedelta
 from unittest import mock
 from urllib.error import HTTPError
 
@@ -7,12 +8,14 @@ from django.conf import settings
 from django.core.cache import cache
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
-from django.utils import translation
+from django.utils import timezone, translation
 
+from booking.models import BookingCategory, BookingObject, BookingRequest
 from places.models import Country
 from routes.models import Route, RouteStop
+from users.models import User
 
-from . import routing, weather
+from . import routing, stats, weather
 from .geo import haversine_km, parse_pair, parse_point
 from .seasons import is_good_month, normalize_seasons, season_labels, season_of_month
 from .testing import make_place
@@ -310,6 +313,30 @@ class RegionPageTests(LanguageTestCase):
         self.assertEqual([status(code) for code in ("sugd", "gbao", "nothing")], [200, 404, 404])
         Country.objects.update(is_active=False)
         self.assertEqual(status("sugd"), 404)
+
+
+class DashboardTests(LanguageTestCase):
+    def test_founder_sees_what_waits_and_weekly_numbers(self):
+        place = make_place("Черновик", moderation_status="pending")
+        category = BookingCategory.objects.get(code="guide")
+        guide = BookingObject.objects.create(
+            name_ru="Гид", name_en="Guide", name_tg="Роҳбалад", category=category, region=place.region, latitude=38, longitude=68,
+        )
+        for days, status in ((1, "confirmed"), (3, "new"), (8, "rejected")):
+            request = BookingRequest.objects.create(booking_object=guide, tourist_name="Гость", tourist_contact="1", status=status)
+            BookingRequest.objects.filter(pk=request.pk).update(created_at=timezone.now() - timedelta(days=days))
+        self.assertEqual(dict(stats.weekly())["Заявки туристов"], [2, 1, 0, 0])
+        self.assertEqual(dict(stats.weekly())["Из них подтверждены"], ["1 (50%)", "0 (0%)", "—", "—"])
+        self.assertEqual([row[:2] for row in stats.waiting()], [("Места на проверке", 1), ("Заявки без ответа больше двух дней", 1)])
+        self.client.force_login(User.objects.create_superuser("boss", password="x"))
+        page = self.client.get("/admin/")
+        self.assertContains(page, "Что ждёт вас")
+        for _label, _count, url in stats.waiting():
+            self.assertEqual(self.client.get(url).status_code, 200, url)  # неверный фильтр увёл бы на ?e=1
+
+    def test_other_staff_do_not_see_business_numbers(self):
+        self.client.force_login(User.objects.create_user("helper", password="x", is_staff=True))
+        self.assertNotContains(self.client.get("/admin/"), "По неделям")
 
 
 class ErrorPageTests(LanguageTestCase):
