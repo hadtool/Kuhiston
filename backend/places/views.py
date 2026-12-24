@@ -4,13 +4,12 @@ from urllib.parse import urlencode
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Max, Min
+from django.db.models import Count, Max, Min, Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import translate_url
+from django.urls import reverse, translate_url
 from django.utils import timezone
 from django.utils.cache import patch_vary_headers
 from django.utils.translation import gettext as _
@@ -23,6 +22,7 @@ from kuhiston.moderation import check_place
 from kuhiston.seasons import SEASONS, is_good_month, season_labels, season_of_month
 from routes.models import RouteStop
 from routes.views import published_routes
+from users.models import User
 
 from .collections import all_collections
 from .forms import VolunteerPlaceForm
@@ -30,6 +30,7 @@ from .models import Country, Place, PlaceCategory, PlacePhoto, Region
 
 PLACES_PER_PAGE = 24
 NEARBY_LIMIT = 4
+MAX_PENDING_PLACES = 10
 BEFORE_TRIP_CHECKED = date(2026, 12, 24)
 MIDDLE_MONTH = {"winter": 1, "spring": 4, "summer": 7, "autumn": 10}
 PLAN_FROM_REGION = 4  # столько мест обычно помещается в три дня
@@ -349,14 +350,34 @@ def place_detail(request, pk):
     })
 
 
+def volunteers(request):
+    """Кто такие волонтёры и как им стать. Стать можно в одно нажатие: места всё равно проверяет модератор."""
+    if request.method == "POST":
+        if not request.user.is_authenticated:
+            return redirect(f"{reverse('users:signup')}?as=volunteer")
+        request.user.allow("volunteer")
+        messages.success(request, _("Вы волонтёр. Добавьте первое место."))
+        return redirect("places:volunteer_place_add")
+    published = Q(added_places__moderation_status=Place.ModerationStatus.PUBLISHED)
+    people = User.objects.filter(is_active=True, is_staff=False).annotate(places_count=Count("added_places", filter=published))
+    return render(request, "places/volunteers.html", {
+        "people": people.filter(places_count__gt=0).order_by("-places_count", "pk")[:20],
+        "places_total": Place.objects.published().count(),
+    })
+
+
 @login_required
 def volunteer_place_add(request):
     """Принимает заявку волонтёра и сохраняет её только для модерации."""
     if not request.user.is_volunteer():
-        raise PermissionDenied(_("Добавлять места могут только волонтёры."))
+        return redirect("places:volunteers")
+    waiting = request.user.added_places.filter(moderation_status=Place.ModerationStatus.PENDING).count()
+    if waiting >= MAX_PENDING_PLACES:
+        messages.warning(request, _("У вас уже 10 мест на проверке. Подождите ответа модератора."))
+        return redirect("places:volunteers")
 
     if request.method == "POST":
-        form = VolunteerPlaceForm(request.POST, request.FILES)
+        form = VolunteerPlaceForm(request.POST, request.FILES, language=request.LANGUAGE_CODE)
         if form.is_valid():
             with transaction.atomic():
                 place = form.save(commit=False)
@@ -376,7 +397,7 @@ def volunteer_place_add(request):
                 messages.success(request, _("Место отправлено на проверку."))
             return redirect("places:volunteer_place_add")
     else:
-        form = VolunteerPlaceForm()
+        form = VolunteerPlaceForm(language=request.LANGUAGE_CODE)
     return render(request, "places/volunteer_place_form.html", {
         "form": form,
         "submissions": request.user.added_places.order_by("-created_at")[:20],

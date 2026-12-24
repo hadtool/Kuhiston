@@ -2,12 +2,16 @@ from django import forms
 from django.utils.translation import gettext_lazy as _
 
 from kuhiston.seasons import SEASONS
+from kuhiston.translated import set_translated
 
-from .models import Place
+from .models import Place, Region
 
 
 class MultipleFileInput(forms.ClearableFileInput):
     allow_multiple_selected = True
+
+
+MAX_PHOTOS = 8
 
 
 class MultipleImageField(forms.ImageField):
@@ -23,8 +27,16 @@ class MultipleImageField(forms.ImageField):
 
 
 class VolunteerPlaceForm(forms.ModelForm):
-    """Форма, через которую волонтёр отправляет место на модерацию."""
+    """Форма, через которую волонтёр отправляет место на модерацию.
 
+    Пишет на одном языке: требование трёх сразу отсекало почти всех. Остальные добавит модератор.
+    """
+
+    name = forms.CharField(label=_("Название"), max_length=200)
+    description = forms.CharField(
+        label=_("Описание"), max_length=5000, widget=forms.Textarea(attrs={"rows": 5}),
+        help_text=_("Чем интересно, как добраться, что знать заранее. Своими словами, без копирования чужих текстов."),
+    )
     recommended_seasons = forms.MultipleChoiceField(
         label=_("Лучшее время года"),
         choices=SEASONS,
@@ -35,24 +47,18 @@ class VolunteerPlaceForm(forms.ModelForm):
         label=_("Фотографии"),
         required=False,
         widget=MultipleFileInput(attrs={"accept": "image/*"}),
-        help_text=_("Можно выбрать несколько фотографий."),
+        help_text=_("До 8 своих фотографий. Если на них есть люди, спросите их согласия."),
     )
+
+    field_order = ["name", "description", "photos", "category", "region"]
 
     class Meta:
         model = Place
         fields = [
-            "name_ru", "name_en", "name_tg",
-            "description_ru", "description_en", "description_tg",
             "category", "region", "latitude", "longitude", "elevation_m", "visit_minutes",
             "opening_hours", "entrance_fee", "access_difficulty", "recommended_seasons",
         ]
         labels = {
-            "name_ru": _("Название (русский)"),
-            "name_en": _("Название (английский)"),
-            "name_tg": _("Название (таджикский)"),
-            "description_ru": _("Описание (русский)"),
-            "description_en": _("Описание (английский)"),
-            "description_tg": _("Описание (таджикский)"),
             "category": _("Категория"),
             "region": _("Регион"),
             "latitude": _("Широта"),
@@ -64,23 +70,29 @@ class VolunteerPlaceForm(forms.ModelForm):
             "access_difficulty": _("Сложность доступа"),
         }
         widgets = {
-            "description_ru": forms.Textarea(attrs={"rows": 4}),
-            "description_en": forms.Textarea(attrs={"rows": 4}),
-            "description_tg": forms.Textarea(attrs={"rows": 4}),
             "opening_hours": forms.Textarea(attrs={"rows": 2}),
             "latitude": forms.NumberInput(attrs={"step": "0.000001"}),
             "longitude": forms.NumberInput(attrs={"step": "0.000001"}),
         }
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, language, **kwargs):
         super().__init__(*args, **kwargs)
-        # Для корректной карточки места все три версии текста обязательны.
-        for field_name in (
-            "name_ru", "name_en", "name_tg",
-            "description_ru", "description_en", "description_tg",
-        ):
-            self.fields[field_name].required = True
+        self.language = language
         self.fields["visit_minutes"].required = False
+        self.fields["region"].queryset = Region.objects.filter(country__is_active=True).exclude(code="")
+        for field in ("category", "region"):
+            self.fields[field].label_from_instance = lambda obj: obj.get_name(language)
+
+    def clean_photos(self):
+        photos = self.cleaned_data["photos"]
+        if len(photos) > MAX_PHOTOS:
+            raise forms.ValidationError(_("Можно приложить не больше 8 фотографий."))
+        return photos
+
+    def save(self, commit=True):
+        for field in ("name", "description"):
+            set_translated(self.instance, field, self.cleaned_data[field], self.language)
+        return super().save(commit)
 
     def clean_visit_minutes(self):
         """Волонтёр может не знать, сколько длится визит, — берём обычное значение."""

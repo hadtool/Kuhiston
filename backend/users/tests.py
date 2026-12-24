@@ -108,6 +108,18 @@ class LoginTests(TestCase):
         self.client.post(reverse("users:logout"))
         self.assertNotIn("_auth_user_id", self.client.session)
 
+    def test_signup_leads_to_the_chosen_first_step(self):
+        steps = {"volunteer": "places:volunteer_place_add", "business": "booking:object_add"}
+        for purpose, target in steps.items():
+            self.client.logout()
+            response = self.client.post(reverse("users:signup"), {
+                "username": purpose, "password1": "long-pass-42", "password2": "long-pass-42", "purpose": purpose,
+                "is_staff": "on", "is_superuser": "on",
+            })
+            self.assertRedirects(response, reverse(target))
+            user = User.objects.get(username=purpose)
+            self.assertEqual((user.is_volunteer(), user.is_staff, user.is_superuser), (purpose == "volunteer", False, False))
+
     def test_signup_logs_in_as_tourist(self):
         self.client.post(reverse("users:signup"), {
             "username": "new-user", "email": "a@example.com", "role": "admin",

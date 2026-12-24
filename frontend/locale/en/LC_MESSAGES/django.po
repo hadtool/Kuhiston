@@ -1839,3 +1839,66 @@ msgstr "Waiting for a moderator"
 
 msgid "Путешественник"
 msgstr "Traveller"
+
+msgid "Путешествую"
+msgstr "I am travelling"
+
+msgid "Хочу добавлять красивые места"
+msgstr "I want to add beautiful places"
+
+msgid "У меня отель, ресторан, машина, или я гид"
+msgstr "I have a hotel, restaurant or car, or I am a guide"
+
+msgid "Представляю турагентство"
+msgstr "I represent a travel agency"
+
+msgid "Готов принять гостей у себя бесплатно"
+msgstr "I can host guests at home for free"
+
+msgid "Зачем вам аккаунт"
+msgstr "Why do you need an account"
+
+msgid "Это только первый шаг: потом всё можно совмещать."
+msgstr "This is only the first step: you can combine everything later."
+
+msgid "Чем интересно, как добраться, что знать заранее. Своими словами, без копирования чужих текстов."
+msgstr "What makes it interesting, how to get there, what to know in advance. Use your own words, do not copy other texts."
+
+msgid "До 8 своих фотографий. Если на них есть люди, спросите их согласия."
+msgstr "Up to 8 of your own photos. If people are in them, ask for their consent."
+
+msgid "Можно приложить не больше 8 фотографий."
+msgstr "You can attach up to 8 photos."
+
+msgid "У вас уже 10 мест на проверке. Подождите ответа модератора."
+msgstr "You already have 10 places waiting for review. Please wait for the moderator."
+
+msgid "Вы волонтёр. Добавьте первое место."
+msgstr "You are a volunteer. Add your first place."
+
+msgid "Стать волонтёром"
+msgstr "Become a volunteer"
+
+msgid "Знаете водопад, крепость или тропу, которых нет на карте? Добавьте их, и туда приедут люди."
+msgstr "Know a waterfall, fortress or trail that is not on the map? Add it, and people will come."
+
+msgid "Покажите миру свои места"
+msgstr "Show the world your places"
+
+msgid "Сейчас мест:"
+msgstr "Places so far:"
+
+msgid "Напишите название и пару предложений на своём языке."
+msgstr "Write a name and a few sentences in your own language."
+
+msgid "Поставьте точку на карте и приложите свои фото."
+msgstr "Put a point on the map and attach your photos."
+
+msgid "Модератор проверит и опубликует. Рядом будет ваше имя."
+msgstr "A moderator will check and publish it, with your name next to it."
+
+msgid "Кто открыл больше всего мест"
+msgstr "Who has added the most places"
+
+msgid "Место добавил(а):"
+msgstr "Place added by:"

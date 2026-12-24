@@ -181,9 +181,7 @@ def object_add(request):
         if request.method == "POST" and form.is_valid():
             form.save(request.user)
             request.user.remember_language()
-            if request.user.role == User.Role.TOURIST:
-                request.user.role = User.Role.PLACE_OWNER
-                request.user.save(update_fields=["role"])
+            request.user.allow("business")
             messages.success(request, _("Объявление отправлено на проверку. Как только его одобрят, его увидят туристы."))
             return redirect("booking:my_panel")
     elif request.method == "POST":

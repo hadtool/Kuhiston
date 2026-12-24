@@ -47,10 +47,7 @@ class VolunteerPlaceAddTests(TestCase):
 
     def payload(self):
         return {
-            "name_ru": "Тестовая крепость", "name_en": "Test Fortress", "name_tg": "Қалъаи санҷишӣ",
-            "description_ru": "Историческое место для проверки формы.",
-            "description_en": "Historic site for checking the form.",
-            "description_tg": "Макони таърихӣ барои санҷиши шакл.",
+            "name": "Тестовая крепость", "description": "Историческое место для проверки формы.",
             "category": self.category.pk, "region": self.region.pk,
             "latitude": "39.500000", "longitude": "67.600000",
             "opening_hours": "09:00–18:00", "entrance_fee": "25.00",
@@ -63,7 +60,9 @@ class VolunteerPlaceAddTests(TestCase):
         response = self.client.get(url)
         self.assertRedirects(response, f"/users/login/?next={url}")
         self.client.login(username="test-tourist", password="safe-pass-123")
-        self.assertEqual(self.client.get(url).status_code, 403)
+        self.assertRedirects(self.client.get(url), reverse("places:volunteers"))
+        self.assertRedirects(self.client.post(reverse("places:volunteers")), url)
+        self.assertEqual(self.client.get(url).status_code, 200)
 
     def test_volunteer_submission_creates_pending_place_with_photo(self):
         self.client.login(username="test-volunteer", password="safe-pass-123")
@@ -83,7 +82,7 @@ class VolunteerPlaceAddTests(TestCase):
     def test_forbidden_content_is_not_published(self):
         self.client.login(username="test-volunteer", password="safe-pass-123")
         payload = self.payload()
-        payload["name_ru"] = "Обманная крепость"
+        payload["name"] = "Обманная крепость"
         self.client.post(reverse("places:volunteer_place_add"), payload)
         place = Place.objects.get(name_ru="Обманная крепость")
         self.assertEqual(place.moderation_status, Place.ModerationStatus.REJECTED)
@@ -236,6 +235,10 @@ class FreePhotoTests(TestCase):
 
 
 class SeedTests(TestCase):
+    def test_new_place_near_the_border_is_marked_by_itself(self):
+        self.assertTrue(make_place(lat=37.04, lng=72.68, region="gbao").near_border)
+        self.assertFalse(make_place("Хорог далеко", lat=38.17, lng=73.96, region="gbao").near_border)
+
     def test_border_places_are_marked(self):
         """Опечатка в названии оставила бы туриста без предупреждения о минах."""
         call_command("seed_tajikistan", stdout=StringIO())

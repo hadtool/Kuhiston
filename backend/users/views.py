@@ -21,14 +21,24 @@ def _next_url(request):
     return ""
 
 
+# Куда вести после регистрации: сразу к делу, ради которого человек пришёл.
+FIRST_STEPS = {
+    "volunteer": "places:volunteer_place_add",
+    "business": "booking:object_add",
+}
+
+
 def signup(request):
     next_url = _next_url(request)
-    form = TouristSignupForm(request.POST or None)
+    form = TouristSignupForm(request.POST or None, initial={"purpose": request.GET.get("as", "tourist")})
     if request.method == "POST" and form.is_valid():
         user = form.save()
         user.remember_language()
         login(request, user)
-        return redirect(next_url or "home")
+        purpose = form.cleaned_data["purpose"]
+        if purpose == "volunteer":
+            user.allow("volunteer")
+        return redirect(FIRST_STEPS.get(purpose) or next_url or "home")
     return render(request, "registration/signup.html", {"form": form, "next": next_url})
 
 

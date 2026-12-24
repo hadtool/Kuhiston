@@ -5,7 +5,7 @@ from django.urls import reverse
 from django.utils.translation import gettext, gettext_noop
 from django.utils.translation import gettext_lazy as _
 
-from kuhiston.geo import haversine_km
+from kuhiston.geo import NEAR_BORDER_KM, haversine_km, km_to_afghanistan
 
 from .images import ThumbnailMixin
 
@@ -172,8 +172,8 @@ class Place(models.Model):
         REJECTED = "rejected", _("отклонено")
 
     name_ru = models.CharField(max_length=200, verbose_name="название (ru)")
-    name_en = models.CharField(max_length=200, verbose_name="название (en)")
-    name_tg = models.CharField(max_length=200, verbose_name="название (tg)")
+    name_en = models.CharField(max_length=200, blank=True, verbose_name="название (en)")
+    name_tg = models.CharField(max_length=200, blank=True, verbose_name="название (tg)")
 
     description_ru = models.TextField(blank=True, verbose_name="описание (ru)")
     description_en = models.TextField(blank=True, verbose_name="описание (en)")
@@ -258,6 +258,14 @@ class Place(models.Model):
 
     def get_absolute_url(self):
         return reverse("places:detail", args=[self.pk])
+
+    def save(self, *args, **kwargs):
+        # Отметка только ставится, но не снимается: лишнее предупреждение о минах лучше пропущенного.
+        if not self.near_border and self.region.country.code == "tj":
+            self.near_border = km_to_afghanistan(float(self.latitude), float(self.longitude)) < NEAR_BORDER_KM
+            if self.near_border and kwargs.get("update_fields"):
+                kwargs["update_fields"] = {*kwargs["update_fields"], "near_border"}
+        super().save(*args, **kwargs)
 
     def json_ld(self, language, request):
         """Разметка schema.org: по ней поисковики показывают фото, рейтинг и точку на карте."""

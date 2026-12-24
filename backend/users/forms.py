@@ -28,6 +28,18 @@ RESET_SECONDS = 60 * 60
 
 
 class TouristSignupForm(UserCreationForm):
+    PURPOSES = [
+        ("tourist", _lazy("Путешествую")),
+        ("volunteer", _lazy("Хочу добавлять красивые места")),
+        ("business", _lazy("У меня отель, ресторан, машина, или я гид")),
+        ("agency", _lazy("Представляю турагентство")),
+        ("host", _lazy("Готов принять гостей у себя бесплатно")),
+    ]
+    purpose = forms.ChoiceField(
+        label=_lazy("Зачем вам аккаунт"), choices=PURPOSES, initial="tourist", required=False, widget=forms.RadioSelect,
+        help_text=_lazy("Это только первый шаг: потом всё можно совмещать."),
+    )
+
     class Meta(UserCreationForm.Meta):
         model = User
         fields = ("username", "email")
@@ -36,6 +48,7 @@ class TouristSignupForm(UserCreationForm):
         super().__init__(*args, **kwargs)
         self.fields["email"].label = _("Email (необязательно)")
         self.fields["email"].help_text = _("Для ответов на заявки и восстановления пароля.")
+        self.order_fields(["purpose", "username", "email"])
 
 
 class DeleteAccountForm(forms.Form):

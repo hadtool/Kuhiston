@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Стать волонтёром" %} — {{ brand_name }}{% endblock %}
+{% block description %}{% trans "Знаете водопад, крепость или тропу, которых нет на карте? Добавьте их, и туда приедут люди." %}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<h1 class="page-title">{% trans "Покажите миру свои места" %}</h1>
+<p class="page-meta">{% trans "Знаете водопад, крепость или тропу, которых нет на карте? Добавьте их, и туда приедут люди." %} {% trans "Сейчас мест:" %} {{ places_total }}.</p>
+<ol>
+  <li>{% trans "Напишите название и пару предложений на своём языке." %}</li>
+  <li>{% trans "Поставьте точку на карте и приложите свои фото." %}</li>
+  <li>{% trans "Модератор проверит и опубликует. Рядом будет ваше имя." %}</li>
+</ol>
+{% if user.is_authenticated and user.is_volunteer %}<div class="actions"><a class="btn ochre" href="{% url 'places:volunteer_place_add' %}">{% trans "Добавить место" %}</a></div>
+{% else %}<form method="post">{% csrf_token %}<button class="btn ochre" type="submit">{% trans "Стать волонтёром" %}</button></form>{% endif %}
+{% if people %}
+<h2 class="section-title">{% trans "Кто открыл больше всего мест" %}</h2>
+<ol class="fav-list">{% for person in people %}<li><span>{{ forloop.counter }}. {{ person.public_name }}</span><span class="badge">{{ person.places_count }}</span></li>{% endfor %}</ol>
+{% endif %}
+{% endblock %}

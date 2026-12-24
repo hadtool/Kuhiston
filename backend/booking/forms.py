@@ -8,6 +8,7 @@ from django.utils.translation import gettext_lazy as _
 from kuhiston.contacts import clean_contact
 from kuhiston.geo import haversine_km
 from kuhiston.moderation import FORBIDDEN_WORDS, find_forbidden_words
+from kuhiston.translated import set_translated
 from places.models import Country, Place
 
 from .models import BookingObject, BookingRequest, GuestReview
@@ -107,12 +108,7 @@ class BookingObjectForm(forms.ModelForm):
         obj.owner = owner
         obj.region = self.cleaned_data["region"]
         for field in ("name", "description"):
-            value = self.cleaned_data[field]
-            before, russian = getattr(obj, f"{field}_{self.language}"), getattr(obj, f"{field}_ru")
-            setattr(obj, f"{field}_{self.language}", value)
-            # Русский — запасной вариант для всех языков. Если там копия этого же текста, обновляем и её.
-            if not russian or russian == before:
-                setattr(obj, f"{field}_ru", value)
+            set_translated(obj, field, self.cleaned_data[field], self.language)
         # Сменил цену или телефон — остаётся на сайте. Сменил то, что видят люди, — снова на проверку.
         if not obj.pk or {"name", "description", "image", "website", "category"} & set(self.changed_data):
             obj.moderation_status = BookingObject.ModerationStatus.PENDING
