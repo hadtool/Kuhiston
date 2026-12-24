@@ -36,8 +36,9 @@
     <a href="{% url 'home' %}"{% if view == 'home' %} aria-current="page"{% endif %}>{% trans "Карта" %}</a>
     <a href="{% url 'places:list' %}"{% if view == 'places:list' or view == 'places:detail' %} aria-current="page"{% endif %}>{% trans "Места" %}</a>
     <a href="{% url 'trips:plan' %}"{% if view == 'trips:plan' %} aria-current="page"{% endif %}>{% trans "Собрать поездку" %}</a>
-    <a href="{% url 'passport' %}"{% if view == 'passport' %} aria-current="page"{% endif %}>{% trans "Паспорт" %}</a>
+    <a href="{% url 'tours:list' %}"{% if request.resolver_match.app_name == 'tours' %} aria-current="page"{% endif %}>{% trans "Туры" %}</a>
     <a href="{% url 'booking:object_list' %}"{% if request.resolver_match.app_name == 'booking' %} aria-current="page"{% endif %}>{% trans "Бронирование" %}</a>
+    <a href="{% url 'more' %}"{% if view == 'more' or view == 'passport' %} aria-current="page"{% endif %}>{% trans "Ещё" %}</a>
     <a href="{% url 'sos' %}" class="sos-link">SOS</a>
   </nav>
   <div class="account">
@@ -81,6 +82,9 @@
   <nav aria-label="{% trans 'Ещё' %}">
     <a href="{% url 'routes:list' %}">{% trans "Готовые маршруты" %}</a>
     <a href="{% url 'companions:list' %}">{% trans "Попутчики" %}</a>
+    <a href="{% url 'tours:list' %}">{% trans "Туры" %}</a>
+    <a href="{% url 'places:volunteers' %}">{% trans "Стать волонтёром" %}</a>
+    <a href="{% url 'tours:agency_edit' %}">{% trans "Турагентствам" %}</a>
     <a href="{% url 'before' %}">{% trans "Виза и правила" %}</a>
     <a href="{% url 'roads:list' %}">{% trans "Состояние дорог" %}</a>
     <a href="{% url 'booking:object_list' %}">{% trans "Бронирование" %}</a>
@@ -97,7 +101,8 @@
   <a href="{% url 'home' %}"{% if view == 'home' %} aria-current="page"{% endif %}><svg class="icon"><use href="#i-map"/></svg>{% trans "Карта" %}</a>
   <a href="{% url 'places:list' %}"{% if view == 'places:list' or view == 'places:detail' %} aria-current="page"{% endif %}><svg class="icon"><use href="#i-peaks"/></svg>{% trans "Места" %}</a>
   <a href="{% url 'trips:plan' %}"{% if view == 'trips:plan' %} aria-current="page"{% endif %}><svg class="icon"><use href="#i-route"/></svg>{% trans "Поездка" %}</a>
-  <a href="{% url 'passport' %}"{% if view == 'passport' %} aria-current="page"{% endif %}><svg class="icon"><use href="#i-stamp"/></svg>{% trans "Паспорт" %}</a>
+  <a href="{% url 'tours:list' %}"{% if request.resolver_match.app_name == 'tours' %} aria-current="page"{% endif %}><svg class="icon"><use href="#i-days"/></svg>{% trans "Туры" %}</a>
+  <a href="{% url 'more' %}"{% if view == 'more' or view == 'passport' %} aria-current="page"{% endif %}><svg class="icon"><use href="#i-more"/></svg>{% trans "Ещё" %}</a>
   <a href="{% url 'sos' %}" class="tab-sos"{% if view == 'sos' %} aria-current="page"{% endif %}><svg class="icon"><use href="#i-sos"/></svg>SOS</a>
 </nav>
 {% endwith %}

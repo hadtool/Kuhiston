@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% if tour %}{% trans "Изменить тур" %}{% else %}{% trans "Новый тур" %}{% endif %} — {{ brand_name }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<h1 class="page-title">{% if tour %}{% trans "Изменить тур" %}{% else %}{% trans "Новый тур" %}{% endif %}</h1>
+<p class="page-meta">{% trans "Пишите на любом из трёх языков. Цену можно менять сразу, текст и фото каждый раз проверяет модератор." %}</p>
+<form class="form-card" method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  {% include "_form_fields.html" %}
+  <button class="btn ochre" type="submit">{% trans "Сохранить" %}</button>
+</form>
+{% endblock %}

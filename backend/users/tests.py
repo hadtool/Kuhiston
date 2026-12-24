@@ -109,7 +109,7 @@ class LoginTests(TestCase):
         self.assertNotIn("_auth_user_id", self.client.session)
 
     def test_signup_leads_to_the_chosen_first_step(self):
-        steps = {"volunteer": "places:volunteer_place_add", "business": "booking:object_add"}
+        steps = {"volunteer": "places:volunteer_place_add", "business": "booking:object_add", "agency": "tours:agency_edit"}
         for purpose, target in steps.items():
             self.client.logout()
             response = self.client.post(reverse("users:signup"), {

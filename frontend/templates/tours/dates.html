@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load i18n localize %}
+{% block title %}{% trans "Даты выезда" %} — {{ brand_name }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<p><a href="{% url 'tours:cabinet' %}">{% trans "Кабинет агентства" %}</a></p>
+<h1 class="page-title">{% trans "Даты выезда" %}</h1>
+<p class="page-meta">{{ tour|get_name:LANGUAGE_CODE }}</p>
+{% if departures %}<ul class="fav-list">{% for d in departures %}<li><span>{{ d.start_date|date:"d.m.Y" }} · {% trans "свободно" %} {{ d.free }} / {{ d.seats }}</span><form method="post" action="{% url 'tours:date_delete' d.pk %}">{% csrf_token %}<button class="btn small ghost" type="submit">{% trans "Удалить" %}<span class="visually-hidden">: {{ d.start_date|date:"d.m.Y" }}</span></button></form></li>{% endfor %}</ul>
+{% else %}<p class="muted">{% trans "Дат пока нет: туристы смогут предложить свою." %}</p>{% endif %}
+<form class="form-card" method="post">
+  {% csrf_token %}
+  {% include "_form_fields.html" %}
+  <button class="btn ochre" type="submit">{% trans "Добавить дату" %}</button>
+</form>
+{% endblock %}

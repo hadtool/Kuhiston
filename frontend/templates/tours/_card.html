@@ -1,0 +1,9 @@
+{% load i18n localize tours %}<a class="card" href="{{ tour.get_absolute_url }}">
+  {% if tour.image %}<img class="card__photo" src="{{ tour.small_url }}" alt="" loading="lazy">{% endif %}
+  {% if tour.agency.is_demo %}<span class="badge status-pending">{% trans "Пример" %}</span>{% endif %}
+  {% if tour.is_promoted %}<span class="badge promoted">★ {% trans "Продвинутое" %}</span>{% endif %}
+  <h3>{{ tour|get_name:LANGUAGE_CODE }}</h3>
+  <p>{% trans "Дней:" %} {{ tour.days }} · {{ tour.agency.name }}{% if tour.agency.is_verified %} ✓{% endif %}</p>
+  {% if tour.ahead %}<p>{% trans "Ближайший выезд:" %} {{ tour.ahead.0.start_date|date:"d.m.Y" }}</p>{% endif %}
+  <strong>{% trans "от" %} {{ tour|tour_price:LANGUAGE_CODE }}</strong>
+</a>

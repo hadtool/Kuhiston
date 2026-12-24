@@ -118,7 +118,9 @@ def my_requests(request):
         if obj.pk not in found:
             found[obj.pk] = obj.alternatives()
         request_obj.alternatives = found[obj.pk]
-    return render(request, "booking/my_requests.html", {"requests": requests})
+    return render(request, "booking/my_requests.html", {
+        "requests": requests, "tour_requests": request.user.tour_requests.select_related("tour__agency"),
+    })
 
 
 @login_required

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Турагентствам" %} — {{ brand_name }}{% endblock %}
+{% block description %}{% trans "Разместите туры бесплатно. Комиссии нет: турист пишет вам напрямую." %}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<h1 class="page-title">{% if agency %}{% trans "Анкета агентства" %}{% else %}{% trans "Продавайте свои туры здесь" %}{% endif %}</h1>
+{% if not agency %}
+<p class="page-meta">{% trans "Разместите туры бесплатно. Комиссии нет: турист пишет вам напрямую." %}</p>
+<ol class="steps">
+  <li>{% trans "Расскажите об агентстве." %}</li>
+  <li>{% trans "Добавьте туры: программу, цену, даты и фото." %}</li>
+  <li>{% trans "Модератор проверит их, и заявки начнут приходить в кабинет и на почту." %}</li>
+</ol>
+{% endif %}
+{% if form %}
+<form class="form-card" method="post">
+  {% csrf_token %}
+  {% include "_form_fields.html" %}
+  <button class="btn ochre" type="submit">{% trans "Сохранить" %}</button>
+</form>
+{% else %}
+<div class="actions">
+  <a class="btn ochre" href="{% url 'users:signup' %}?as=agency">{% trans "Зарегистрировать агентство" %}</a>
+  <a class="btn ghost" href="{% url 'users:login' %}?next={{ request.path|urlencode }}">{% trans "Вход" %}</a>
+</div>
+{% endif %}
+{% endblock %}

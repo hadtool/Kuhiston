@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load i18n localize static tours %}
+{% block title %}{{ name }} — {{ brand_name }}{% endblock %}
+{% block description %}{{ tour|get_description:LANGUAGE_CODE|truncatechars:155 }}{% endblock %}
+{% block og %}<meta property="og:title" content="{{ name }}">
+<meta property="og:description" content="{{ tour|get_description:LANGUAGE_CODE|truncatechars:155 }}">
+<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% if tour.image %}{{ tour.image.url }}{% else %}{% static 'img/icon-512.png' %}{% endif %}">{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<p><a href="{% url 'tours:list' %}">{% trans "Все туры" %}</a></p>
+{% if tour.image %}<div class="hero"><img src="{{ tour.image.url }}" alt="{{ name }}"></div>{% endif %}
+<h1 class="page-title">{{ name }}</h1>
+<p class="page-meta">{% trans "Дней:" %} {{ tour.days }} · {% trans "человек в группе, не больше:" %} {{ tour.group_max }}{% if tour.languages %} · {{ tour.languages }}{% endif %}</p>
+<p><strong>{% trans "от" %} {{ tour|tour_price:LANGUAGE_CODE }}</strong> {% trans "с человека" %}</p>
+<div class="actions">
+  <a class="btn ochre" href="#request">{% trans "Оставить заявку" %}</a>
+  {% if tour.agency.has_whatsapp and not tour.agency.is_demo %}{% with link=tour.agency.phone|whatsapp:name %}{% if link %}<a class="btn ghost" href="{{ link }}" rel="noopener nofollow" target="_blank">{% trans "Написать в WhatsApp" %}</a>{% endif %}{% endwith %}{% endif %}
+  <button class="btn ghost" type="button" data-share><svg class="icon"><use href="#i-share"/></svg>{% trans "Поделиться" %}</button>
+</div>
+<h2 class="section-title">{% trans "Программа" %}</h2>
+<p>{{ tour|get_description:LANGUAGE_CODE|linebreaksbr }}</p>
+{% if places %}<p>{% trans "Вы увидите:" %} {% for place in places %}<a href="{{ place.get_absolute_url }}">{{ place|get_name:LANGUAGE_CODE }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+<h2 class="section-title">{% trans "Что входит в цену, а что нет" %}</h2>
+<p>{{ tour|tour_included:LANGUAGE_CODE|linebreaksbr }}</p>
+{% if tour.ahead %}
+<h2 class="section-title">{% trans "Даты выезда" %}</h2>
+<ul class="fav-list">{% for d in tour.ahead %}<li><span>{{ d.start_date|date:"d.m.Y" }}</span><span class="badge">{% if d.free > 0 %}{% trans "Свободно мест:" %} {{ d.free }}{% else %}{% trans "Мест нет" %}{% endif %}</span></li>{% endfor %}</ul>
+{% endif %}
+<h2 class="section-title">{% trans "Агентство" %}</h2>
+<p><a href="{{ tour.agency.get_absolute_url }}"><strong>{{ tour.agency.name }}</strong></a></p>
+{% with agency=tour.agency %}{% include "tours/_agency_line.html" %}{% endwith %}
+<h2 class="section-title" id="request">{% trans "Оставить заявку" %}</h2>
+<p class="notice">{% trans "Оплату сайт не принимает. Попросите у агентства договор и не переводите всю сумму заранее." %}</p>
+{% if tour.agency.is_demo %}<p class="muted">{% trans "Это выдуманный пример. Заявку отправить некому." %}</p>
+{% elif user.is_authenticated %}
+<form method="post" class="form-card">
+  {% csrf_token %}
+  {% include "_form_fields.html" %}
+  <button class="btn ochre" type="submit">{% trans "Отправить заявку" %}</button>
+</form>
+{% else %}
+<div class="actions">
+  <a class="btn" href="{% url 'users:login' %}?next={{ request.path|urlencode }}">{% trans "Войти и оставить заявку" %}</a>
+  <a class="btn ghost" href="{% url 'users:signup' %}?next={{ request.path|urlencode }}">{% trans "Регистрация" %}</a>
+</div>
+{% endif %}
+{% endblock %}

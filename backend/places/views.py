@@ -22,6 +22,7 @@ from kuhiston.moderation import check_place
 from kuhiston.seasons import SEASONS, is_good_month, season_labels, season_of_month
 from routes.models import RouteStop
 from routes.views import published_routes
+from tours.models import Tour
 from users.models import User
 
 from .collections import all_collections
@@ -149,6 +150,11 @@ def before_trip(request):
 
 def privacy(request):
     return render(request, "privacy.html")
+
+
+def more(request):
+    """Все разделы сразу: на телефоне в нижнюю панель помещаются только главные."""
+    return render(request, "more.html")
 
 
 def sos(request):
@@ -337,6 +343,7 @@ def place_detail(request, pk):
         "nearby": nearby,
         "currency": place.region.country.get_currency(language),
         "booking_objects": BookingObject.objects.visible().filter(places=place).select_related("category")[:4],
+        "tours_count": Tour.objects.visible().filter(places=place).count(),
         "reviews": place.reviews.select_related("author")[:20],
         "needs_permit": place.region.needs_permit,
         "high_altitude": (place.elevation_m or 0) >= 3000,

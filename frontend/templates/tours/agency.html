@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% load i18n localize %}
+{% block title %}{{ agency.name }} — {{ brand_name }}{% endblock %}
+{% block description %}{{ agency|get_description:LANGUAGE_CODE|truncatechars:155 }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'tours:list' %}">{% trans "Все туры" %}</a></p>
+<h1 class="page-title">{{ agency.name }}</h1>
+{% include "tours/_agency_line.html" %}
+<p>{{ agency|get_description:LANGUAGE_CODE|linebreaksbr }}</p>
+{% if tours %}<div class="grid">{% for tour in tours %}{% include "tours/_card.html" %}{% endfor %}</div>{% else %}<p class="muted">{% trans "Туров пока нет." %}</p>{% endif %}
+{% endblock %}

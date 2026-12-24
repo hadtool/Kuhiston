@@ -11,6 +11,7 @@ from companions.models import CompanionPost
 from places.models import Place
 from roads.models import FRESH_DAYS, RoadReport, RoadSegment
 from routes.models import Route
+from tours.models import Agency, Tour, TourRequest
 from users.models import User
 
 WEEKS = 4
@@ -31,6 +32,13 @@ def waiting():
          reverse("admin:roads_roadreport_changelist") + "?is_hidden__exact=1"),
         ("Попутчики: скрытые и с жалобами", CompanionPost.objects.active().filter(Q(is_hidden=True) | Q(reported_by__isnull=False)).distinct().count(),
          reverse("admin:companions_companionpost_changelist")),
+        ("Турагентства на проверке", Agency.objects.filter(moderation_status="pending").count(),
+         reverse("admin:tours_agency_changelist") + "?moderation_status__exact=pending"),
+        ("Туры на проверке", Tour.objects.filter(moderation_status="pending").count(),
+         reverse("admin:tours_tour_changelist") + "?moderation_status__exact=pending"),
+        ("Заявки на туры без ответа больше двух дней",
+         TourRequest.objects.filter(status="new", created_at__lt=timezone.now() - SILENCE).count(),
+         reverse("admin:tours_tourrequest_changelist") + "?status__exact=new"),
         ("Заявки без ответа больше двух дней", silent,
          reverse("admin:booking_bookingrequest_changelist") + "?status__exact=new"),
     ]
@@ -58,6 +66,7 @@ def weekly():
         ("Из них подтверждены", [
             f"{done} ({round(done / total * 100)}%)" if total else "—" for done, total in zip(confirmed, requests)
         ]),
+        ("Заявки на туры", _by_week(TourRequest.objects.all(), now)),
         ("Поиски попутчиков", _by_week(CompanionPost.objects.all(), now)),
         ("Отчёты о дорогах", _by_week(RoadReport.objects.all(), now)),
     ]

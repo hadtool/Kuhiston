@@ -1,5 +1,8 @@
 """Общие заготовки для тестов."""
 
+from django.test import TestCase
+from django.utils import translation
+
 from places.models import Country, Place, PlaceCategory, Region
 
 
@@ -18,3 +21,11 @@ def make_place(name="Крепость", lat=38.5, lng=68.8, *, category="histori
         "latitude": lat, "longitude": lng, "category": category, "region": region,
         "moderation_status": Place.ModerationStatus.PUBLISHED, **extra,
     })
+
+
+class LanguageTestCase(TestCase):
+    """Язык запроса остаётся в потоке: начинаем с русского и не сбиваем соседние тесты."""
+
+    def setUp(self):
+        translation.activate("ru")
+        self.addCleanup(translation.deactivate)

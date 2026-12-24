@@ -25,6 +25,7 @@
 <div class="actions">
   <a class="btn" href="{% url 'home' %}?place={{ place.pk }}"><svg class="icon"><use href="#i-map"/></svg>{% trans "На карте" %}</a>
   <a class="btn ochre" href="{% url 'trips:plan' %}?must={{ place.pk }}"><svg class="icon"><use href="#i-route"/></svg>{% trans "Добавить в поездку" %}</a>
+  {% if tours_count %}<a class="btn ghost" href="{% url 'tours:list' %}?place={{ place.pk }}"><svg class="icon"><use href="#i-days"/></svg>{% trans "Туры сюда" %} ({{ tours_count }})</a>{% endif %}
   <button class="btn ghost" type="button" data-fav="{{ place.pk }}" aria-pressed="false"><svg class="icon"><use href="#i-heart"/></svg>{% trans "В избранное" %}</button>
   <button class="btn ghost" type="button" data-visited="{{ place.pk }}" aria-pressed="false"><svg class="icon"><use href="#i-check"/></svg>{% trans "Я здесь был" %}</button>
   <button class="btn ghost" type="button" data-share><svg class="icon"><use href="#i-share"/></svg>{% trans "Поделиться" %}</button>

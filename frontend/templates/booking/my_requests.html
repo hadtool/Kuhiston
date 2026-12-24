@@ -4,6 +4,21 @@
 {% block content %}
 <h1 class="page-title">{% trans "Мои заявки" %}</h1>
 <p class="page-meta">{% if user.email %}{% trans "Ответы придут на" %} {{ user.email }}. <a href="{% url 'users:email' %}">{% trans "Изменить" %}</a>{% else %}<a href="{% url 'users:email' %}">{% trans "Укажите почту" %}</a>, {% trans "чтобы не пропустить ответ владельца." %}{% endif %}</p>
+{% if tour_requests %}
+<h2 class="section-title">{% trans "Туры" %}</h2>
+<div class="grid">
+{% for r in tour_requests %}
+<div class="card">
+  <span class="badge status-{{ r.status }}">{{ r.get_status_display|capfirst }}</span>
+  <h3>{% if r.tour.is_visible %}<a href="{{ r.tour.get_absolute_url }}">{{ r.tour|get_name:LANGUAGE_CODE }}</a>{% else %}{{ r.tour|get_name:LANGUAGE_CODE }}{% endif %}</h3>
+  <p>{{ r.tour.agency.name }} · {% if r.start_date %}{{ r.start_date|date:"d.m.Y" }}{% else %}{% trans "Даты не указаны" %}{% endif %} · {{ r.people }} {% trans "чел." %}</p>
+  {% if r.status == "confirmed" and r.tour.agency.phone %}<p><a href="tel:{{ r.tour.agency.phone }}">{{ r.tour.agency.phone }}</a></p>{% endif %}
+  {% if r.can_cancel %}<form method="post" action="{% url 'tours:cancel' r.pk %}">{% csrf_token %}<button class="btn small ghost" type="submit">{% trans "Отменить заявку" %}</button></form>{% endif %}
+</div>
+{% endfor %}
+</div>
+{% if requests %}<h2 class="section-title">{% trans "Жильё, гиды и машины" %}</h2>{% endif %}
+{% endif %}
 {% if requests %}
 <div class="grid">
 {% for r in requests %}
@@ -31,7 +46,7 @@
 </div>
 {% endfor %}
 </div>
-{% else %}
+{% elif not tour_requests %}
 <div class="plan-empty"><p>{% trans "Вы ещё не отправляли заявок." %}</p><a class="btn" href="{% url 'booking:object_list' %}">{% trans "Найти жильё или гида" %}</a></div>
 {% endif %}
 {% endblock %}

@@ -1902,3 +1902,351 @@ msgstr "Who has added the most places"
 
 msgid "Место добавил(а):"
 msgstr "Place added by:"
+
+msgid "Всё на одной странице"
+msgstr "Everything on one page"
+
+msgid "Путешественнику"
+msgstr "For travellers"
+
+msgid "Штампы, избранное и сохранённые поездки."
+msgstr "Stamps, favourites and saved trips."
+
+msgid "Туры"
+msgstr "Tours"
+
+msgid "Программы местных агентств с ценой и датами."
+msgstr "Programmes by local agencies with prices and dates."
+
+msgid "Жильё, еда, гиды и машины."
+msgstr "Places to stay, food, guides and cars."
+
+msgid "Разделите дорогу и машину."
+msgstr "Share the road and the car."
+
+msgid "Проверенные поездки по дням."
+msgstr "Checked trips day by day."
+
+msgid "Что пишут те, кто проехал недавно."
+msgstr "What people who drove recently say."
+
+msgid "Что оформить до поездки."
+msgstr "What to arrange before the trip."
+
+msgid "Ответы хозяев и агентств."
+msgstr "Replies from hosts and agencies."
+
+msgid "Местным жителям и бизнесу"
+msgstr "For locals and businesses"
+
+msgid "Всё бесплатно и без комиссии. Один аккаунт подходит для всего сразу."
+msgstr "Everything is free, with no commission. One account works for all of it."
+
+msgid "Добавьте на карту место, которое любите."
+msgstr "Add a place you love to the map."
+
+msgid "Отель, ресторан, гид, машина"
+msgstr "Hotel, restaurant, guide, car"
+
+msgid "Разместите объявление, и туристы напишут вам."
+msgstr "Post a listing and tourists will write to you."
+
+msgid "Турагентство"
+msgstr "Travel agency"
+
+msgid "Продавайте свои туры."
+msgstr "Sell your tours."
+
+msgid "Мои объявления"
+msgstr "My listings"
+
+msgid "Заявки гостей и правка цен."
+msgstr "Guest requests and price changes."
+
+msgid "Кабинет агентства"
+msgstr "Agency dashboard"
+
+msgid "Туры, даты выезда и заявки."
+msgstr "Tours, departure dates and requests."
+
+msgid "Заявка на тур: имя, контакт, дата и комментарий. Их видит агентство, которому вы пишете."
+msgstr "Tour request: name, contact, date and comment. The agency you write to sees them."
+
+msgid "Турагентствам"
+msgstr "For travel agencies"
+
+msgid "Анкета агентства"
+msgstr "Agency profile"
+
+msgid "Заявки туристов"
+msgstr "Tourist requests"
+
+msgid "Тур"
+msgstr "Tour"
+
+msgid "Когда"
+msgstr "When"
+
+msgid "чел."
+msgstr "people"
+
+msgid "(предлагает турист)"
+msgstr "(suggested by the tourist)"
+
+msgid "Ваши туры"
+msgstr "Your tours"
+
+msgid "дат впереди:"
+msgstr "dates ahead:"
+
+msgid "Даты выезда"
+msgstr "Departure dates"
+
+msgid "Добавьте первый тур."
+msgstr "Add your first tour."
+
+msgid "Новый тур"
+msgstr "New tour"
+
+msgid "свободно"
+msgstr "available"
+
+msgid "Дат пока нет: туристы смогут предложить свою."
+msgstr "No dates yet: tourists can suggest their own."
+
+msgid "Добавить дату"
+msgstr "Add a date"
+
+msgid "Изменить тур"
+msgstr "Edit tour"
+
+msgid "Пишите на любом из трёх языков. Цену можно менять сразу, текст и фото каждый раз проверяет модератор."
+msgstr "Write in any of the three languages. Price changes apply at once; text and photos are checked by a moderator every time."
+
+msgid "Разместите туры бесплатно. Комиссии нет: турист пишет вам напрямую."
+msgstr "List your tours for free. There is no commission: tourists write to you directly."
+
+msgid "Продавайте свои туры здесь"
+msgstr "Sell your tours here"
+
+msgid "Расскажите об агентстве."
+msgstr "Tell us about your agency."
+
+msgid "Добавьте туры: программу, цену, даты и фото."
+msgstr "Add tours: programme, price, dates and photos."
+
+msgid "Модератор проверит их, и заявки начнут приходить в кабинет и на почту."
+msgstr "A moderator will check them, and requests will start coming to your dashboard and email."
+
+msgid "Зарегистрировать агентство"
+msgstr "Register an agency"
+
+msgid "Все туры"
+msgstr "All tours"
+
+msgid "человек в группе, не больше:"
+msgstr "people in a group, at most:"
+
+msgid "Программа"
+msgstr "Programme"
+
+msgid "Вы увидите:"
+msgstr "You will see:"
+
+msgid "Что входит в цену, а что нет"
+msgstr "What the price includes and what it does not"
+
+msgid "Свободно мест:"
+msgstr "Seats available:"
+
+msgid "Мест нет"
+msgstr "Sold out"
+
+msgid "Агентство"
+msgstr "Agency"
+
+msgid "Оплату сайт не принимает. Попросите у агентства договор и не переводите всю сумму заранее."
+msgstr "This site does not take payments. Ask the agency for a contract and do not send the full amount in advance."
+
+msgid "Это выдуманный пример. Заявку отправить некому."
+msgstr "This is a made-up example. There is no one to send a request to."
+
+msgid "Туров пока нет."
+msgstr "No tours yet."
+
+msgid "Это выдуманный пример."
+msgstr "This is a made-up example."
+
+msgid "Так будет выглядеть страница настоящего агентства. Написать сюда нельзя."
+msgstr "This is how a real agency page will look. You cannot write to it."
+
+msgid "Документы проверены"
+msgstr "Documents checked"
+
+msgid "Лицензия:"
+msgstr "Licence:"
+
+msgid "Туры по Таджикистану и Памиру"
+msgstr "Tours in Tajikistan and the Pamirs"
+
+msgid "Готовые туры местных агентств: программа, цена и даты выезда. Заявка уходит агентству напрямую, без комиссии."
+msgstr "Tours by local agencies: programme, price and departure dates. Your request goes straight to the agency, with no commission."
+
+msgid "С заездом в место:"
+msgstr "With a stop at:"
+
+msgid "Таких туров пока нет."
+msgstr "No such tours yet."
+
+msgid "Собрать поездку самому"
+msgstr "Plan a trip yourself"
+
+msgid "Агентства"
+msgstr "Agencies"
+
+msgid "Пример"
+msgstr "Example"
+
+msgid "Туров:"
+msgstr "Tours:"
+
+msgid "Вы турагентство?"
+msgstr "Are you a travel agency?"
+
+msgid "Добавить агентство"
+msgstr "Add an agency"
+
+msgid "Ближайший выезд:"
+msgstr "Next departure:"
+
+msgid "Туры сюда"
+msgstr "Tours here"
+
+msgid "Жильё, гиды и машины"
+msgstr "Stays, guides and cars"
+
+msgid "О вас"
+msgstr "About you"
+
+msgid "Сколько лет работаете, куда возите, на каких языках говорите."
+msgstr "How long you have been working, where you go, which languages you speak."
+
+msgid "Название агентства"
+msgstr "Agency name"
+
+msgid "Город"
+msgstr "City"
+
+msgid "Номер лицензии, если есть"
+msgstr "Licence number, if any"
+
+msgid "Название тура"
+msgstr "Tour name"
+
+msgid "Программа по дням"
+msgstr "Programme by day"
+
+msgid "Например: «День 1. Душанбе — Искандеркуль, ночь в гостевом доме»."
+msgstr "For example: “Day 1. Dushanbe to Iskanderkul, night in a guesthouse”."
+
+msgid "Цена с человека, от"
+msgstr "Price per person, from"
+
+msgid "Валюта"
+msgstr "Currency"
+
+msgid "Человек в группе, не больше"
+msgstr "People in a group, at most"
+
+msgid "Языки гида"
+msgstr "Guide languages"
+
+msgid "Какие места увидят туристы"
+msgstr "Which places tourists will see"
+
+msgid "Мест всего"
+msgstr "Total seats"
+
+msgid "Такая дата уже есть."
+msgstr "This date is already there."
+
+msgid "Или своя дата"
+msgstr "Or your own date"
+
+msgid "Сколько человек"
+msgstr "How many people"
+
+msgid "Договоримся о дате"
+msgstr "We will agree on a date"
+
+#, python-format
+msgid "%(date)s, свободно мест: %(free)s"
+msgstr "%(date)s, seats available: %(free)s"
+
+msgid "Когда хотите поехать"
+msgstr "When you would like to go"
+
+#, python-format
+msgid "На эту дату столько мест нет. Свободно: %s."
+msgstr "There are not enough seats on this date. Available: %s."
+
+#, python-format
+msgid "В группу берут не больше %s человек."
+msgstr "The group takes at most %s people."
+
+msgid "Один день"
+msgstr "One day"
+
+msgid "2–4 дня"
+msgstr "2–4 days"
+
+msgid "5–9 дней"
+msgstr "5–9 days"
+
+msgid "10 дней и больше"
+msgstr "10 days or more"
+
+msgid "Сегодня вы отправили слишком много заявок. Попробуйте завтра."
+msgstr "You have sent too many requests today. Please try tomorrow."
+
+msgid "Эта заявка уже отправлена."
+msgstr "This request has already been sent."
+
+msgid "Заявка отправлена! Агентство свяжется с вами."
+msgstr "Request sent! The agency will contact you."
+
+msgid "Сохранено. Туристы увидят агентство после проверки модератором."
+msgstr "Saved. Tourists will see the agency after a moderator checks it."
+
+msgid "У вас уже много туров на проверке. Дождитесь ответа."
+msgstr "You already have many tours waiting for review. Please wait for a reply."
+
+msgid "Тур сохранён. Добавьте даты выезда, если они известны."
+msgstr "Tour saved. Add departure dates if you know them."
+
+msgid "На эту дату уже едут люди. Сначала договоритесь с ними."
+msgstr "People are already going on this date. Talk to them first."
+
+#, python-format
+msgid "Свободных мест осталось %s. Заявка не подтверждена."
+msgstr "Seats left: %s. The request was not confirmed."
+
+#, python-format
+msgid "Человек: %s"
+msgstr "People: %s"
+
+#, python-format
+msgid "%s: новая заявка на тур"
+msgstr "%s: new tour request"
+
+msgid "Все заявки:"
+msgstr "All requests:"
+
+msgid "Агентство подтвердило заявку. Договоритесь о деталях и попросите договор."
+msgstr "The agency confirmed your request. Agree on the details and ask for a contract."
+
+msgid "Агентство не сможет вас взять. Посмотрите другие туры."
+msgstr "The agency cannot take you. Have a look at other tours."
+
+msgid "валюта страны"
+msgstr "local currency"

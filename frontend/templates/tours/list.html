@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load i18n localize %}
+{% block title %}{% trans "Туры по Таджикистану и Памиру" %} — {{ brand_name }}{% endblock %}
+{% block description %}{% trans "Готовые туры местных агентств: программа, цена и даты выезда. Заявка уходит агентству напрямую, без комиссии." %}{% endblock %}
+{% block content %}
+<h1 class="page-title">{% trans "Туры" %}</h1>
+<p class="page-meta">{% if place %}{% trans "С заездом в место:" %} <strong>{{ place|get_name:LANGUAGE_CODE }}</strong>. <a href="{% url 'tours:list' %}">{% trans "Показать всё" %}</a>{% else %}{% trans "Готовые туры местных агентств: программа, цена и даты выезда. Заявка уходит агентству напрямую, без комиссии." %}{% endif %}</p>
+<nav class="actions" aria-label="{% trans 'Сколько дней' %}">
+  <a class="btn small{% if length %} ghost{% endif %}" href="?{% if place %}place={{ place.pk }}{% endif %}">{% trans "Все" %}</a>
+  {% for code, label in lengths %}<a class="btn small{% if code != length %} ghost{% endif %}" href="?days={{ code }}{% if place %}&amp;place={{ place.pk }}{% endif %}">{{ label }}</a>{% endfor %}
+</nav>
+{% if tours %}<div class="grid">{% for tour in tours %}{% include "tours/_card.html" %}{% endfor %}</div>
+{% else %}<div class="plan-empty"><p>{% trans "Таких туров пока нет." %}</p><a class="btn" href="{% url 'trips:plan' %}">{% trans "Собрать поездку самому" %}</a></div>{% endif %}
+{% if agencies %}
+<h2 class="section-title">{% trans "Агентства" %}</h2>
+<ul class="fav-list">{% for agency in agencies %}<li><a href="{{ agency.get_absolute_url }}">{{ agency.name }}</a><span>{% if agency.is_demo %}<span class="badge status-pending">{% trans "Пример" %}</span> {% endif %}{% if agency.is_verified %}<span class="badge status-confirmed">{% trans "Документы проверены" %}</span> {% endif %}{% trans "Туров:" %} {{ agency.tours_count }}</span></li>{% endfor %}</ul>
+{% endif %}
+<div class="card invite">
+  <h2>{% trans "Вы турагентство?" %}</h2>
+  <p>{% trans "Разместите туры бесплатно. Комиссии нет: турист пишет вам напрямую." %}</p>
+  <a class="btn" href="{% url 'tours:agency_edit' %}">{% trans "Добавить агентство" %}</a>
+</div>
+{% endblock %}

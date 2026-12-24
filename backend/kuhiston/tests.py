@@ -1,3 +1,4 @@
+import gettext
 import json
 import re
 from datetime import timedelta
@@ -18,7 +19,7 @@ from users.models import User
 from . import routing, stats, weather
 from .geo import haversine_km, parse_pair, parse_point
 from .seasons import is_good_month, normalize_seasons, season_labels, season_of_month
-from .testing import make_place
+from .testing import LanguageTestCase, make_place
 
 DUSHANBE = (38.5598, 68.787)
 BOKHTAR = (37.8364, 68.7803)
@@ -194,15 +195,10 @@ class PwaTests(TestCase):
         self.assertContains(self.client.get("/sitemap.xml"), place.get_absolute_url())
 
 
-class LanguageTestCase(TestCase):
-    def setUp(self):
-        self.addCleanup(translation.deactivate)  # язык запроса остаётся в потоке и сбил бы соседние тесты
-
-
 class PagesInAllLanguagesTests(LanguageTestCase):
     def test_public_pages(self):
         place = make_place(recommended_seasons=["spring"], elevation_m=3200, region="gbao", opening_hours="Круглосуточно")
-        urls = ["/", "/places/", f"/places/{place.pk}/", "/plan/", "/me/", "/sos/", "/offline/", "/donate/", "/before/", "/companions/", "/volunteer/", "/privacy/",
+        urls = ["/", "/places/", f"/places/{place.pk}/", "/plan/", "/me/", "/sos/", "/offline/", "/donate/", "/before/", "/companions/", "/volunteer/", "/tours/", "/tours/agency/", "/more/", "/privacy/",
                 "/booking/", "/users/login/", "/users/signup/", "/routes/"]
         expected = {"ru": "весна", "en": "spring", "tg": "баҳор"}
         for language, season in expected.items():
@@ -369,6 +365,23 @@ class ErrorPageTests(LanguageTestCase):
 
 
 class TranslationTests(SimpleTestCase):
+    def test_every_string_in_templates_and_code_is_in_the_dictionary(self):
+        """makemessages запускают не всегда, и новая строка остаётся на русском во всех языках."""
+        root = settings.PROJECT_ROOT
+        found = set()
+        for path in (root / "frontend/templates").rglob("*.html"):
+            for a, b in re.findall(r"""{%\s*trans\s+(?:"([^"]*)"|'([^']*)')""", path.read_text("utf-8")):
+                found.add(a or b)
+        for path in (root / "backend").glob("*/**/*.py"):
+            if ".venv" not in path.parts and "test" not in path.name:
+                for call in re.findall(r"""\b_(?:lazy)?\(\s*((?:"(?:[^"\\]|\\.)*"\s*)+)""", path.read_text("utf-8")):
+                    found.add("".join(re.findall(r'"((?:[^"\\]|\\.)*)"', call)))
+        self.assertGreater(len(found), 300)
+        for language in ("en", "tg"):
+            with (root / "frontend/locale" / language / "LC_MESSAGES/django.mo").open("rb") as file:
+                known = {key if isinstance(key, str) else key[0] for key in gettext.GNUTranslations(file)._catalog}
+            self.assertEqual(sorted(found - known - {""}), [], language)
+
     def test_every_string_is_translated(self):
         """Новая строка без перевода показалась бы туристу по-русски."""
         for language in ("en", "tg"):

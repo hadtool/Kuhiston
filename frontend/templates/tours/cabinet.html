@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load i18n localize tours %}
+{% block title %}{% trans "Кабинет агентства" %} — {{ brand_name }}{% endblock %}
+{% block content %}
+<h1 class="page-title">{{ agency.name }}</h1>
+<p class="page-meta"><span class="badge status-{{ agency.moderation_status }}">{{ agency.get_moderation_status_display|capfirst }}</span> <a href="{% url 'tours:agency_edit' %}">{% trans "Анкета агентства" %}</a> · <a href="{% url 'booking:my_panel' %}">{% trans "Мои объявления" %}</a></p>
+<h2 class="section-title">{% trans "Заявки туристов" %}</h2>
+{% if requests %}
+<div class="table-wrap"><table class="stack">
+  <thead><tr><th>{% trans "Тур" %}</th><th>{% trans "Турист" %}</th><th>{% trans "Контакт" %}</th><th>{% trans "Когда" %}</th><th>{% trans "Комментарий" %}</th><th>{% trans "Статус" %}</th></tr></thead>
+  <tbody>{% for r in requests %}<tr>
+    <td data-label="{% trans 'Тур' %}">{{ r.tour|get_name:LANGUAGE_CODE }}</td>
+    <td data-label="{% trans 'Турист' %}">{{ r.tourist_name }} · {{ r.people }} {% trans "чел." %}</td>
+    <td data-label="{% trans 'Контакт' %}"><div class="cell">{{ r.tourist_contact }}{% with link=r.tourist_contact|whatsapp %}{% if link %}<br><a href="{{ link }}" rel="noopener" target="_blank">{% trans "Ответить в WhatsApp" %}</a>{% endif %}{% endwith %}</div></td>
+    <td data-label="{% trans 'Когда' %}">{% if r.start_date %}{{ r.start_date|date:"d.m.Y" }}{% if not r.departure_id %} <small class="muted">{% trans "(предлагает турист)" %}</small>{% endif %}{% else %}—{% endif %}</td>
+    <td data-label="{% trans 'Комментарий' %}"><div class="cell">{{ r.notes|linebreaksbr|default:"—" }}</div></td>
+    <td data-label="{% trans 'Статус' %}">{% if r.status == "new" %}
+      <form method="post" action="{% url 'tours:answer' r.pk 'confirm' %}">{% csrf_token %}<button class="btn small" type="submit">{% trans "Подтвердить" %}</button></form>
+      <form method="post" action="{% url 'tours:answer' r.pk 'reject' %}">{% csrf_token %}<button class="btn small ghost" type="submit">{% trans "Отклонить" %}</button></form>
+      {% else %}<span class="badge status-{{ r.status }}">{{ r.get_status_display|capfirst }}</span>{% endif %}</td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+{% else %}<p>{% trans "Заявок пока нет" %}</p>{% endif %}
+<h2 class="section-title">{% trans "Ваши туры" %}</h2>
+<div class="grid">{% for tour in tours %}
+  <div class="card">
+    {% if tour.moderation_status != "published" %}<span class="badge status-{{ tour.moderation_status }}">{{ tour.get_moderation_status_display|capfirst }}</span>{% elif not tour.is_active %}<span class="badge">{% trans "Скрыто вами" %}</span>{% endif %}
+    <h3>{% if tour.is_visible %}<a href="{{ tour.get_absolute_url }}">{{ tour|get_name:LANGUAGE_CODE }}</a>{% else %}{{ tour|get_name:LANGUAGE_CODE }}{% endif %}</h3>
+    <p>{% trans "от" %} {{ tour|tour_price:LANGUAGE_CODE }} · {% trans "дат впереди:" %} {{ tour.ahead|length }}</p>
+    <div class="actions">
+      <a class="btn small ghost" href="{% url 'tours:edit' tour.pk %}">{% trans "Изменить" %}</a>
+      <a class="btn small ghost" href="{% url 'tours:dates' tour.pk %}">{% trans "Даты выезда" %}</a>
+      <form method="post" action="{% url 'tours:toggle' tour.pk %}">{% csrf_token %}<button class="btn small ghost" type="submit">{% if tour.is_active %}{% trans "Временно скрыть" %}{% else %}{% trans "Показывать снова" %}{% endif %}</button></form>
+    </div>
+  </div>
+{% empty %}<p>{% trans "Добавьте первый тур." %}</p>{% endfor %}</div>
+<div class="actions"><a class="btn ochre" href="{% url 'tours:add' %}">{% trans "Новый тур" %}</a></div>
+{% endblock %}

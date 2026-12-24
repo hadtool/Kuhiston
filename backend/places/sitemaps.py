@@ -4,6 +4,7 @@ from django.urls import reverse
 
 from booking.models import BookingObject
 from routes.models import Route
+from tours.models import Tour
 
 from .collections import all_collections
 from .models import Place, Region
@@ -58,10 +59,20 @@ class PageSitemap(Sitemap):
     i18n = alternates = x_default = True
 
     def items(self):
-        return ["home", "places:list", "routes:list", "trips:plan", "roads:list", "companions:list", "places:volunteers", "before", "privacy", "sos", "booking:object_list", "booking:object_add"] + (["donate"] if settings.DONATE_URL else [])
+        return ["home", "places:list", "routes:list", "trips:plan", "roads:list", "companions:list", "tours:list", "tours:agency_edit", "more", "places:volunteers", "before", "privacy", "sos", "booking:object_list", "booking:object_add"] + (["donate"] if settings.DONATE_URL else [])
 
     def location(self, name):
         return reverse(name)
 
 
-SITEMAPS = {"places": PlaceSitemap, "regions": RegionSitemap, "collections": CollectionSitemap, "routes": RouteSitemap, "booking": BookingSitemap, "pages": PageSitemap}
+class TourSitemap(Sitemap):
+    i18n = alternates = x_default = True
+
+    def items(self):
+        return Tour.objects.visible().filter(agency__is_demo=False).order_by("pk")
+
+    def lastmod(self, tour):
+        return tour.updated_at
+
+
+SITEMAPS = {"places": PlaceSitemap, "regions": RegionSitemap, "collections": CollectionSitemap, "routes": RouteSitemap, "booking": BookingSitemap, "tours": TourSitemap, "pages": PageSitemap}
