@@ -47,6 +47,8 @@ DATABASE_URL="postgresql://…" .venv/bin/python manage.py seed_tajikistan
 | `backend/tours` | турагентства и туры |
 | `backend/live` | «Кто где сейчас» и ссылка для близких |
 | `backend/hosting` | бесплатное гостеприимство |
+| `backend/chat` | сообщения, жалобы, блокировка |
+| `backend/hitch` | автостоп |
 | `backend/rides` | общие такси |
 | `backend/companions` | попутчики |
 | `backend/kuhiston` | настройки, маршрутизация, погода, офлайн |
