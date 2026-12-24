@@ -11,7 +11,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
 from kuhiston.limits import spend
-from places.models import Country, Place
+from places.models import City, Country, Place
 from users.models import User
 
 from . import feed
@@ -19,6 +19,7 @@ from .forms import CheckinForm
 from .models import LINK_LIFE, Checkin, FamilyLink
 
 CHECKINS_PER_DAY = 20
+LANDMARKS = ["dushanbe", "khujand", "khorog"]  # подписи на карте, чтобы понять, где что
 
 
 def _forget_old():
@@ -45,7 +46,10 @@ def live_map(request):
         "far": _("Рядом нет мест из каталога. Можно добавить точку для близких."),
         "point_on": _("Точка добавлена. Её увидят только те, у кого есть ваша ссылка."), "point_off": _("Точка убрана."),
         "copied": _("Ссылка скопирована"),
-    }, "places": [
+    }, "cities": [
+        {"name": city.get_name(request.LANGUAGE_CODE), "point": [float(city.latitude), float(city.longitude)]}
+        for city in City.objects.filter(country__is_active=True, code__in=LANDMARKS)
+    ], "places": [
         {"id": place.pk, "name": place.get_name(request.LANGUAGE_CODE), "point": place.get_coordinates()}
         for place in Place.objects.published()
     ]}

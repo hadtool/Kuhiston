@@ -77,7 +77,9 @@ def build(now=None):
 
 def example():
     """Как карта выглядит с людьми. Только на компьютере разработчика и с пометкой."""
-    places = list(Place.objects.published().filter(near_border=False, region__needs_permit=False).select_related("region")[:6])
+    places = Place.objects.published().filter(near_border=False, region__needs_permit=False, region__country__code="tj")
+    places = list(places.select_related("region").order_by("longitude"))
+    places = places[::max(len(places) // 6, 1)][:6]
     regions = {place.region for place in places}
     return {
         "updated": timezone.now().isoformat(timespec="minutes"), "example": True,

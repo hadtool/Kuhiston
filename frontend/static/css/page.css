@@ -240,4 +240,5 @@ td form { display: inline; }
 .live-region circle { fill: var(--lake-soft); stroke: var(--lake); stroke-width: 1.5; stroke-dasharray: 4 3; }
 #live-dots text { fill: var(--ink); font: 700 11px var(--font-body); text-anchor: middle; dominant-baseline: central; }
 .live-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 32px; }
-@media (max-width: 600px) { #live-dots text { font-size: 15px; } }
+.live-city circle { fill: var(--muted); }
+.live-city text { fill: var(--muted); font: 500 11px var(--font-body); dominant-baseline: central; }

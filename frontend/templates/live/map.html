@@ -7,7 +7,7 @@
 <p class="page-meta">{% trans "Живая карта: где сейчас путешественники в Таджикистане. Без имён и точных адресов." %}</p>
 <section id="live" data-api="{% url 'api-live' %}" data-place-url="{% url 'places:detail' 0 %}">
   <p class="notice" id="live-example" hidden><strong>{% trans "Это выдуманный пример." %}</strong> {% trans "Так карта будет выглядеть, когда на ней появятся люди." %}</p>
-  <svg class="live-map" viewBox="0 0 632 467" role="img" aria-label="{% trans 'Карта Таджикистана. Те же данные в списке ниже.' %}">{% include "live/_outline.html" %}<g id="live-dots"></g></svg>
+  <svg class="live-map" viewBox="0 0 632 467" role="img" aria-label="{% trans 'Карта Таджикистана. Те же данные в списке ниже.' %}">{% include "live/_outline.html" %}<g id="live-cities"></g><g id="live-dots"></g></svg>
   <p class="muted" id="live-status" role="status">{% trans "Загружаем…" %}</p>
   <div class="live-lists">
     <div id="live-places" hidden><h2 class="section-title">{% trans "Популярные места прямо сейчас" %}</h2><ul class="fav-list"></ul></div>
@@ -60,6 +60,6 @@
   <a class="btn ghost" href="{% url 'users:login' %}?next={{ request.path|urlencode }}">{% trans "Вход" %}</a>
 </div>
 {% endif %}
-{{ places|json_script:"live-catalog" }}{{ js_strings|json_script:"page-strings" }}
+{{ places|json_script:"live-catalog" }}{{ cities|json_script:"live-cities-data" }}{{ js_strings|json_script:"page-strings" }}
 {% endblock %}
 {% block scripts %}<script src="{% static 'js/live.js' %}"></script>{% endblock %}

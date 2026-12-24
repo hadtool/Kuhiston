@@ -14,21 +14,33 @@
   const SVG = "http://www.w3.org/2000/svg";
   const name = (item) => item.names[language] || item.names.ru;
 
-  function dot(item, className, radius) {
-    const [lat, lng] = item.point;
+  const svg = live.querySelector(".live-map");
+  const node = (tag, attributes = {}, text = "") => {
+    const element = document.createElementNS(SVG, tag);
+    Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, value));
+    element.textContent = text;
+    return element;
+  };
+
+  /* Группа в точке карты. Другая страна не помещается: она останется только в списке. */
+  function at([lat, lng], className) {
     const x = (lng - WEST) * KX, y = (NORTH - lat) * KY;
-    if (x < 0 || y < 0 || x > WIDTH || y > HEIGHT) return null; // другая страна: останется в списке
-    const group = document.createElementNS(SVG, "g");
-    group.setAttribute("class", className);
-    group.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
-    const circle = document.createElementNS(SVG, "circle");
-    circle.setAttribute("r", radius);
-    const text = document.createElementNS(SVG, "text");
-    text.textContent = item.people;
-    const title = document.createElementNS(SVG, "title");
-    title.textContent = `${name(item)}: ${item.people}`;
-    group.append(title, circle, text);
+    if (x < 0 || y < 0 || x > WIDTH || y > HEIGHT) return null;
+    // На телефоне картинка ужимается вдвое, а числа должны остаться читаемыми.
+    const zoom = Math.max(1, (0.85 * WIDTH) / svg.clientWidth);
+    return node("g", { class: className, transform: `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${zoom.toFixed(2)})` });
+  }
+  function dot(item, className, radius) {
+    const group = at(item.point, className);
+    group?.append(node("title", {}, `${name(item)}: ${item.people}`), node("circle", { r: radius }), node("text", {}, item.people));
     return group;
+  }
+  function drawCities() {
+    $("live-cities").replaceChildren(...Kuh.readJson("live-cities-data").map((city) => {
+      const group = at(city.point, "live-city");
+      group?.append(node("circle", { r: 2.5 }), node("text", { x: 24 }, city.name));
+      return group;
+    }).filter(Boolean));
   }
 
   function list(id, items, row) {
@@ -68,13 +80,22 @@
     $("live-status").textContent = data.regions.length ? `${T.updated} ${time}` : T.empty;
   }
 
+  let shown = null;
+  function draw() {
+    drawCities();
+    if (shown) show(shown);
+  }
+  drawCities();
+  window.addEventListener("resize", draw);
+
   let loadedAt = 0;
   async function load() {
     loadedAt = Date.now();
     try {
       const response = await fetch(live.dataset.api);
       if (!response.ok) throw new Error(response.status);
-      show(await response.json());
+      shown = await response.json();
+      show(shown);
     } catch {
       if (!$("live-dots").childElementCount) $("live-status").textContent = T.fail;
     }
