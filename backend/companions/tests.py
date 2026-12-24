@@ -1,3 +1,5 @@
+import html
+import re
 from datetime import timedelta
 from urllib.parse import urlencode
 
@@ -8,6 +10,7 @@ from django.utils import timezone
 
 from kuhiston.testing import make_place
 from places.models import City
+from routes.models import Route, RouteStop
 from users.models import User
 
 from .models import CompanionPost
@@ -61,6 +64,16 @@ class CompanionTests(TestCase):
         User.objects.filter(pk=self.anna.pk).update(username="anna@example.com")
         self.post()
         self.assertNotContains(self.client.get(self.url), "anna@example.com")
+
+    def test_ready_route_can_be_offered_to_companions(self):
+        route = Route.objects.create(name_ru="Кольцо", duration_days=4, moderation_status="published")
+        RouteStop.objects.create(route=route, place=self.place, day=1, order=0)
+        page = self.client.get(reverse("routes:detail", args=[route.pk]))
+        link = re.search(r'href="(/companions/add/[^"]+)"', page.content.decode())[1]
+        self.client.force_login(self.anna)
+        form = self.client.get(html.unescape(link))
+        self.assertContains(form, "К объявлению приложим ваш план")
+        self.assertContains(form, 'value="4"')
 
     def test_contacts_cannot_be_harvested(self):
         contact = reverse("companions:contact", args=[self.post().pk])

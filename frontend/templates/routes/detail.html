@@ -18,6 +18,7 @@
 <div class="actions">
   <a class="btn ochre" href="{% url 'trips:plan' %}?fixed={{ place_ids }}&amp;days={{ route.duration_days }}&amp;return=0&amp;start={{ first.latitude|unlocalize }},{{ first.longitude|unlocalize }}"><svg class="icon"><use href="#i-route"/></svg>{% trans "Дороги, время и правка под себя" %}</a>
   <a class="btn ghost" href="{% url 'trips:route_gpx' route.pk %}" download>{% trans "Скачать GPX" %}</a>
+  <a class="btn ghost" href="{% url 'companions:add' %}?plan={{ companion_plan|urlencode:'' }}">{% trans "Найти попутчиков" %}</a>
   <button class="btn ghost" type="button" data-share><svg class="icon"><use href="#i-share"/></svg>{% trans "Поделиться" %}</button>
 </div>
 {% if needs_permit %}<p class="notice">{% trans "Маршрут проходит по ГБАО (Памир): иностранцам нужен пропуск. Его оформляют вместе с электронной визой или в ОВИР — проверьте актуальные правила до поездки." %}</p>{% endif %}

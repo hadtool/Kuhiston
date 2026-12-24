@@ -24,13 +24,15 @@ def route_detail(request, pk):
     stops = route.open_stops
     language = request.LANGUAGE_CODE
     first = stops[0].place
+    place_ids = ",".join(str(stop.place_id) for stop in stops)
     return render(request, "routes/detail.html", {
         "route": route,
         "name": route.get_name(language),
         "description": route.get_description(language),
         "days": [(day, list(group)) for day, group in groupby(stops, key=lambda stop: stop.day)],
         "first": first,
-        "place_ids": ",".join(str(stop.place_id) for stop in stops),
+        "place_ids": place_ids,
+        "companion_plan": f"days={route.duration_days}&return=0&fixed={place_ids}",
         "top": max((s.place.elevation_m for s in stops if s.place.elevation_m), default=None),
         "needs_permit": any(s.place.region.needs_permit for s in stops),
         "needs_offroad": any(s.place.access_difficulty == Place.AccessDifficulty.NEED_OFFROAD for s in stops),
