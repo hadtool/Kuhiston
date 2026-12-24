@@ -21,6 +21,7 @@ from .models import BookingCategory, BookingObject, BookingRequest, GuestReview
 from .notify import notify_owner, notify_tourist
 
 MAX_WAITING = 10
+MAX_WITH_ALTERNATIVES = 5  # подбор стоит запроса, а старые отказы уже не важны
 REPEAT_WINDOW = timedelta(minutes=10)  # та же заявка за это время — повтор из-за плохой связи
 
 
@@ -101,7 +102,10 @@ def object_detail(request, pk):
 @login_required
 def my_requests(request):
     """Заявки, которые отправил сам турист."""
-    requests = request.user.booking_requests.select_related("booking_object", "booking_object__category", "review")
+    requests = request.user.booking_requests.select_related("booking_object__category", "booking_object__region", "review")
+    requests = list(requests)
+    for request_obj in [r for r in requests if r.needs_alternatives][:MAX_WITH_ALTERNATIVES]:
+        request_obj.alternatives = request_obj.booking_object.alternatives()
     return render(request, "booking/my_requests.html", {"requests": requests})
 
 

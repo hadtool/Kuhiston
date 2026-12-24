@@ -128,6 +128,12 @@ class PlanApiTests(TestCase):
             self.assertEqual(len(texts()), 1)
             self.assertIn("Рушан", texts()[0])
             self.assertIn("Сошёл сель", texts()[0])
+            roads = self.plan(days=10, fixed=self.high.pk)["roads"]
+            self.assertEqual([(r["name"], r["status"]) for r in roads], [("Калаи-Хумб — Рушан — Хорог", "closed")])
+            RoadReport.objects.filter(segment=on_the_way).update(is_hidden=True)
+            road = self.plan(days=10, fixed=self.high.pk)["roads"][0]
+            self.assertEqual((road["label"], road["bad"]), ("Нет свежих отчётов", False))
+            RoadReport.objects.update(is_hidden=False)
         cache.clear()
         self.assertEqual(len(texts()), 2)  # сервис дорог молчит: лучше предупредить обо всех
         reports[0].travelled_on = today - timedelta(days=30)

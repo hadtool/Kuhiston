@@ -128,6 +128,26 @@ class BookingTests(BookingTestCase):
         self.client.post(url)
         self.assertEqual(len(mail.outbox), 1)
 
+    def test_rejected_guest_sees_similar_offers_and_keeps_the_plan(self):
+        def another(name, lat, owner=None, **extra):
+            return BookingObject.objects.create(**{
+                "name_ru": name, "category": self.object.category, "region": self.object.region, "owner": owner,
+                "latitude": lat, "longitude": 68.8, **extra,
+            })
+        another("Соседний дом", 38.6)
+        another("Второй дом того же хозяина", 38.6, self.owner)
+        another("Слишком далеко", 41)
+        another("Скрытый", 38.6, is_active=False)
+        self.client.force_login(self.tourist)
+        page = lambda: self.client.get(reverse("booking:my_requests"))  # noqa: E731
+        request = self.request(notes="Хочу поехать по этому плану: http://testserver/plan/?days=3&fixed=1,2")
+        self.assertNotContains(page(), "Соседний дом")
+        request.change_status("rejected", allowed_from=["new"])
+        self.assertContains(page(), "Соседний дом")
+        self.assertContains(page(), "?plan=days%3D3%26fixed%3D1%2C2")
+        for name in ("Второй дом того же", "Слишком далеко", "Скрытый"):
+            self.assertNotContains(page(), name)
+
     def test_late_answer_does_not_overwrite_a_cancellation(self):
         request = self.request()
         stale = BookingRequest.objects.get(pk=request.pk)  # владелец открыл страницу до отмены

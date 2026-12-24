@@ -176,6 +176,13 @@
     return query.toString().replaceAll("%2C", ",");
   }
 
+  function roadsHtml() {
+    if (!plan.roads?.length) return "";
+    return `<section><h2 class="section-title">${esc(T.roads)}</h2><ul class="fav-list">${plan.roads.map((road) => `<li>
+        <span>${esc(road.name)}</span><span class="badge${road.status ? ` road-${esc(road.status)}` : ""}">${esc(road.label)}${road.date ? ` · ${esc(road.date)}` : ""}</span></li>`).join("")}</ul>
+      <p><a href="${esc(form.dataset.roads)}">${esc(T.roads_hint)}</a></p></section>`;
+  }
+
   function helpersHtml() {
     if (!plan.helpers?.length) return "";
     const attached = encodeURIComponent(sharedQuery());
@@ -251,6 +258,7 @@
           <ol class="timeline">${day.events.map((event) => eventHtml(event, event.kind === "visit" ? ++counter : 0)).join("")}</ol>
           ${nightHtml(day)}
         </section>`).join("")}
+      ${roadsHtml()}
       ${helpersHtml()}`;
     document.getElementById("plan-share").addEventListener("click", () => {
       Kuh.share(`${location.origin}${location.pathname}?${sharedQuery()}`, document.title, T.copied);

@@ -1575,3 +1575,12 @@ msgstr "In Khatlon, foreigners also need a permit within 20 km of Afghanistan. T
 
 msgid "Регистрация в стране"
 msgstr "Registration with the authorities"
+
+msgid "Похожее рядом:"
+msgstr "Similar offers nearby:"
+
+msgid "Дороги на пути"
+msgstr "Roads on your route"
+
+msgid "Проехали здесь? Расскажите тем, кто едет следом."
+msgstr "Driven here? Tell those coming after you."

@@ -1,4 +1,6 @@
+import re
 from datetime import timedelta
+from urllib.parse import urlencode
 
 from django.conf import settings
 from django.core.validators import MinValueValidator
@@ -161,6 +163,17 @@ class BookingObject(ThumbnailMixin, models.Model):
         self.prepare_image()
         super().save(*args, **kwargs)
 
+    def alternatives(self, limit=3):
+        """Похожие предложения рядом: той же категории, ближайшие, не этого владельца."""
+        same = BookingObject.objects.visible().with_ratings().filter(
+            category=self.category_id, region__country=self.region.country_id,
+        ).exclude(pk=self.pk).select_related("category", "region__country")
+        if self.owner_id:
+            same = same.exclude(owner=self.owner_id)
+        here = self.get_coordinates()
+        near = sorted(((haversine_km(*here, *other.get_coordinates()), other) for other in same), key=lambda row: row[0])
+        return [other for distance, other in near if distance <= ALTERNATIVES_KM][:limit]
+
     def link_nearby_places(self):
         """Привязывает места поблизости: по ним объект находят на карте и в плане поездки."""
         # Гид и водитель работают на всю область, гостевой дом нужен рядом.
@@ -206,6 +219,7 @@ class GuestReview(models.Model):
 
 
 REMIND_AFTER = timedelta(days=1)
+ALTERNATIVES_KM = 150
 
 
 class BookingRequest(models.Model):
@@ -280,6 +294,20 @@ class BookingRequest(models.Model):
             self.status == self.Status.CONFIRMED and started and started <= timezone.localdate()
             and self.tourist_id != self.booking_object.owner_id and not hasattr(self, "review")
         )
+
+    @property
+    def needs_alternatives(self):
+        """Отказ или молчание больше суток, а дата ещё не прошла."""
+        if self.check_in and self.check_in < timezone.localdate():
+            return False
+        silent = self.status == self.Status.NEW and self.created_at < timezone.now() - REMIND_AFTER
+        return silent or self.status == self.Status.REJECTED
+
+    @property
+    def plan_query(self):
+        """Параметр ?plan= из ссылки на план в комментарии: новую заявку не придётся собирать заново."""
+        found = re.search(r"/plan/\?(\S+)", self.notes)
+        return "?" + urlencode({"plan": found[1]}) if found else ""
 
     @property
     def can_remind(self):
