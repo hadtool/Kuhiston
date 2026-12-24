@@ -160,6 +160,12 @@ class OwnerListingTests(TestCase):
         self.assertEqual(self.client.get(self.url).status_code, 200)
         self.assertRedirects(self.client.post(self.url, self.data), f"{reverse('users:login')}?next={self.url}")
 
+    def test_form_offers_a_map_instead_of_typing_coordinates(self):
+        self.client.force_login(self.user)
+        page = self.client.get(self.url)
+        self.assertContains(page, 'id="point-picker"')
+        self.assertContains(page, 'value="38.559800,68.787000"')  # Душанбе в списке городов
+
     def test_listing_waits_for_moderation(self):
         self.assertRedirects(self.add(), reverse("booking:my_panel"))
         obj = BookingObject.objects.get()

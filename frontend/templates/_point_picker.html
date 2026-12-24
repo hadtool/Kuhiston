@@ -1,0 +1,20 @@
+{% load i18n static %}
+<div class="field" id="point-picker" data-maptiler-key="{{ maptiler_api_key }}" data-fail="{% trans 'Не удалось определить местоположение' %}">
+  <strong>{% trans "Где это находится" %}</strong>
+  <div class="actions">
+    <button class="btn small ghost" type="button" id="btn-here"><svg class="icon"><use href="#i-locate"/></svg>{% trans "Я сейчас здесь" %}</button>
+    <select id="picker-city" aria-label="{% trans 'Ближайший город' %}">
+      <option value="">{% trans "Ближайший город" %}</option>
+      {% for city in cities %}<option value="{{ city.lat }},{{ city.lng }}">{{ city.name }}</option>{% endfor %}
+    </select>
+  </div>
+  {% if maptiler_api_key %}
+  <div class="picker-map" id="picker-map"></div>
+  <small class="muted">{% trans "Выберите город, затем нажмите на карте точное место. Метку можно перетащить." %}</small>
+  {% endif %}
+</div>
+{% if maptiler_api_key %}
+<link rel="stylesheet" href="https://cdn.maptiler.com/maptiler-sdk-js/v2.5.1/maptiler-sdk.css">
+<script src="https://cdn.maptiler.com/maptiler-sdk-js/v2.5.1/maptiler-sdk.umd.min.js" defer></script>
+{% endif %}
+<script src="{% static 'js/picker.js' %}" defer></script>

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n localize %}
+{% load i18n localize picker %}
 {% block title %}{% if object %}{% trans "Изменить объявление" %}{% else %}{% trans "Разместить жильё, услуги гида или машину" %}{% endif %} — {{ brand_name }}{% endblock %}
 {% block description %}{% trans "Бесплатно и без комиссии: турист оставляет заявку, вы договариваетесь с ним напрямую." %}{% endblock %}
 {% block main_class %}narrow{% endblock %}
@@ -17,10 +17,10 @@
 </ol>
 {% endif %}
 {% if form %}
-<div class="actions"><button class="btn ghost" type="button" id="btn-here"><svg class="icon"><use href="#i-locate"/></svg>{% trans "Я сейчас здесь: подставить координаты" %}</button></div>
 <form class="form-card" method="post" enctype="multipart/form-data">
   {% csrf_token %}
   {% include "_form_fields.html" %}
+  {% point_picker %}
   <button class="btn ochre" type="submit">{% if object %}{% trans "Сохранить" %}{% else %}{% trans "Отправить на проверку" %}{% endif %}</button>
 </form>
 {% else %}
@@ -30,16 +30,3 @@
 </div>
 {% endif %}
 {% endblock %}
-{% block scripts %}{% if form %}
-<script>
-document.getElementById("btn-here").addEventListener("click", async () => {
-  try {
-    const { coords } = await Kuh.locate();
-    document.getElementById("id_latitude").value = coords.latitude.toFixed(6);
-    document.getElementById("id_longitude").value = coords.longitude.toFixed(6);
-  } catch {
-    Kuh.toast("{% trans 'Не удалось определить местоположение'|escapejs %}");
-  }
-});
-</script>
-{% endif %}{% endblock %}

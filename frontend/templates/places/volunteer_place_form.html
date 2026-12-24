@@ -1,32 +1,18 @@
 {% extends "base.html" %}
-{% load i18n localize %}
+{% load i18n localize picker %}
 {% block title %}{% trans "Добавить место" %} — {{ brand_name }}{% endblock %}
 {% block main_class %}narrow{% endblock %}
 {% block content %}
 <h1 class="page-title">{% trans "Новое место" %}</h1>
 <p class="page-meta">{% trans "Заявка будет сохранена со статусом «на проверке» и станет видна туристам после модерации." %}</p>
-<div class="actions"><button class="btn ghost" type="button" id="btn-here"><svg class="icon"><use href="#i-locate"/></svg>{% trans "Я сейчас здесь: подставить координаты" %}</button></div>
 <form class="form-card" method="post" enctype="multipart/form-data">
   {% csrf_token %}
   {% include "_form_fields.html" %}
+  {% point_picker %}
   <button class="btn ochre" type="submit">{% trans "Отправить на проверку" %}</button>
 </form>
 {% if submissions %}
 <h2 class="section-title">{% trans "Ваши места" %}</h2>
 <ul class="fav-list">{% for place in submissions %}<li>{% if place.moderation_status == "published" %}<a href="{{ place.get_absolute_url }}">{{ place|get_name:LANGUAGE_CODE }}</a>{% else %}<span>{{ place|get_name:LANGUAGE_CODE }}</span>{% endif %}<span class="badge">{{ place.get_moderation_status_display|capfirst }}</span></li>{% endfor %}</ul>
 {% endif %}
-{% endblock %}
-{% block scripts %}
-<script>
-document.getElementById("btn-here").addEventListener("click", async () => {
-  try {
-    const { coords } = await Kuh.locate();
-    document.getElementById("id_latitude").value = coords.latitude.toFixed(6);
-    document.getElementById("id_longitude").value = coords.longitude.toFixed(6);
-    if (coords.altitude != null) document.getElementById("id_elevation_m").value = Math.round(coords.altitude);
-  } catch {
-    Kuh.toast("{% trans 'Не удалось определить местоположение'|escapejs %}");
-  }
-});
-</script>
 {% endblock %}

@@ -1310,3 +1310,15 @@ msgstr "stays, guides and transport"
 
 msgid "Я здесь проехал"
 msgstr "I just drove here"
+
+msgid "Где это находится"
+msgstr "Where it is"
+
+msgid "Я сейчас здесь"
+msgstr "I am here now"
+
+msgid "Ближайший город"
+msgstr "Nearest town"
+
+msgid "Выберите город, затем нажмите на карте точное место. Метку можно перетащить."
+msgstr "Choose a town, then tap the exact spot on the map. You can drag the pin."
