@@ -19,6 +19,7 @@ from kuhiston.testing import make_place
 from users.models import User
 
 from .management.commands import seed_photos
+from .management.commands.seed_tajikistan import NEAR_BORDER
 from .models import City, Country, Place, PlaceCategory, PlacePhoto, Region, Review
 
 MEDIA = tempfile.mkdtemp(prefix="test-media-")
@@ -232,6 +233,14 @@ class FreePhotoTests(TestCase):
         PlacePhoto.objects.create(place=place, image="places/own.jpg")
         call_command("seed_photos", stdout=StringIO())
         self.assertEqual(place.photos.count(), 1)
+
+
+class SeedTests(TestCase):
+    def test_border_places_are_marked(self):
+        """Опечатка в названии оставила бы туриста без предупреждения о минах."""
+        call_command("seed_tajikistan", stdout=StringIO())
+        marked = set(Place.objects.filter(near_border=True).values_list("name_ru", flat=True))
+        self.assertEqual(marked, set(NEAR_BORDER))
 
 
 class CountryTests(TestCase):

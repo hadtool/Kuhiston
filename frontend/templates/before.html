@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Таджикистан: виза, пропуск на Памир и правила до поездки" %} — {{ brand_name }}{% endblock %}
+{% block description %}{% trans "Нужна ли виза, где взять пропуск в ГБАО, когда регистрироваться, сколько брать наличных и куда нельзя сходить с дороги." %}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<h1 class="page-title">{% trans "Перед поездкой в Таджикистан" %}</h1>
+<p class="page-meta">{% trans "Проверено" %} {{ checked|date:"d.m.Y" }}. {% trans "Правила меняются: перед покупкой билетов сверьтесь с посольством." %}</p>
+
+<p class="notice danger"><strong>{% trans "Не сходите с дороги у афганской границы и в горах Тавильдары: там есть мины, и отмечены они не везде." %}</strong> {% trans "На границе бывают и перестрелки. Слушайте пограничников и местных." %}</p>
+
+<h2 class="section-title">{% trans "Паспорт и виза" %}</h2>
+<ul>
+  <li>{% trans "Нужна ли виза, зависит от гражданства. Одним можно въехать без неё на срок до 30 дней, другим подойдёт электронная." %} <a href="https://www.evisa.tj/" rel="noopener" target="_blank">evisa.tj</a></li>
+  <li>{% trans "Паспорт должен действовать ещё 6 месяцев со дня въезда и иметь две чистые страницы." %}</li>
+  <li>{% trans "Туристическую визу внутри страны не продлевают. Просрочили даже немного — выпустят только с выездной визой, а в аэропорту её не дают." %}</li>
+</ul>
+
+<h2 class="section-title">{% trans "Регистрация в стране" %}</h2>
+<p>{% trans "Если вы въехали без электронной визы и остаётесь больше 10 дней, зарегистрируйтесь в ОВИР. Гостиницы это больше не делают. Без регистрации могут оштрафовать или не выпустить." %}</p>
+
+<h2 class="section-title">{% trans "Пропуска" %}</h2>
+<ul>
+  <li>{% trans "ГБАО (Памир): отдельный пропуск вдобавок к визе. Иногда его выдачу внезапно останавливают, поэтому спросите в посольстве до поездки. На постах проверяют и паспорт, и пропуск." %}</li>
+  <li>{% trans "Хатлон, ближе 20 км к Афганистану (Пяндж, Кумсангир): тоже нужен пропуск. Его оформляет консульское управление МИД в Душанбе." %}</li>
+</ul>
+
+<h2 class="section-title">{% trans "Деньги" %}</h2>
+<ul>
+  <li>{% trans "Почти везде платят наличными. Банкоматы есть в Душанбе и крупных городах, в сёлах их нет. Снимите деньги до выезда." %}</li>
+  <li>{% trans "Больше 10 000 долларов наличными при въезде декларируют. Сохраните декларацию до отъезда." %}</li>
+</ul>
+
+<h2 class="section-title">{% trans "Что здесь запрещено" %}</h2>
+<ul>
+  <li>{% trans "Ходить без паспорта. Подойдёт и нотариальная копия." %}</li>
+  <li>{% trans "Запускать дрон без разрешения комитета национальной безопасности. Могут задержать и изъять технику." %}</li>
+  <li>{% trans "Снимать военных, посты и отделения милиции." %}</li>
+  <li>{% trans "Курить на улице." %}</li>
+</ul>
+
+<div class="actions">
+  <a class="btn ochre" href="{% url 'trips:plan' %}"><svg class="icon"><use href="#i-route"/></svg>{% trans "Собрать поездку" %}</a>
+  <a class="btn ghost" href="{% url 'roads:list' %}">{% trans "Состояние дорог" %}</a>
+  <a class="btn ghost" href="{% url 'sos' %}">{% trans "Экстренная помощь" %}</a>
+</div>
+<p class="muted"><small>{% trans "Источники:" %}
+  <a href="https://www.gov.uk/foreign-travel-advice/tajikistan" rel="noopener" target="_blank">gov.uk</a>,
+  <a href="https://travel.state.gov/content/travel/en/international-travel/International-Travel-Country-Information-Pages/Tajikistan.html" rel="noopener" target="_blank">travel.state.gov</a>,
+  <a href="https://www.smartraveller.gov.au/destinations/asia/tajikistan" rel="noopener" target="_blank">smartraveller.gov.au</a>,
+  <a href="https://mfa.tj/en/main/view/94/visa-and-consular-issues" rel="noopener" target="_blank">mfa.tj</a></small></p>
+{% endblock %}

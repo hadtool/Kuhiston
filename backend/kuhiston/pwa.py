@@ -34,7 +34,7 @@ def service_worker(request):
     for code, _name in settings.LANGUAGES:
         with override(code):
             offline_pages[code] = reverse("offline")
-            pages += [offline_pages[code], reverse("sos")]
+            pages += [offline_pages[code], reverse("sos"), reverse("before")]
     # Имена файлов содержат хэш содержимого: изменилась статика — сменилась версия.
     version = hashlib.sha256("|".join(assets + pages).encode()).hexdigest()[:12]
     return render(

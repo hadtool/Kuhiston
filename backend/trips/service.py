@@ -159,6 +159,15 @@ def _warnings(params, places, days, language):
             "Маршрут проходит по ГБАО (Памир): иностранцам нужен пропуск. Его оформляют вместе с "
             "электронной визой или в ОВИР — проверьте актуальные правила до поездки."
         )})
+    if any(p.near_border and not p.region.needs_permit for p in places):
+        warnings.append({"code": "border_permit", "text": _(
+            "В Хатлоне ближе 20 км к Афганистану иностранцам тоже нужен пропуск. Его выдаёт консульское управление МИД в Душанбе."
+        )})
+    if any(p.region.needs_permit or p.near_border for p in places):
+        warnings.append({"code": "border", "text": _(
+            "Часть пути идёт вдоль афганской границы. Не сходите с дороги: там есть мины, и отмечены они не везде. "
+            "Держите при себе паспорт и пропуск."
+        )})
     if params.month:
         off_season = [p for p in places if not is_good_month(p.recommended_seasons, params.month)]
         for place in off_season:

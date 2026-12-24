@@ -68,7 +68,7 @@ class PlaceAdmin(admin.ModelAdmin):
         ("Название", {"fields": ("name_ru", "name_en", "name_tg")}),
         ("Описание", {"fields": ("description_ru", "description_en", "description_tg")}),
         ("Классификация", {"fields": ("category", "region")}),
-        ("Координаты", {"fields": ("latitude", "longitude", "elevation_m"), "classes": ("wide",)}),
+        ("Координаты", {"fields": ("latitude", "longitude", "elevation_m", "near_border"), "classes": ("wide",)}),
         ("Доступность", {"fields": ("opening_hours", "entrance_fee", "visit_minutes", "access_difficulty", "recommended_seasons")}),
         ("Модерация", {"fields": ("moderation_status", "is_promoted", "added_by")}),
     )

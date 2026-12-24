@@ -1,3 +1,4 @@
+from datetime import date
 from urllib.parse import urlencode
 
 from django.conf import settings
@@ -29,6 +30,7 @@ from .models import Country, Place, PlaceCategory, PlacePhoto, Region
 
 PLACES_PER_PAGE = 24
 NEARBY_LIMIT = 4
+BEFORE_TRIP_CHECKED = date(2026, 12, 24)
 MIDDLE_MONTH = {"winter": 1, "spring": 4, "summer": 7, "autumn": 10}
 PLAN_FROM_REGION = 4  # столько мест обычно помещается в три дня
 
@@ -132,6 +134,13 @@ def home(request):
 def donate(request):
     """Страница добровольных донатов (Этап 7)."""
     return render(request, "donate.html", {"donate_url": settings.DONATE_URL})
+
+
+def before_trip(request):
+    """Виза, пропуска и правила. Меняя текст, обновите дату проверки."""
+    if not Country.objects.active().filter(code="tj").exists():
+        raise Http404
+    return render(request, "before.html", {"checked": BEFORE_TRIP_CHECKED})
 
 
 def sos(request):

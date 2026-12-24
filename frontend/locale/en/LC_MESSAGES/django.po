@@ -1488,3 +1488,90 @@ msgstr "We could not send the email. Call the owner or look at other listings ne
 
 msgid "Открыть план"
 msgstr "Open the plan"
+
+msgid "Таджикистан: виза, пропуск на Памир и правила до поездки"
+msgstr "Tajikistan: visa, Pamir permit and rules before you go"
+
+msgid "Нужна ли виза, где взять пропуск в ГБАО, когда регистрироваться, сколько брать наличных и куда нельзя сходить с дороги."
+msgstr "Whether you need a visa, how to get the GBAO permit, when to register, how much cash to bring and where not to leave the road."
+
+msgid "Перед поездкой в Таджикистан"
+msgstr "Before you travel to Tajikistan"
+
+msgid "Проверено"
+msgstr "Checked on"
+
+msgid "Правила меняются: перед покупкой билетов сверьтесь с посольством."
+msgstr "Rules change, so check with the embassy before you buy tickets."
+
+msgid "Не сходите с дороги у афганской границы и в горах Тавильдары: там есть мины, и отмечены они не везде."
+msgstr "Stay on the road near the Afghan border and in the Tavildara mountains: there are landmines, and not all of them are marked."
+
+msgid "На границе бывают и перестрелки. Слушайте пограничников и местных."
+msgstr "There is occasional shooting at the border too. Follow what border guards and locals tell you."
+
+msgid "Паспорт и виза"
+msgstr "Passport and visa"
+
+msgid "Нужна ли виза, зависит от гражданства. Одним можно въехать без неё на срок до 30 дней, другим подойдёт электронная."
+msgstr "Whether you need a visa depends on your citizenship. Some travellers can enter without one for up to 30 days, others can use an e-visa."
+
+msgid "Паспорт должен действовать ещё 6 месяцев со дня въезда и иметь две чистые страницы."
+msgstr "Your passport must be valid for 6 months after arrival and have two blank pages."
+
+msgid "Туристическую визу внутри страны не продлевают. Просрочили даже немного — выпустят только с выездной визой, а в аэропорту её не дают."
+msgstr "Tourist visas cannot be extended inside the country. If you overstay even briefly, you need an exit visa, and airports do not issue them."
+
+msgid "Если вы въехали без электронной визы и остаётесь больше 10 дней, зарегистрируйтесь в ОВИР. Гостиницы это больше не делают. Без регистрации могут оштрафовать или не выпустить."
+msgstr "If you entered without an e-visa and stay longer than 10 days, register with OVIR. Hotels no longer do this for you. Without registration you may be fined or stopped from leaving."
+
+msgid "Пропуска"
+msgstr "Permits"
+
+msgid "ГБАО (Памир): отдельный пропуск вдобавок к визе. Иногда его выдачу внезапно останавливают, поэтому спросите в посольстве до поездки. На постах проверяют и паспорт, и пропуск."
+msgstr "GBAO (the Pamirs): a separate permit on top of your visa. Issuing sometimes stops without notice, so ask the embassy before you go. Checkpoints look at both passport and permit."
+
+msgid "Хатлон, ближе 20 км к Афганистану (Пяндж, Кумсангир): тоже нужен пропуск. Его оформляет консульское управление МИД в Душанбе."
+msgstr "Khatlon, within 20 km of Afghanistan (Panj, Kumsangir): a permit is needed too. The Consular Department of the Foreign Ministry in Dushanbe issues it."
+
+msgid "Деньги"
+msgstr "Money"
+
+msgid "Почти везде платят наличными. Банкоматы есть в Душанбе и крупных городах, в сёлах их нет. Снимите деньги до выезда."
+msgstr "Almost everything is paid in cash. There are ATMs in Dushanbe and larger towns, none in villages. Withdraw money before you set off."
+
+msgid "Больше 10 000 долларов наличными при въезде декларируют. Сохраните декларацию до отъезда."
+msgstr "Declare more than 10,000 US dollars in cash on arrival. Keep the form until you leave."
+
+msgid "Что здесь запрещено"
+msgstr "What is not allowed"
+
+msgid "Ходить без паспорта. Подойдёт и нотариальная копия."
+msgstr "Going out without your passport. A notarised copy is fine too."
+
+msgid "Запускать дрон без разрешения комитета национальной безопасности. Могут задержать и изъять технику."
+msgstr "Flying a drone without permission from the National Security Committee. You may be detained and lose the equipment."
+
+msgid "Снимать военных, посты и отделения милиции."
+msgstr "Photographing the military, checkpoints and police stations."
+
+msgid "Курить на улице."
+msgstr "Smoking in the street."
+
+msgid "Источники:"
+msgstr "Sources:"
+
+msgid "Виза и правила"
+msgstr "Visa and rules"
+
+msgid "Место у афганской границы. Иностранцам нужен пропуск, а сходить с дороги опасно: возможны мины."
+msgstr "This place is near the Afghan border. Foreigners need a permit, and leaving the road is dangerous because of possible landmines."
+
+msgid "Часть пути идёт вдоль афганской границы. Не сходите с дороги: там есть мины, и отмечены они не везде. Держите при себе паспорт и пропуск."
+msgstr "Part of this route runs along the Afghan border. Stay on the road: there are landmines, and not all of them are marked. Keep your passport and permit with you."
+
+msgid "В Хатлоне ближе 20 км к Афганистану иностранцам тоже нужен пропуск. Его выдаёт консульское управление МИД в Душанбе."
+msgstr "In Khatlon, foreigners also need a permit within 20 km of Afghanistan. The Consular Department of the Foreign Ministry in Dushanbe issues it."
+
+msgid "Регистрация в стране"
+msgstr "Registration with the authorities"

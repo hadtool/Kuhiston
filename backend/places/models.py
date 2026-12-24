@@ -197,6 +197,11 @@ class Place(models.Model):
 
     elevation_m = models.SmallIntegerField(null=True, blank=True, verbose_name="высота над уровнем моря, м")
 
+    near_border = models.BooleanField(
+        default=False, verbose_name="у афганской границы",
+        help_text="Меньше 20 км до Афганистана: нужен пропуск, с дороги сходить нельзя.",
+    )
+
     opening_hours = models.TextField(blank=True, verbose_name="часы работы")
     entrance_fee = models.DecimalField(
         max_digits=10, decimal_places=2, null=True, blank=True, verbose_name="входная цена, в валюте страны"

@@ -32,6 +32,7 @@ urlpatterns += i18n_patterns(
     path('', views.home, name='home'),
     path('donate/', views.donate, name='donate'),
     path('sos/', views.sos, name='sos'),
+    path('before/', views.before_trip, name='before'),
     path('me/', views.passport, name='passport'),
     path('manifest.webmanifest', pwa.manifest, name='manifest'),
     path('offline/', pwa.offline, name='offline'),

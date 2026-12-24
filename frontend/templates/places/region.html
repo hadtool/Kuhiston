@@ -13,7 +13,7 @@
   <a class="btn ochre" href="{% url 'trips:plan' %}?{{ plan_query }}"><svg class="icon"><use href="#i-route"/></svg>{% trans "Собрать поездку сюда" %}</a>
   <a class="btn ghost" href="{% url 'roads:list' %}">{% trans "Состояние дорог" %}</a>
 </div>
-{% if region.needs_permit %}<p class="notice">{% trans "Иностранцам нужен отдельный пропуск в эту область. Правила меняются, проверьте их до поездки." %}</p>{% endif %}
+{% if region.needs_permit %}<p class="notice">{% trans "Иностранцам нужен отдельный пропуск в эту область. Правила меняются, проверьте их до поездки." %} <a href="{% url 'before' %}">{% trans "Подробнее" %}</a></p>{% endif %}
 <div class="grid">{% for place in places %}{% include "places/_tile.html" %}{% endfor %}</div>
 
 {% if routes %}

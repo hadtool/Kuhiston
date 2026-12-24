@@ -188,6 +188,12 @@ ROUTES = [
       ["Мургаб"], ["Перевал Ак-Байтал", "Озеро Каракуль"]]),
 ]
 
+# Меньше 20 км до Афганистана (измерено по границе OpenStreetMap 24.12.2026).
+NEAR_BORDER = [
+    "Крепость Каахка", "Тахти-Сангин (Храм Окса)", "Буддийский комплекс Вранг", "Крепость Ямчун", "Источник Биби-Фатима",
+    "Источник Гарм-Чашма", "Памирский ботанический сад", "Заповедник «Тигровая балка»", "Соляная гора Ходжа-Мумин",
+]
+
 
 class Command(BaseCommand):
     help = "Наполняет базу местами по всем регионам Таджикистана и готовыми маршрутами."
@@ -216,6 +222,7 @@ class Command(BaseCommand):
                 },
             )
             created_places += created
+        Place.objects.filter(name_ru__in=NEAR_BORDER).update(near_border=True)
         created_routes = sum(self._create_route(*route, regions) for route in ROUTES)
         self.stdout.write(self.style.SUCCESS(f"Новых мест: {created_places}, новых маршрутов: {created_routes}"))
 

@@ -98,7 +98,10 @@ class PlanApiTests(TestCase):
     def test_pamir_trip_warns_about_permit_and_altitude(self):
         plan = self.plan(days=10, must=self.high.pk)
         codes = {w["code"] for w in plan["warnings"]}
-        self.assertLessEqual({"permit", "long_drive", "altitude"}, codes)
+        self.assertLessEqual({"permit", "border", "long_drive", "altitude"}, codes)
+        self.assertFalse({"permit", "border"} & {w["code"] for w in self.plan(days=1)["warnings"]})
+        type(self.near).objects.filter(pk=self.near.pk).update(near_border=True)
+        self.assertIn("border", {w["code"] for w in self.plan(days=1)["warnings"]})
 
     def test_warns_about_a_closed_road_only_when_the_trip_uses_it(self):
         """Маршрут на Памир идёт через Калаи-Хумб; дорога на Худжанд ему не мешает."""
