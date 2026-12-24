@@ -199,7 +199,7 @@ td form { display: inline; }
 }
 
 /* ---------- объявления владельцев ---------- */
-.card__photo { display: block; width: calc(100% + 32px); margin: -16px -16px 12px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius) var(--radius) 0 0; }
+.card__photo { display: block; width: calc(100% + 32px); max-width: none; margin: -16px -16px 12px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius) var(--radius) 0 0; }
 .price { font-size: 1.08rem; }
 .invite { margin-top: 32px; }
 .steps { padding-left: 22px; max-width: 65ch; }
