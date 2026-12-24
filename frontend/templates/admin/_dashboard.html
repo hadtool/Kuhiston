@@ -7,7 +7,7 @@
 <div class="module" style="margin-bottom:24px;overflow-x:auto">
   <h2>По неделям</h2>
   <table style="width:100%">
-    <thead><tr><th scope="col"></th><th scope="col">Последние 7 дней</th><th scope="col">Неделей раньше</th><th scope="col">Две назад</th><th scope="col">Три назад</th></tr></thead>
+    <thead><tr><th scope="col"></th><th scope="col" style="white-space:nowrap">7 дней</th><th scope="col" style="white-space:nowrap">−1 нед.</th><th scope="col" style="white-space:nowrap">−2 нед.</th><th scope="col" style="white-space:nowrap">−3 нед.</th></tr></thead>
     <tbody>{% for label, values in weekly %}<tr><th scope="row">{{ label }}</th>{% for value in values %}<td>{{ value }}</td>{% endfor %}</tr>{% endfor %}</tbody>
   </table>
   <p style="padding:8px">Дорог без свежих отчётов: {{ roads_silent }} из {{ roads_total }}.</p>

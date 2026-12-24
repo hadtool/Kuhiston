@@ -1656,3 +1656,6 @@ msgstr "Invite"
 
 msgid "Распечатайте и повесьте у входа, на стойке или в машине. Гость наведёт камеру, откроет ваше объявление на своём языке и сможет забронировать снова или отправить ссылку друзьям."
 msgstr "Print it and hang it at the entrance, on the counter or in your car. Guests scan it, open your listing in their own language, and can book again or send the link to friends."
+
+msgid "- Select an option -"
+msgstr "- Select an option -"

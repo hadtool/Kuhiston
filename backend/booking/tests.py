@@ -153,6 +153,18 @@ class BookingTests(BookingTestCase):
         self.assertContains(self.client.post(self.url, {**self.data, "check_in": "9999-12-31"}), "ближайшие два года")
         self.assertFalse(BookingRequest.objects.exists())
 
+    def test_past_trip_cannot_be_cancelled(self):
+        self.client.force_login(self.tourist)
+        for days, status in ((-1, "confirmed"), (0, "cancelled")):
+            BookingRequest.objects.all().delete()
+            request = BookingRequest.objects.create(
+                booking_object=self.object, tourist=self.tourist, tourist_name="Анна", tourist_contact="@anna_t",
+                status="confirmed", check_in=timezone.localdate() + timedelta(days=days),
+            )
+            self.client.post(reverse("booking:cancel_request", args=[request.pk]))
+            request.refresh_from_db()
+            self.assertEqual(request.status, status)
+
     def test_owner_is_warned_about_overlapping_dates(self):
         day = timezone.localdate() + timedelta(days=10)
         stay = lambda start, end, **extra: BookingRequest.objects.create(  # noqa: E731

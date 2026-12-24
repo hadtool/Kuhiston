@@ -14,8 +14,9 @@ from routes import api as routes_api
 from booking.views import short_link
 from users.forms import LimitedAdminAuthenticationForm
 
-from . import pwa
+from . import brand, pwa
 
+admin.site.site_header = admin.site.site_title = brand.APP_NAME
 admin.site.login_form = LimitedAdminAuthenticationForm
 
 # Не зависят от языка.

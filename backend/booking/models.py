@@ -307,6 +307,13 @@ class BookingRequest(models.Model):
         )
 
     @property
+    def can_cancel(self):
+        """Состоявшуюся поездку не отменяют: вместе с ней пропал бы отзыв."""
+        if self.status == self.Status.CONFIRMED:
+            return not self.check_in or self.check_in >= timezone.localdate()
+        return self.status == self.Status.NEW
+
+    @property
     def needs_alternatives(self):
         """Отказ или молчание больше суток, а дата ещё не прошла."""
         if self.check_in and self.check_in < timezone.localdate():

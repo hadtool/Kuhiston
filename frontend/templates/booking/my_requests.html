@@ -25,7 +25,7 @@
   <p>{% trans "Похожее рядом:" %}</p>
   <ul class="fav-list">{% for obj in r.alternatives %}<li><a href="{{ obj.get_absolute_url }}{{ r.plan_query }}">{{ obj|get_name:LANGUAGE_CODE }}</a> <span>{% include "booking/_price.html" %} {% include "booking/_rating.html" %}</span></li>{% endfor %}</ul>
   {% endif %}
-  {% if r.status == "new" or r.status == "confirmed" %}
+  {% if r.can_cancel %}
   <form method="post" action="{% url 'booking:cancel_request' r.pk %}">{% csrf_token %}<button class="btn small ghost" type="submit">{% trans "Отменить заявку" %}</button></form>
   {% endif %}
 </div>

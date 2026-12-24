@@ -124,7 +124,7 @@ def my_requests(request):
 def cancel_request(request, pk):
     """Отмена своей заявки туристом."""
     req_obj = get_object_or_404(BookingRequest, pk=pk, tourist=request.user)
-    if req_obj.change_status(BookingRequest.Status.CANCELLED, allowed_from=[BookingRequest.Status.NEW, BookingRequest.Status.CONFIRMED]):
+    if req_obj.can_cancel and req_obj.change_status(BookingRequest.Status.CANCELLED, allowed_from=[BookingRequest.Status.NEW, BookingRequest.Status.CONFIRMED]):
         notify_owner(req_obj, "cancelled", _url_maker(request))
         messages.success(request, _("Заявка отменена."))
     return redirect("booking:my_requests")
