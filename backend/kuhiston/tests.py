@@ -290,6 +290,23 @@ class RoutePageTests(LanguageTestCase):
         self.assertEqual(self.client.get(f"/routes/{self.route.pk}/").status_code, 404)
 
 
+class CollectionPageTests(LanguageTestCase):
+    def test_theme_and_season_pages(self):
+        for n in range(3):
+            make_place(f"Зимнее {n}", category="hot_spring", recommended_seasons=["winter"] if n else ["winter", "summer"], elevation_m=1000 + n)
+        page = self.client.get("/en/guide/tj/winter/")
+        self.assertContains(page, "<h1 class=\"page-title\">Tajikistan in winter: where to go</h1>")
+        self.assertContains(page, "1000–1002")
+        self.assertContains(page, "/plan/?month=1")
+        self.assertContains(self.client.get("/guide/tj/hot_spring/"), "Зимнее 2")
+        listing = self.client.get("/places/").content.decode()
+        self.assertIn("/guide/tj/winter/", listing)
+        self.assertNotIn("/guide/tj/summer/", listing)  # одно место — ещё не подборка
+        self.assertContains(self.client.get("/sitemap.xml"), "/tg/guide/tj/hot_spring/")
+        for url in ("/guide/tj/summer/", "/guide/uz/winter/", "/guide/tj/nothing/"):
+            self.assertEqual(self.client.get(url).status_code, 404, url)
+
+
 class RegionPageTests(LanguageTestCase):
     def test_region_collects_places_routes_and_neighbours(self):
         place = make_place("Озеро", region="gbao")

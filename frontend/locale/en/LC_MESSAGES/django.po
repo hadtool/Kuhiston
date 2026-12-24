@@ -1439,3 +1439,37 @@ msgstr "Guest reviews"
 
 msgid "Пишут только те, чью заявку владелец подтвердил."
 msgstr "Only guests whose request was confirmed can write here."
+
+#, python-format
+msgid "%(country)s весной: куда поехать"
+msgstr "%(country)s in spring: where to go"
+
+#, python-format
+msgid "%(country)s летом: куда поехать"
+msgstr "%(country)s in summer: where to go"
+
+#, python-format
+msgid "%(country)s осенью: куда поехать"
+msgstr "%(country)s in autumn: where to go"
+
+#, python-format
+msgid "%(country)s зимой: куда поехать"
+msgstr "%(country)s in winter: where to go"
+
+msgid "Часть мест находится в ГБАО (Памир): иностранцам туда нужен отдельный пропуск."
+msgstr "Some of these places are in GBAO (the Pamirs), where foreigners need a separate permit."
+
+msgid "Нужен внедорожник:"
+msgstr "You need a 4x4 for:"
+
+msgid "Первыми идут места, у которых этот сезон лучший. Перед поездкой в горы проверьте"
+msgstr "Places at their best in this season come first. Before driving into the mountains, check"
+
+msgid "состояние дорог"
+msgstr "road conditions"
+
+msgid "Другие подборки"
+msgstr "More collections"
+
+msgid "Подборки"
+msgstr "Collections"

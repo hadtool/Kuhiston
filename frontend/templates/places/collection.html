@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load i18n static localize covers %}
+{% block title %}{{ title }} — {{ brand_name }}{% endblock %}
+{% block description %}{{ highlights }}. {% trans "Фото, координаты, погода, готовые маршруты и жильё." %}{% endblock %}
+{% block og %}<meta property="og:title" content="{{ title }}">
+<meta property="og:description" content="{{ highlights }}">
+<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% if places.0.photos.all.0 %}{{ places.0.photos.all.0.image.url }}{% else %}{% static 'img/icon-512.png' %}{% endif %}">{% endblock %}
+{% block content %}
+<p class="page-meta"><a href="{% url 'places:list' %}?country={{ country.code }}">{% trans "Все места" %}</a> · {{ country|get_name:LANGUAGE_CODE }}</p>
+<h1 class="page-title">{{ title }}</h1>
+<p class="page-meta">{% trans "Мест" %}: {{ places|length }}{% if highest %} · {% trans "Высота" %}: {% if lowest != highest %}{{ lowest }}–{% endif %}{{ highest }} {% trans "м" %}{% endif %}</p>
+<div class="actions"><a class="btn ochre" href="{% url 'trips:plan' %}?{{ plan_query }}"><svg class="icon"><use href="#i-route"/></svg>{% trans "Собрать из них поездку" %}</a></div>
+{% if needs_permit %}<p class="notice">{% trans "Часть мест находится в ГБАО (Памир): иностранцам туда нужен отдельный пропуск." %}</p>{% endif %}
+{% if needs_offroad %}<p class="notice">{% trans "Нужен внедорожник:" %} {% for place in needs_offroad %}<a href="{{ place.get_absolute_url }}">{{ place|get_name:LANGUAGE_CODE }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
+{% if is_season %}<p>{% trans "Первыми идут места, у которых этот сезон лучший. Перед поездкой в горы проверьте" %} <a href="{% url 'roads:list' %}">{% trans "состояние дорог" %}</a>.</p>{% endif %}
+<div class="grid">{% for place in places %}{% include "places/_tile.html" %}{% endfor %}</div>
+{% if others %}
+<h2 class="section-title">{% trans "Другие подборки" %}</h2>
+<nav class="actions" aria-label="{% trans 'Другие подборки' %}">{% for other in others %}<a class="btn small ghost" href="{{ other.url }}">{{ other.title }}</a>{% endfor %}</nav>
+{% endif %}
+{% json_ld json_ld %}
+{% endblock %}

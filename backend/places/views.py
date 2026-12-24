@@ -7,6 +7,7 @@ from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Max, Min
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import translate_url
 from django.utils import timezone
@@ -22,11 +23,13 @@ from kuhiston.seasons import SEASONS, is_good_month, season_labels, season_of_mo
 from routes.models import RouteStop
 from routes.views import published_routes
 
+from .collections import all_collections
 from .forms import VolunteerPlaceForm
 from .models import Country, Place, PlaceCategory, PlacePhoto, Region
 
 PLACES_PER_PAGE = 24
 NEARBY_LIMIT = 4
+MIDDLE_MONTH = {"winter": 1, "spring": 4, "summer": 7, "autumn": 10}
 PLAN_FROM_REGION = 4  # столько мест обычно помещается в три дня
 
 
@@ -180,7 +183,7 @@ def place_list(request):
         places = places.filter(region__code=region)
     if season in dict(SEASONS):
         # Фильтр в Python: поиск внутри JSON-списка не работает на SQLite.
-        month = {"winter": 1, "spring": 4, "summer": 7, "autumn": 10}[season]
+        month = MIDDLE_MONTH[season]
         places = [p for p in places if is_good_month(p.recommended_seasons, month)]
     else:
         places = list(places)
@@ -210,6 +213,7 @@ def place_list(request):
             ).distinct() if r.code
         ],
         "all_regions": Region.objects.with_places(),
+        "collections": [{"title": c.get_title(language), "url": c.get_absolute_url()} for c in all_collections()],
         "seasons": SEASONS,
         "countries": countries if len(countries) > 1 else [],
         "country_name": (country or countries[0]).get_name(language) if country or len(countries) == 1 else "",
@@ -252,6 +256,39 @@ def region_detail(request, code):
             "url": request.build_absolute_uri(request.path),
             "containedInPlace": {"@type": "Country", "name": region.country.get_name(language)},
             "includesAttraction": [place.json_ld(language, request) for place in places],
+        },
+    })
+
+
+def collection_detail(request, country, code):
+    """Подборка: одна тема или один сезон в одной стране."""
+    language = _language(request)
+    collections = [c for c in all_collections() if c.country.code == country]
+    current = next((c for c in collections if c.code == code), None)
+    if current is None:
+        raise Http404
+    places = sorted(current.places, key=lambda place: not place.photos.all())
+    heights = [place.elevation_m for place in places if place.elevation_m]
+    plan = {"interests": code} if current.category else {"month": MIDDLE_MONTH[code]}
+    return render(request, "places/collection.html", {
+        "title": current.get_title(language),
+        "country": current.country,
+        "is_season": current.category is None,
+        "places": places,
+        "highlights": ", ".join(place.get_name(language) for place in places[:4]),
+        "lowest": min(heights, default=None),
+        "highest": max(heights, default=None),
+        "needs_permit": any(place.region.needs_permit for place in places),
+        "needs_offroad": [p for p in places if p.access_difficulty == Place.AccessDifficulty.NEED_OFFROAD],
+        "plan_query": urlencode(plan),
+        "others": [{"title": c.get_title(language), "url": c.get_absolute_url()} for c in collections if c is not current],
+        "json_ld": {
+            "@context": "https://schema.org", "@type": "ItemList", "name": current.get_title(language),
+            "numberOfItems": len(places),
+            "itemListElement": [
+                {"@type": "ListItem", "position": n, "item": place.json_ld(language, request)}
+                for n, place in enumerate(places, start=1)
+            ],
         },
     })
 

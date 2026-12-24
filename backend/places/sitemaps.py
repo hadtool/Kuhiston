@@ -5,6 +5,7 @@ from django.urls import reverse
 from booking.models import BookingObject
 from routes.models import Route
 
+from .collections import all_collections
 from .models import Place, Region
 
 
@@ -24,6 +25,13 @@ class RegionSitemap(Sitemap):
 
     def items(self):
         return Region.objects.with_places()
+
+
+class CollectionSitemap(Sitemap):
+    i18n = alternates = x_default = True
+
+    def items(self):
+        return all_collections()
 
 
 class RouteSitemap(Sitemap):
@@ -56,4 +64,4 @@ class PageSitemap(Sitemap):
         return reverse(name)
 
 
-SITEMAPS = {"places": PlaceSitemap, "regions": RegionSitemap, "routes": RouteSitemap, "booking": BookingSitemap, "pages": PageSitemap}
+SITEMAPS = {"places": PlaceSitemap, "regions": RegionSitemap, "collections": CollectionSitemap, "routes": RouteSitemap, "booking": BookingSitemap, "pages": PageSitemap}
