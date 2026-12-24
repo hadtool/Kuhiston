@@ -1304,3 +1304,9 @@ msgstr "Phone, email or Telegram"
 
 msgid "Эта заявка уже отправлена. Владелец её видит."
 msgstr "This request has already been sent. The owner can see it."
+
+msgid "жильё, гиды и транспорт"
+msgstr "stays, guides and transport"
+
+msgid "Я здесь проехал"
+msgstr "I just drove here"

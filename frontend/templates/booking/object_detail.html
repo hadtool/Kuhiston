@@ -1,7 +1,10 @@
 {% extends "base.html" %}
-{% load i18n localize %}
+{% load i18n static localize %}
 {% block title %}{{ object_name }} — {{ brand_name }}{% endblock %}
 {% block description %}{{ object|get_description:LANGUAGE_CODE|truncatechars:155 }}{% endblock %}
+{% block og %}<meta property="og:title" content="{{ object_name }}">
+<meta property="og:description" content="{{ object|get_description:LANGUAGE_CODE|truncatechars:155 }}">
+<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% if object.image %}{{ object.image.url }}{% else %}{% static 'img/icon-512.png' %}{% endif %}">{% endblock %}
 {% block main_class %}narrow{% endblock %}
 {% block content %}
 <p><a href="{% url 'booking:object_list' %}">{% trans "Назад к списку" %}</a></p>
@@ -10,7 +13,10 @@
 <h1 class="page-title">{{ object_name }}</h1>
 <p class="page-meta">{{ object.region|get_name:LANGUAGE_CODE }}{% if object.phone %} · <a href="tel:{{ object.phone }}">{{ object.phone }}</a>{% endif %}{% if object.email %} · <a href="mailto:{{ object.email }}">{{ object.email }}</a>{% endif %}{% if object.website %} · <a href="{{ object.website }}" rel="noopener nofollow" target="_blank">{% trans "Сайт" %}</a>{% endif %}</p>
 {% with obj=object %}<p>{% include "booking/_price.html" %}</p>{% endwith %}
-{% if object.has_whatsapp %}{% with link=object.phone|whatsapp:object_name %}{% if link %}<p><a class="btn ghost" href="{{ link }}" rel="noopener nofollow" target="_blank">{% trans "Написать в WhatsApp" %}</a></p>{% endif %}{% endwith %}{% endif %}
+<div class="actions">
+  {% if object.has_whatsapp %}{% with link=object.phone|whatsapp:object_name %}{% if link %}<a class="btn ghost" href="{{ link }}" rel="noopener nofollow" target="_blank">{% trans "Написать в WhatsApp" %}</a>{% endif %}{% endwith %}{% endif %}
+  <button class="btn ghost" type="button" data-share><svg class="icon"><use href="#i-share"/></svg>{% trans "Поделиться" %}</button>
+</div>
 <p>{{ object|get_description:LANGUAGE_CODE|linebreaksbr }}</p>
 {% if places %}<p>{% trans "Рядом:" %} {% for place in places %}<a href="{{ place.get_absolute_url }}">{{ place|get_name:LANGUAGE_CODE }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
 

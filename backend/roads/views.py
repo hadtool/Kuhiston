@@ -22,7 +22,10 @@ def road_list(request):
     if request.method == "POST" and not request.user.is_authenticated:
         return redirect_to_login(request.path, "users:login")
     if request.user.is_authenticated:
-        form = RoadReportForm(request.POST or None, segments=segments, language=request.LANGUAGE_CODE)
+        form = RoadReportForm(
+            request.POST or None, segments=segments, language=request.LANGUAGE_CODE,
+            initial={"segment": request.GET.get("road")},
+        )
         if request.method == "POST" and form.is_valid():
             data = form.cleaned_data
             rude = any(find_forbidden_words(data["comment"], code) for code in FORBIDDEN_WORDS)
@@ -41,6 +44,7 @@ def road_list(request):
     for segment in segments:
         latest = segment.visible_reports[0] if segment.visible_reports else None
         roads.append({
+            "id": segment.pk,
             "name": segment.get_name(request.LANGUAGE_CODE),
             "latest": latest if latest and latest.is_fresh else None,
             "reports": segment.visible_reports[:REPORTS_SHOWN],

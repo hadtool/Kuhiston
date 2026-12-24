@@ -1,13 +1,23 @@
 {% extends "base.html" %}
 {% load i18n localize %}
-{% block title %}{% trans "Бронирование" %} — {{ brand_name }}{% endblock %}
+{% block title %}{% if region %}{{ region|get_name:LANGUAGE_CODE }}: {% trans "жильё, гиды и транспорт" %}{% else %}{% trans "Бронирование" %}{% endif %} — {{ brand_name }}{% endblock %}
 {% block content %}
 <h1 class="page-title">{% trans "Бронирование" %}</h1>
 <p class="page-meta">{% if place %}{% trans "Рядом с местом:" %} <strong>{{ place|get_name:LANGUAGE_CODE }}</strong>. <a href="{% url 'booking:object_list' %}">{% trans "Показать всё" %}</a>{% else %}{% trans "Жильё, гиды, транспорт и рестораны рядом с местами" %}{% endif %}</p>
-{% if categories|length > 1 %}
+{% if regions|length > 1 and not place %}
+<form class="filters" method="get">
+  {% if current_category %}<input type="hidden" name="category" value="{{ current_category }}">{% endif %}
+  <select name="region" aria-label="{% trans 'Регион' %}" onchange="this.form.submit()">
+    <option value="">{% trans "Все регионы" %}</option>
+    {% for r in regions %}<option value="{{ r.code }}"{% if r == region %} selected{% endif %}>{{ r|get_name:LANGUAGE_CODE }}</option>{% endfor %}
+  </select>
+  <noscript><button class="btn" type="submit">{% trans "Найти" %}</button></noscript>
+</form>
+{% endif %}
+{% if categories|length > 1 or current_category %}
 <div class="actions">
-  <a class="btn small {% if current_category %}ghost{% endif %}" href="?{% if place %}place={{ place.pk }}{% endif %}">{% trans "Все" %}</a>
-  {% for c in categories %}<a class="btn small {% if c.code != current_category %}ghost{% endif %}" href="?category={{ c.code }}{% if place %}&amp;place={{ place.pk }}{% endif %}">{{ c|get_name:LANGUAGE_CODE }}</a>{% endfor %}
+  <a class="btn small {% if current_category %}ghost{% endif %}" href="?{% if place %}place={{ place.pk }}{% elif region %}region={{ region.code }}{% endif %}">{% trans "Все" %}</a>
+  {% for c in categories %}<a class="btn small {% if c.code != current_category %}ghost{% endif %}" href="?category={{ c.code }}{% if place %}&amp;place={{ place.pk }}{% elif region %}&amp;region={{ region.code }}{% endif %}">{{ c|get_name:LANGUAGE_CODE }}</a>{% endfor %}
 </div>
 {% endif %}
 {% if objects %}

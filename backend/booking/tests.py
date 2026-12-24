@@ -127,6 +127,19 @@ class BookingTests(TestCase):
             self.assertNotContains(response, "Дом")
 
 
+    def test_filter_by_region_keeps_the_category(self):
+        far = make_place("Хорог", 37.49, 71.55, region="gbao")
+        BookingObject.objects.create(
+            name_ru="Памирский дом", name_en="Pamir home", name_tg="Хонаи помирӣ", category=self.object.category,
+            region=far.region, latitude=37.49, longitude=71.55,
+        )
+        page = self.client.get(reverse("booking:object_list"), {"region": "gbao", "category": "stay"})
+        self.assertContains(page, "Памирский дом")
+        self.assertNotContains(page, "<h3>Дом</h3>")
+        self.assertContains(page, "?category=stay&amp;region=gbao")
+        self.assertContains(self.client.get(reverse("booking:object_list"), {"region": "nowhere"}), "<h3>Дом</h3>")
+
+
 class OwnerListingTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user("host", password="x")

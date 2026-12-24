@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib.sitemaps import Sitemap
 from django.urls import reverse
 
@@ -49,7 +50,7 @@ class PageSitemap(Sitemap):
     i18n = alternates = x_default = True
 
     def items(self):
-        return ["home", "places:list", "routes:list", "trips:plan", "roads:list", "sos", "booking:object_list", "booking:object_add", "donate"]
+        return ["home", "places:list", "routes:list", "trips:plan", "roads:list", "sos", "booking:object_list", "booking:object_add"] + (["donate"] if settings.DONATE_URL else [])
 
     def location(self, name):
         return reverse(name)

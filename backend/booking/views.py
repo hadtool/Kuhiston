@@ -11,7 +11,7 @@ from django.utils.translation import get_language
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
-from places.models import Place
+from places.models import Place, Region
 from users.models import User
 
 from .forms import BookingObjectForm, BookingRequestForm
@@ -31,11 +31,17 @@ def object_list(request):
     if place_id:
         place = Place.objects.published().filter(pk=place_id).first() if place_id.isdecimal() else None
         qs = qs.filter(places=place) if place else qs.none()
+    # В списках — только то, где что-то найдётся: пустых фильтров не показываем.
+    regions = Region.objects.filter(booking_objects__in=BookingObject.objects.visible()).distinct()
+    region = next((r for r in regions if r.code and r.code == request.GET.get("region")), None)
+    if region:
+        qs = qs.filter(region=region)
+    categories = BookingCategory.objects.filter(booking_objects__in=qs).distinct()
     if category:
         qs = qs.filter(category__code=category)
-    categories = BookingCategory.objects.filter(booking_objects__in=BookingObject.objects.visible()).distinct()
     return render(request, "booking/objects.html", {
         "objects": qs, "place": place, "categories": categories, "current_category": category,
+        "regions": [r for r in regions if r.code], "region": region,
     })
 
 

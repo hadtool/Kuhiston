@@ -1,7 +1,10 @@
 {% extends "base.html" %}
-{% load i18n localize covers %}
+{% load i18n static localize covers %}
 {% block title %}{% blocktrans %}{{ name }}: что посмотреть, фото и маршруты{% endblocktrans %} — {{ brand_name }}{% endblock %}
 {% block description %}{{ name }}: {{ highlights }}. {% trans "Фото, координаты, погода, готовые маршруты и жильё." %}{% endblock %}
+{% block og %}<meta property="og:title" content="{% blocktrans %}{{ name }}: что посмотреть{% endblocktrans %}">
+<meta property="og:description" content="{{ highlights }}">
+<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% if places.0.photos.all.0 %}{{ places.0.photos.all.0.image.url }}{% else %}{% static 'img/icon-512.png' %}{% endif %}">{% endblock %}
 {% block content %}
 <p class="page-meta"><a href="{% url 'places:list' %}">{% trans "Все места" %}</a> · {{ region.country|get_name:LANGUAGE_CODE }}</p>
 <h1 class="page-title">{% blocktrans %}{{ name }}: что посмотреть{% endblocktrans %}</h1>
@@ -21,6 +24,7 @@
 <h2 class="section-title">{% trans "Жильё, гиды и транспорт" %}</h2>
 {% if booking_objects %}
 <div class="grid">{% for obj in booking_objects %}<a class="card" href="{{ obj.get_absolute_url }}"><span class="badge">{{ obj.category|get_name:LANGUAGE_CODE }}</span><h3>{{ obj|get_name:LANGUAGE_CODE }}</h3>{% include "booking/_price.html" %}</a>{% endfor %}</div>
+<p><a href="{% url 'booking:object_list' %}?region={{ region.code }}">{% trans "Все предложения рядом" %}</a></p>
 {% else %}
 <p>{% trans "Здесь пока нет объявлений. Если вы сдаёте жильё, водите группы или возите гостей, разместитесь бесплатно." %} <a href="{% url 'booking:object_add' %}">{% trans "Добавить объявление" %}</a></p>
 {% endif %}

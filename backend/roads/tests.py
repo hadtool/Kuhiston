@@ -48,6 +48,13 @@ class RoadTests(TestCase):
         self.report(comment="дурак строил")
         self.assertNotContains(self.client.get("/roads/"), "дурак строил")
 
+    def test_button_opens_the_form_with_the_road_chosen(self):
+        road = RoadSegment.objects.all()[3]
+        self.assertContains(self.client.get("/roads/"), f"next=/roads/%3Froad%3D{road.pk}%23report")
+        self.client.force_login(self.user)
+        self.assertContains(self.client.get("/roads/", {"road": road.pk}), f'<option value="{road.pk}" selected>')
+        self.assertEqual(self.client.get("/roads/", {"road": "x"}).status_code, 200)
+
     def test_new_edit_does_not_undo_the_moderator(self):
         self.report()
         RoadReport.objects.update(is_hidden=True)

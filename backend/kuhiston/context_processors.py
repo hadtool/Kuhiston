@@ -14,6 +14,7 @@ def brand_context_processor(request):
         "alternates": [
             (code, request.build_absolute_uri(translate_url(request.path, code))) for code, _ in settings.LANGUAGES
         ],
+        "donate_url": settings.DONATE_URL,
         "brand_name": brand.APP_NAME,
         "brand_tagline": brand.APP_TAGLINE.get(lang, brand.APP_TAGLINE.get("en", "")),
     }
