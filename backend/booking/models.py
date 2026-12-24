@@ -8,7 +8,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from kuhiston.geo import haversine_km
-from places.images import shrink_image
+from places.images import ThumbnailMixin
 from places.models import Place
 
 
@@ -51,7 +51,7 @@ class BookingObjectQuerySet(models.QuerySet):
         )
 
 
-class BookingObject(models.Model):
+class BookingObject(ThumbnailMixin, models.Model):
     """Объект бронирования: гостевой дом/отель, гид, транспорт, ресторан.
 
     Связан с местами (достопримечательностями) через M2M — один объект может
@@ -119,6 +119,7 @@ class BookingObject(models.Model):
     )
     price_unit = models.CharField(max_length=20, choices=PriceUnit.choices, blank=True, verbose_name="за что цена")
     image = models.ImageField(upload_to="booking/%Y/%m/", blank=True, verbose_name="фото")
+    thumb = models.ImageField(upload_to="booking/thumbs/%Y/%m/", blank=True, editable=False, verbose_name="миниатюра")
 
     is_active = models.BooleanField(default=True, verbose_name="активен")
     moderation_status = models.CharField(
@@ -157,8 +158,7 @@ class BookingObject(models.Model):
         )
 
     def save(self, *args, **kwargs):
-        if self.image and not self.image._committed:
-            self.image = shrink_image(self.image)
+        self.prepare_image()
         super().save(*args, **kwargs)
 
     def link_nearby_places(self):

@@ -2,7 +2,7 @@
 <article class="card place-tile">
   <a class="place-tile__link" href="{{ place.get_absolute_url }}">
     <div class="place-tile__media">
-      {% with photo=place.photos.all.0 %}{% if photo %}<img src="{{ photo.image.url }}" alt="" loading="lazy">{% else %}{% place_cover place %}{% endif %}{% endwith %}
+      {% with photo=place.photos.all.0 %}{% if photo %}<img src="{{ photo.small_url }}" alt="" loading="lazy">{% else %}{% place_cover place %}{% endif %}{% endwith %}
     </div>
     <div class="place-tile__body">
       <h3>{{ place|get_name:LANGUAGE_CODE }}</h3>

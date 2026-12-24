@@ -110,6 +110,11 @@ class PhotoTests(TestCase):
         with Image.open(photo.image.path) as saved:
             self.assertEqual(saved.size, (800, 1600))
             self.assertFalse(dict(saved.getexif()))
+        with Image.open(photo.thumb.path) as small:
+            self.assertEqual(small.size, (320, 640))
+            self.assertFalse(dict(small.getexif()))
+        self.assertContains(self.client.get("/places/"), photo.thumb.url)  # каталог не грузит полный снимок
+        self.assertNotContains(self.client.get("/places/"), photo.image.url)
 
 
 class ApiTests(TestCase):
@@ -206,6 +211,7 @@ class FreePhotoTests(TestCase):
             call_command("seed_photos", stdout=StringIO())
         photo = place.photos.first()
         self.assertTrue(photo.image.storage.exists(photo.image.name))
+        self.assertLess(photo.thumb.size, photo.image.size / 2)
         self.assertEqual(place.photos.count(), place.photos.values("image").distinct().count())
         page = self.client.get(place.get_absolute_url())
         self.assertContains(page, escape(entry["source_url"]))

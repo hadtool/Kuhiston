@@ -7,9 +7,9 @@
 <meta property="og:type" content="place">
 <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% if place.photos.all.0 %}{{ place.photos.all.0.image.url }}{% else %}{% static 'img/icon-512.png' %}{% endif %}">{% endblock %}
 {% block content %}
-<div class="hero">{% with photo=place.photos.all.0 %}{% if photo %}<img src="{{ photo.image.url }}" alt="{{ name }}">{% else %}{% place_cover place %}{% endif %}{% endwith %}</div>
+<div class="hero">{% with photo=place.photos.all.0 %}{% if photo %}<img src="{{ photo.image.url }}" {% if photo.thumb %}srcset="{{ photo.thumb.url }} 640w, {{ photo.image.url }} 1200w" sizes="(max-width: 700px) 60vw, 1100px" {% endif %}alt="{{ name }}" fetchpriority="high">{% else %}{% place_cover place %}{% endif %}{% endwith %}</div>
 {% if place.photos.all|length > 1 %}
-<div class="photo-strip">{% for photo in place.photos.all|slice:"1:" %}<a href="{{ photo.image.url }}"><img src="{{ photo.image.url }}" alt="{{ name }}" loading="lazy"></a>{% endfor %}</div>
+<div class="photo-strip">{% for photo in place.photos.all|slice:"1:" %}<a href="{{ photo.image.url }}"><img src="{{ photo.small_url }}" alt="{{ name }}" loading="lazy"></a>{% endfor %}</div>
 {% endif %}
 {% if photo_credits %}<p class="photo-credits">{% trans "Фото:" %} {% for photo in photo_credits %}<a href="{{ photo.source_url }}" rel="noopener nofollow" target="_blank">{{ photo.author|default:"Wikimedia Commons" }}</a>{% if photo.license_url %} (<a href="{{ photo.license_url }}" rel="license noopener nofollow" target="_blank">{{ photo.license }}</a>){% elif photo.license %} ({{ photo.license }}){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
 

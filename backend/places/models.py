@@ -7,7 +7,7 @@ from django.utils.translation import gettext_lazy as _
 
 from kuhiston.geo import haversine_km
 
-from .images import shrink_image
+from .images import ThumbnailMixin
 
 
 class CountryQuerySet(models.QuerySet):
@@ -340,7 +340,7 @@ class Review(models.Model):
         return f"{self.place} — {self.rating}/5 ({self.author})"
 
 
-class PlacePhoto(models.Model):
+class PlacePhoto(ThumbnailMixin, models.Model):
     """Фотографии места (несколько штук)."""
 
     place = models.ForeignKey(
@@ -350,6 +350,7 @@ class PlacePhoto(models.Model):
         verbose_name="место",
     )
     image = models.ImageField(upload_to="places/%Y/%m/", verbose_name="файл")
+    thumb = models.ImageField(upload_to="places/thumbs/%Y/%m/", blank=True, editable=False, verbose_name="миниатюра")
     caption_ru = models.CharField(max_length=300, blank=True, verbose_name="подпись (ru)")
     caption_en = models.CharField(max_length=300, blank=True, verbose_name="подпись (en)")
     caption_tg = models.CharField(max_length=300, blank=True, verbose_name="подпись (tg)")
@@ -371,9 +372,7 @@ class PlacePhoto(models.Model):
         verbose_name_plural = "фотографии мест"
 
     def save(self, *args, **kwargs):
-        # Только что загруженный файл: уменьшаем и убираем EXIF (там бывает GPS волонтёра).
-        if self.image and not self.image._committed:
-            self.image = shrink_image(self.image)
+        self.prepare_image()
         super().save(*args, **kwargs)
 
     def __str__(self):

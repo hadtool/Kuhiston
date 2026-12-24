@@ -24,7 +24,7 @@
 <div class="grid">
   {% for obj in objects %}
   <a class="card" href="{% url 'booking:object_detail' obj.pk %}">
-    {% if obj.image %}<img class="card__photo" src="{{ obj.image.url }}" alt="" loading="lazy">{% endif %}
+    {% if obj.image %}<img class="card__photo" src="{{ obj.small_url }}" alt="" loading="lazy">{% endif %}
     <span class="badge">{{ obj.category|get_name:LANGUAGE_CODE }}</span>
     {% if obj.is_promoted %}<span class="badge promoted">★ {% trans "Продвинутое" %}</span>{% endif %}
     <h3>{{ obj|get_name:LANGUAGE_CODE }}</h3>

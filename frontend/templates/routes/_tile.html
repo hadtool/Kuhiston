@@ -1,6 +1,6 @@
 {% load i18n localize covers %}
 <a class="card place-tile" href="{{ route.get_absolute_url }}">
-  <div class="place-tile__media">{% with place=route.open_stops.0.place %}{% if place.photos.all.0 %}<img src="{{ place.photos.all.0.image.url }}" alt="" loading="lazy">{% else %}{% place_cover place %}{% endif %}{% endwith %}</div>
+  <div class="place-tile__media">{% with place=route.open_stops.0.place %}{% if place.photos.all.0 %}<img src="{{ place.photos.all.0.small_url }}" alt="" loading="lazy">{% else %}{% place_cover place %}{% endif %}{% endwith %}</div>
   <div class="place-tile__body">
     <h3>{{ route|get_name:LANGUAGE_CODE }}</h3>
     <p>{{ route|get_description:LANGUAGE_CODE|truncatechars:130 }}</p>
