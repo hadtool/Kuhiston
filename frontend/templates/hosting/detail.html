@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load i18n localize %}
+{% block title %}{{ host.name }} — {{ brand_name }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<p><a href="{% url 'hosting:list' %}">{% trans "Все хозяева" %}</a></p>
+{% if host.is_demo %}<p class="notice"><strong>{% trans "Это выдуманный пример." %}</strong> {% trans "Такого человека нет." %}</p>{% endif %}
+<h1 class="page-title">{{ host.name }}, {{ host.city|get_name:LANGUAGE_CODE }}</h1>
+<p class="page-meta">{{ host.get_household_display|capfirst }} · {{ host.languages }} · {% trans "гостей, не больше:" %} {{ host.guests_max }}</p>
+<p>{% for label in host.offer_labels %}<span class="badge">{{ label|capfirst }}</span> {% endfor %}</p>
+<p>{{ host.about|linebreaksbr }}</p>
+{% if reviews %}
+<h2 class="section-title">{% trans "Отзывы гостей" %}</h2>
+{% for review in reviews %}{% include "hosting/_review.html" with who=review.request.name %}{% endfor %}
+{% endif %}
+{% include "hosting/_rules.html" %}
+<h2 class="section-title" id="request">{% trans "Попроситься в гости" %}</h2>
+{% if is_own %}<p>{% trans "Это ваша анкета." %} <a href="{% url 'hosting:edit' %}">{% trans "Изменить" %}</a></p>
+{% elif host.is_demo %}<p class="muted">{% trans "Это выдуманный пример. Заявку отправить некому." %}</p>
+{% else %}
+<form method="post" class="form-card">
+  {% csrf_token %}
+  {% include "_form_fields.html" %}
+  <button class="btn ochre" type="submit">{% trans "Отправить хозяину" %}</button>
+</form>
+{% endif %}
+{% endblock %}

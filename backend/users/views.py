@@ -26,6 +26,7 @@ FIRST_STEPS = {
     "volunteer": "places:volunteer_place_add",
     "business": "booking:object_add",
     "agency": "tours:agency_edit",
+    "host": "hosting:edit",
 }
 
 

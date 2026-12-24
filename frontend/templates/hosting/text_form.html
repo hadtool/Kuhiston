@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{{ title }} — {{ brand_name }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<p><a href="{% url 'hosting:requests' %}">{% trans "Мои встречи" %}</a></p>
+<h1 class="page-title">{{ title }}</h1>
+<p class="page-meta">{{ note }}</p>
+<form class="form-card" method="post">
+  {% csrf_token %}
+  {% include "_form_fields.html" %}
+  <button class="btn" type="submit">{{ button }}</button>
+</form>
+{% endblock %}

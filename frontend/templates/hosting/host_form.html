@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Принимать гостей" %} — {{ brand_name }}{% endblock %}
+{% block description %}{% trans "Позовите путешественника на ночь или на чай. Адрес и телефон увидит только тот, кого вы сами примете." %}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<h1 class="page-title">{% trans "Принимать гостей" %}</h1>
+{% if host %}<p class="page-meta">{% trans "После правки имени, города, описания, адреса или контакта анкету снова проверит модератор." %}</p>
+{% else %}
+<p class="page-meta">{% trans "Меҳмон — атои Худо. Покажите миру, что такое таджикское гостеприимство." %}</p>
+<ol class="steps">
+  <li>{% trans "Расскажите о себе и о том, что предлагаете: ночлег, ужин или прогулку." %}</li>
+  <li>{% trans "Модератор позвонит вам и откроет анкету." %}</li>
+  <li>{% trans "Вы сами решаете, кого принять. До этого гость не видит ни адреса, ни телефона." %}</li>
+</ol>
+{% endif %}
+{% if form %}
+<form class="form-card" method="post">
+  {% csrf_token %}
+  {% include "_form_fields.html" %}
+  <button class="btn ochre" type="submit">{% trans "Сохранить" %}</button>
+</form>
+{% else %}
+<div class="actions">
+  <a class="btn ochre" href="{% url 'users:signup' %}?as=host">{% trans "Регистрация" %}</a>
+  <a class="btn ghost" href="{% url 'users:login' %}?next={{ request.path|urlencode }}">{% trans "Вход" %}</a>
+</div>
+{% endif %}
+{% endblock %}

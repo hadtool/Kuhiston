@@ -8,6 +8,7 @@ from django.utils import timezone
 
 from booking.models import BookingObject, BookingRequest
 from companions.models import CompanionPost
+from hosting.models import Host, StayReport, StayRequest
 from places.models import Place
 from roads.models import FRESH_DAYS, RoadReport, RoadSegment
 from routes.models import Route
@@ -32,6 +33,10 @@ def waiting():
          reverse("admin:roads_roadreport_changelist") + "?is_hidden__exact=1"),
         ("Попутчики: скрытые и с жалобами", CompanionPost.objects.active().filter(Q(is_hidden=True) | Q(reported_by__isnull=False)).distinct().count(),
          reverse("admin:companions_companionpost_changelist")),
+        ("Жалобы на встречи в гостях", StayReport.objects.filter(is_done=False).count(),
+         reverse("admin:hosting_stayreport_changelist") + "?is_done__exact=0"),
+        ("Хозяева ждут звонка модератора", Host.objects.filter(moderation_status="pending").count(),
+         reverse("admin:hosting_host_changelist") + "?moderation_status__exact=pending"),
         ("Турагентства на проверке", Agency.objects.filter(moderation_status="pending").count(),
          reverse("admin:tours_agency_changelist") + "?moderation_status__exact=pending"),
         ("Туры на проверке", Tour.objects.filter(moderation_status="pending").count(),
@@ -67,6 +72,7 @@ def weekly():
             f"{done} ({round(done / total * 100)}%)" if total else "—" for done, total in zip(confirmed, requests)
         ]),
         ("Заявки на туры", _by_week(TourRequest.objects.all(), now)),
+        ("Просьбы о гостеприимстве", _by_week(StayRequest.objects.all(), now)),
         ("Поиски попутчиков", _by_week(CompanionPost.objects.all(), now)),
         ("Отчёты о дорогах", _by_week(RoadReport.objects.all(), now)),
     ]

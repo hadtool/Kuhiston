@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load i18n localize %}
+{% block title %}{% trans "В гости бесплатно" %} — {{ brand_name }}{% endblock %}
+{% block description %}{% trans "Жители Таджикистана зовут путешественников к себе: на ночь, на ужин или просто поговорить. Без денег, в знак гостеприимства." %}{% endblock %}
+{% block content %}
+<h1 class="page-title">{% trans "В гости бесплатно" %}</h1>
+<p class="page-meta">{% trans "Жители Таджикистана зовут путешественников к себе: на ночь, на ужин или просто поговорить. Без денег, в знак гостеприимства." %}</p>
+{% if user.is_authenticated %}<div class="actions"><a class="btn ghost" href="{% url 'hosting:requests' %}">{% trans "Мои встречи" %}</a></div>{% endif %}
+{% if cities %}
+<form class="filters" method="get">
+  <select name="city" aria-label="{% trans 'Город' %}"><option value="">{% trans "Все города" %}</option>{% for c in cities %}<option value="{{ c.code }}"{% if c.code == city %} selected{% endif %}>{{ c|get_name:LANGUAGE_CODE }}</option>{% endfor %}</select>
+  <select name="household" aria-label="{% trans 'Кто живёт дома' %}"><option value="">{% trans "Кто угодно" %}</option>{% for code, label in households %}<option value="{{ code }}"{% if code == household %} selected{% endif %}>{{ label|capfirst }}</option>{% endfor %}</select>
+  <button class="btn" type="submit">{% trans "Найти" %}</button>
+</form>
+{% endif %}
+{% if hosts %}<div class="grid">{% for host in hosts %}
+<a class="card" href="{{ host.get_absolute_url }}">
+  {% if host.is_demo %}<span class="badge status-pending">{% trans "Пример" %}</span>{% endif %}
+  <span class="badge">{{ host.get_household_display|capfirst }}</span>
+  <h2>{{ host.name }}, {{ host.city|get_name:LANGUAGE_CODE }}</h2>
+  <p>{{ host.offer_labels|join:", "|capfirst }}</p>
+  <p>{{ host.about|truncatechars:140 }}</p>
+  <p class="muted">{{ host.languages }}{% if host.good %} · {% trans "довольных гостей:" %} {{ host.good }}{% endif %}</p>
+</a>{% endfor %}</div>
+{% else %}<div class="plan-empty"><p>{% trans "Пока никто не открыл свой дом. Может быть, вы будете первым?" %}</p></div>{% endif %}
+{% include "hosting/_rules.html" %}
+<div class="card invite">
+  <h2>{% trans "Рады гостям?" %}</h2>
+  <p>{% trans "Позовите путешественника на ночь или на чай. Адрес и телефон увидит только тот, кого вы сами примете." %}</p>
+  <a class="btn" href="{% url 'hosting:edit' %}">{% trans "Принимать гостей" %}</a>
+</div>
+{% endblock %}

@@ -1,0 +1,5 @@
+{% load i18n %}<div class="actions">
+  {% if r.can_review and not r.my_reviews %}<a class="btn small ochre" href="{% url 'hosting:review' r.pk %}">{% trans "Рассказать, как прошло" %}</a>{% endif %}
+  {% if r.can_cancel and r.status == "accepted" or r.can_cancel and side == "guest" %}<form method="post" action="{% url 'hosting:cancel' r.pk %}">{% csrf_token %}<button class="btn small ghost" type="submit">{% trans "Отменить" %}</button></form>{% endif %}
+  <a class="btn small ghost" href="{% url 'hosting:report' r.pk %}">{% trans "Пожаловаться" %}</a>
+</div>

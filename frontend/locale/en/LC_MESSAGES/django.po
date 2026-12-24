@@ -2409,3 +2409,301 @@ msgstr "Count me on the public map, without my name"
 
 msgid "Выберите место или добавьте точку с телефона."
 msgstr "Choose a place or add a point from your phone."
+
+msgid "В гости бесплатно"
+msgstr "Stay with locals for free"
+
+msgid "Ночлег, ужин или прогулка с местными, без денег."
+msgstr "A bed, dinner or a walk with locals, no money involved."
+
+msgid "Мои встречи"
+msgstr "My visits"
+
+msgid "К кому вы едете и кто едет к вам."
+msgstr "Who you are visiting and who is coming to you."
+
+msgid "Принимать гостей"
+msgstr "Host guests"
+
+msgid "Бесплатно, в знак гостеприимства."
+msgstr "For free, as a sign of hospitality."
+
+msgid "Гостеприимство: имя, город и рассказ хозяина видят все. Его адрес и телефон, а также контакт гостя открываются, только когда хозяин согласился, и скрываются после встречи."
+msgstr "Hospitality: everyone sees the host's name, city and story. The host's address and phone and the guest's contact open only after the host agrees, and are hidden after the visit."
+
+msgid "Ко мне в гости"
+msgstr "Coming to me"
+
+msgid "Приём закрыт"
+msgstr "Not hosting now"
+
+msgid "Изменить анкету"
+msgstr "Edit profile"
+
+msgid "Временно не принимать"
+msgstr "Pause hosting"
+
+msgid "Снова принимать"
+msgstr "Host again"
+
+msgid "вы ждёте"
+msgstr "you are expecting them"
+
+msgid "ночей:"
+msgstr "nights:"
+
+msgid "Что пишут другие хозяева"
+msgstr "What other hosts say"
+
+msgid "Принять"
+msgstr "Accept"
+
+msgid "Отказать"
+msgstr "Decline"
+
+msgid "Пока никто не просился."
+msgstr "No requests yet."
+
+msgid "Я в гости"
+msgstr "My trips to hosts"
+
+msgid "Вы ещё ни к кому не просились."
+msgstr "You have not asked anyone yet."
+
+msgid "Найти хозяина"
+msgstr "Find a host"
+
+msgid "Рассказать, как прошло"
+msgstr "Tell how it went"
+
+msgid "Отменить"
+msgstr "Cancel"
+
+msgid "Позовите путешественника на ночь или на чай. Адрес и телефон увидит только тот, кого вы сами примете."
+msgstr "Invite a traveller for a night or for tea. Only the person you accept will see your address and phone."
+
+msgid "После правки имени, города, описания, адреса или контакта анкету снова проверит модератор."
+msgstr "After you change the name, city, description, address or contact, a moderator will check the profile again."
+
+msgid "Меҳмон — атои Худо. Покажите миру, что такое таджикское гостеприимство."
+msgstr "“A guest is a gift from God.” Show the world what Tajik hospitality is."
+
+msgid "Расскажите о себе и о том, что предлагаете: ночлег, ужин или прогулку."
+msgstr "Tell about yourself and what you offer: a bed, dinner or a walk."
+
+msgid "Модератор позвонит вам и откроет анкету."
+msgstr "A moderator will call you and open your profile."
+
+msgid "Вы сами решаете, кого принять. До этого гость не видит ни адреса, ни телефона."
+msgstr "You decide whom to accept. Until then the guest sees neither your address nor your phone."
+
+msgid "Хорошо"
+msgstr "Good"
+
+msgid "Были проблемы"
+msgstr "There were problems"
+
+msgid "Все хозяева"
+msgstr "All hosts"
+
+msgid "Такого человека нет."
+msgstr "This person does not exist."
+
+msgid "гостей, не больше:"
+msgstr "guests, at most:"
+
+msgid "Попроситься в гости"
+msgstr "Ask to visit"
+
+msgid "Это ваша анкета."
+msgstr "This is your profile."
+
+msgid "Отправить хозяину"
+msgstr "Send to the host"
+
+msgid "Чтобы всем было спокойно"
+msgstr "So everyone feels safe"
+
+msgid "Это бесплатно. Если хозяин просит деньги, залог или что-то купить, откажитесь и пожалуйтесь."
+msgstr "This is free. If a host asks for money, a deposit or a purchase, refuse and report it."
+
+msgid "Модератор говорит с каждым хозяином до публикации, но поручиться за человека мы не можем. Читайте отзывы и доверяйте чутью."
+msgstr "A moderator talks to every host before publishing, but we cannot vouch for anyone. Read the reviews and trust your instincts."
+
+msgid "Сначала встретьтесь в людном месте. Держите запасной вариант ночлега."
+msgstr "Meet in a public place first. Keep a backup place to sleep."
+
+msgid "Скажите близким, у кого вы."
+msgstr "Tell your family who you are staying with."
+
+msgid "Для этого есть тайная ссылка"
+msgstr "There is a secret link for that"
+
+msgid "Иностранцу может понадобиться регистрация."
+msgstr "Foreigners may need to register."
+
+msgid "Жители Таджикистана зовут путешественников к себе: на ночь, на ужин или просто поговорить. Без денег, в знак гостеприимства."
+msgstr "People in Tajikistan invite travellers home: for a night, for dinner or just to talk. No money, as a sign of hospitality."
+
+msgid "Все города"
+msgstr "All cities"
+
+msgid "Кто живёт дома"
+msgstr "Who lives there"
+
+msgid "Кто угодно"
+msgstr "Anyone"
+
+msgid "довольных гостей:"
+msgstr "happy guests:"
+
+msgid "Пока никто не открыл свой дом. Может быть, вы будете первым?"
+msgstr "No one has opened their home yet. Maybe you will be the first?"
+
+msgid "Рады гостям?"
+msgstr "Happy to have guests?"
+
+msgid "Вы уже написали этому хозяину. Подождите ответа."
+msgstr "You have already written to this host. Please wait for a reply."
+
+msgid "Вы написали уже многим хозяевам. Дождитесь ответов."
+msgstr "You have already written to many hosts. Please wait for replies."
+
+msgid "Письмо отправлено. Адрес и телефон откроются, если хозяин согласится."
+msgstr "Your request was sent. The address and phone will open if the host agrees."
+
+msgid "Сохранено. Модератор свяжется с вами, прежде чем открыть анкету гостям."
+msgstr "Saved. A moderator will contact you before opening the profile to guests."
+
+msgid "Готово, гость получит ответ."
+msgstr "Done, the guest will get your answer."
+
+msgid "Встреча отменена."
+msgstr "The visit is cancelled."
+
+msgid "Спасибо! Отзыв появится, когда напишет и другая сторона, или через две недели."
+msgstr "Thank you! Your review will appear once the other side writes too, or in two weeks."
+
+msgid "Как всё прошло"
+msgstr "How it went"
+
+msgid "Другая сторона увидит ваш отзыв, только когда напишет свой, или через две недели."
+msgstr "The other side will see your review only after writing their own, or in two weeks."
+
+msgid "Сегодня вы отправили уже много жалоб. Если вам грозит опасность, звоните 112."
+msgstr "You have already sent many reports today. If you are in danger, call 112."
+
+msgid "Спасибо, что сказали. Модератор разберётся."
+msgstr "Thank you for telling us. A moderator will look into it."
+
+msgid "Отправить жалобу"
+msgstr "Send report"
+
+msgid "Жалобу увидит только модератор. Если вам грозит опасность, сначала звоните 112."
+msgstr "Only a moderator will see your report. If you are in danger, call 112 first."
+
+msgid "Подробности и контакты в кабинете:"
+msgstr "Details and contacts are in your account:"
+
+msgid "гость отменил поездку"
+msgstr "the guest cancelled the visit"
+
+msgid "к вам просится гость"
+msgstr "a guest asks to visit you"
+
+msgid "хозяин вас ждёт"
+msgstr "the host is expecting you"
+
+msgid "хозяин не сможет вас принять"
+msgstr "the host cannot take you in"
+
+msgid "Мне исполнилось 18 лет"
+msgstr "I am 18 or older"
+
+msgid "Расскажите чуть подробнее: незнакомому человеку важно понять, кто вы."
+msgstr "Please tell a little more: a stranger needs to understand who you are."
+
+msgid "Уберите грубые слова."
+msgstr "Please remove rude words."
+
+msgid "Что предлагаете"
+msgstr "What you offer"
+
+msgid "Я принимаю гостей бесплатно и не прошу денег, залога или покупок"
+msgstr "I host guests for free and do not ask for money, a deposit or purchases"
+
+msgid "Как вас зовут"
+msgstr "Your name"
+
+msgid "Город или ближайший к вам"
+msgstr "City, or the nearest one to you"
+
+msgid "Сколько гостей примете"
+msgstr "How many guests you can host"
+
+msgid "На каких языках говорите"
+msgstr "Languages you speak"
+
+msgid "О себе и доме"
+msgstr "About you and your home"
+
+msgid "Адрес"
+msgstr "Address"
+
+msgid "Кто вы, где будет спать гость, какие в доме правила. Адрес и телефон здесь не пишите."
+msgstr "Who you are, where the guest will sleep, house rules. Do not write your address or phone here."
+
+msgid "Увидит только гость, которого вы приняли."
+msgstr "Only a guest you accepted will see it."
+
+msgid "Когда приедете"
+msgstr "When you will arrive"
+
+msgid "Сколько ночей"
+msgstr "How many nights"
+
+msgid "Сколько вас"
+msgstr "How many of you"
+
+msgid "Расскажите о себе"
+msgstr "Tell about yourself"
+
+msgid "0, если хотите только познакомиться."
+msgstr "0 if you only want to meet."
+
+msgid "Хозяин увидит его, только если согласится вас принять."
+msgstr "The host will see it only if they agree to host you."
+
+#, python-format
+msgid "Хозяин принимает не больше %s гостей."
+msgstr "The host takes at most %s guests."
+
+msgid "Что случилось"
+msgstr "What happened"
+
+msgid "семья"
+msgstr "family"
+
+msgid "женщина"
+msgstr "woman"
+
+msgid "мужчина"
+msgstr "man"
+
+msgid "ночлег"
+msgstr "a bed for the night"
+
+msgid "ужин или чай"
+msgstr "dinner or tea"
+
+msgid "прогулка по округе"
+msgstr "a walk around"
+
+msgid "разговор и обмен языками"
+msgstr "conversation and language exchange"
+
+msgid "вас ждут"
+msgstr "you are expected"
+
+msgid "отменена"
+msgstr "cancelled"

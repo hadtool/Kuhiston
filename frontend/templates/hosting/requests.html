@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load i18n localize %}
+{% block title %}{% trans "Мои встречи" %} — {{ brand_name }}{% endblock %}
+{% block content %}
+<h1 class="page-title">{% trans "Мои встречи" %}</h1>
+{% if host %}
+<h2 class="section-title">{% trans "Ко мне в гости" %}</h2>
+<p><span class="badge status-{{ host.moderation_status }}">{{ host.get_moderation_status_display|capfirst }}</span>{% if not host.is_open %} <span class="badge">{% trans "Приём закрыт" %}</span>{% endif %}</p>
+<div class="actions">
+  <a class="btn small ghost" href="{% url 'hosting:edit' %}">{% trans "Изменить анкету" %}</a>
+  <form method="post" action="{% url 'hosting:toggle' %}">{% csrf_token %}<button class="btn small ghost" type="submit">{% if host.is_open %}{% trans "Временно не принимать" %}{% else %}{% trans "Снова принимать" %}{% endif %}</button></form>
+</div>
+{% if received %}<div class="grid">{% for r in received %}
+<div class="card">
+  <span class="badge {% if r.status == 'accepted' %}status-confirmed{% elif r.status != 'new' %}status-cancelled{% endif %}">{% if r.status == "accepted" %}{% trans "вы ждёте" %}{% else %}{{ r.get_status_display }}{% endif %}</span>
+  <h3>{{ r.name }}</h3>
+  <p>{{ r.arrive|date:"d.m.Y" }} · {% trans "ночей:" %} {{ r.nights }} · {{ r.people }} {% trans "чел." %}</p>
+  <p>{{ r.message|linebreaksbr }}</p>
+  {% if r.status == "accepted" and r.is_ahead %}<p><strong>{{ r.contact }}</strong>{% with link=r.contact|whatsapp %}{% if link %} · <a href="{{ link }}" rel="noopener" target="_blank">WhatsApp</a>{% endif %}{% endwith %}</p>{% endif %}
+  {% for review in r.about_guest %}{% if forloop.first %}<p><strong>{% trans "Что пишут другие хозяева" %}</strong></p>{% endif %}{% include "hosting/_review.html" with who="" %}{% endfor %}
+  {% if r.status == "new" and r.is_ahead %}<div class="actions">
+    <form method="post" action="{% url 'hosting:answer' r.pk 'accept' %}">{% csrf_token %}<button class="btn small" type="submit">{% trans "Принять" %}</button></form>
+    <form method="post" action="{% url 'hosting:answer' r.pk 'decline' %}">{% csrf_token %}<button class="btn small ghost" type="submit">{% trans "Отказать" %}</button></form>
+  </div>{% endif %}
+  {% include "hosting/_after.html" with side="host" %}
+</div>{% endfor %}</div>
+{% else %}<p class="muted">{% trans "Пока никто не просился." %}</p>{% endif %}
+{% endif %}
+<h2 class="section-title">{% trans "Я в гости" %}</h2>
+{% if sent %}<div class="grid">{% for r in sent %}
+<div class="card">
+  <span class="badge {% if r.status == 'accepted' %}status-confirmed{% elif r.status != 'new' %}status-cancelled{% endif %}">{{ r.get_status_display }}</span>
+  <h3>{{ r.host.name }}, {{ r.host.city|get_name:LANGUAGE_CODE }}</h3>
+  <p>{{ r.arrive|date:"d.m.Y" }} · {% trans "ночей:" %} {{ r.nights }}</p>
+  {% if r.status == "accepted" and r.is_ahead %}<p><strong>{{ r.host.address }}</strong><br>{{ r.host.contact }}{% with link=r.host.contact|whatsapp %}{% if link %} · <a href="{{ link }}" rel="noopener" target="_blank">WhatsApp</a>{% endif %}{% endwith %}</p>{% endif %}
+  {% include "hosting/_after.html" with side="guest" %}
+</div>{% endfor %}</div>
+{% else %}<div class="plan-empty"><p>{% trans "Вы ещё ни к кому не просились." %}</p><a class="btn" href="{% url 'hosting:list' %}">{% trans "Найти хозяина" %}</a></div>{% endif %}
+{% endblock %}
