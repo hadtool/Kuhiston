@@ -4,6 +4,7 @@
 {% block main_class %}narrow{% endblock %}
 {% block content %}
 <h1 class="page-title">{% trans "Сообщения" %}</h1>
+{% if ride_offers %}<p class="notice"><a href="{% url 'hitch:mine' %}">{% trans "Вам ответили про автостоп" %} ({{ ride_offers }})</a></p>{% endif %}
 {% if conversations %}
 <ul class="chat-list">{% for c in conversations %}<li><a href="{% url 'chat:detail' c.pk %}"{% if c.is_unread %} class="is-unread"{% endif %}>
   <span><strong>{{ c.name }}</strong> <span class="muted">{{ c.topic }}</span>{% if c.is_unread %} <span class="badge promoted">{% trans "новое" %}</span>{% endif %}

@@ -145,6 +145,8 @@ class RideTests(HitchCase):
         self.go(self.driver, "propose", post.pk)
         self.assertNotContains(self.client.get(reverse("hitch:mine")), "walker")
         self.client.force_login(self.walker)
+        self.assertContains(self.client.get(reverse("chat:list")), "Вам ответили про автостоп")
+        self.assertContains(self.client.get(reverse("more")), 'class="count"')
         self.assertNotContains(self.client.get(reverse("hitch:mine")), PLATE)
         self.assertFalse(Conversation.objects.exists())
         match = HitchMatch.objects.get()

@@ -13,6 +13,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from booking.views import url_maker
 from companions.models import CompanionPost
+from hitch.models import HitchMatch
 from hosting.models import StayRequest
 from live.models import Responder
 
@@ -67,6 +68,7 @@ def conversation_list(request):
         row.topic = row.place.get_name(request.LANGUAGE_CODE) if row.place else row.get_kind_display()
     return render(request, "chat/list.html", {
         "conversations": conversations, "blocked": Block.objects.filter(who=user).select_related("whom"),
+        "ride_offers": HitchMatch.objects.waiting_for(user).count(),
     })
 
 

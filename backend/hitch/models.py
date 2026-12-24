@@ -153,6 +153,14 @@ def is_on_way(outer, inner):
     return haversine_km(*a, *p) + haversine_km(*p, *q) + haversine_km(*q, *b) <= whole * 1.25 + 15
 
 
+class MatchQuerySet(models.QuerySet):
+    def waiting_for(self, user):
+        """Предложения, на которые человек ещё не ответил."""
+        return self.filter(
+            post__author=user, status=HitchMatch.Status.NEW, post__is_closed=False, post__expires_at__gt=timezone.now(),
+        )
+
+
 class HitchMatch(models.Model):
     """Предложение одного человека другому и сама поездка, если оба согласились."""
 
@@ -178,6 +186,8 @@ class HitchMatch(models.Model):
     created_at = models.DateTimeField(default=timezone.now)
     boarded_at = models.DateTimeField(null=True, blank=True, verbose_name="сел в машину")
     arrived_at = models.DateTimeField(null=True, blank=True, verbose_name="доехал")
+
+    objects = MatchQuerySet.as_manager()
 
     class Meta:
         ordering = ["-created_at"]

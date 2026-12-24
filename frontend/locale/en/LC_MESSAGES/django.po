@@ -3540,3 +3540,6 @@ msgstr "There is often no signal in the mountains. Open your plan and the SOS pa
 
 msgid "Открыть карту"
 msgstr "Open the map"
+
+msgid "Вам ответили про автостоп"
+msgstr "You have ride offers"

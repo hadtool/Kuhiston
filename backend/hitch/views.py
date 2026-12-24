@@ -71,7 +71,7 @@ def post_list(request):
         context["asked"] = set(HitchMatch.objects.filter(
             Q(driver=request.user) | Q(passenger=request.user),
         ).values_list("post_id", flat=True))
-        context["waiting"] = HitchMatch.objects.filter(post__author=request.user, status=Status.NEW).count()
+        context["waiting"] = HitchMatch.objects.waiting_for(request.user).count()
     return render(request, "hitch/list.html", context)
 
 
