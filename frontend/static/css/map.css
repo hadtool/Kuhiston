@@ -37,6 +37,10 @@
 .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--white); }
 
 /* инструменты справа */
+#first-visit { position: absolute; z-index: 410; left: 12px; bottom: 40px; display: flex; align-items: center; max-width: calc(100% - 100px); background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); }
+#first-visit a { padding: 11px 4px 11px 16px; color: var(--ink); text-decoration: none; }
+#first-visit a strong { display: block; }
+#first-visit button { display: grid; place-items: center; width: 44px; min-height: 44px; border: 0; background: none; color: var(--muted); cursor: pointer; }
 #scene-actions {
   position: absolute; z-index: 400; right: 12px; bottom: 34px;
   display: flex; flex-direction: column; overflow: hidden;

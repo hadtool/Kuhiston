@@ -16,7 +16,7 @@ const MAX_MAP_ENTRIES = 1500;
 const NETWORK_TIMEOUT = 5000;
 
 // Только общедоступные страницы: кабинеты, заявки и формы в кэш не попадают.
-const PUBLIC_PAGE = /^\/([a-z]{2}\/)?((places|routes)\/(\d+\/)?|plan\/|roads\/|before\/|me\/|sos\/|offline\/)?$/;
+const PUBLIC_PAGE = /^\/([a-z]{2}\/)?((places|routes)\/(\d+\/)?|plan\/|roads\/|before\/|start\/|me\/|sos\/|offline\/)?$/;
 const PUBLIC_API = /^(\/[a-z]{2})?\/api\/(places\/(\d+\/(weather\/)?)?|categories\/|routes\/(\d+\/)?|offline\/regions\/)$/;
 
 self.addEventListener("install", (event) => {

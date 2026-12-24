@@ -29,6 +29,11 @@
     </div>
   </div>
 
+  <div id="first-visit" hidden>
+    <a href="{% url 'first' %}"><strong>{% trans "Впервые в Таджикистане?" %}</strong> {% trans "С чего начать" %} →</a>
+    <button type="button" aria-label="{% trans 'Закрыть' %}"><svg class="icon"><use href="#i-x"/></svg></button>
+  </div>
+
   <div id="scene-actions">
     <button type="button" id="btn-locate"><svg class="icon"><use href="#i-locate"/></svg>{% trans "Где я" %}</button>
     <button type="button" id="btn-near" aria-pressed="false"><svg class="icon"><use href="#i-near"/></svg>{% trans "Рядом" %}</button>

@@ -539,6 +539,14 @@
     button.addEventListener("click", () => (state.panel === mode ? closePanel() : openers[mode]()));
   }
 
+  /* Новичку подсказываем, с чего начать. Закрыл или перешёл — больше не показываем. */
+  const welcome = document.getElementById("first-visit");
+  const WELCOME = "kuh.first.v1";
+  const seen = () => { try { return localStorage.getItem(WELCOME); } catch { return "1"; } };
+  const remember = () => { welcome.hidden = true; try { localStorage.setItem(WELCOME, "1"); } catch { /* приватный режим */ } };
+  if (!seen() && !new URLSearchParams(location.search).has("place")) welcome.hidden = false;
+  welcome.addEventListener("click", remember);
+
   window.addEventListener("online", loadPlaces);
 
   loadPlaces().then(() => {

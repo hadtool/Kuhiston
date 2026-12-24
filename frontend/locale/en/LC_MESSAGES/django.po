@@ -3450,3 +3450,93 @@ msgstr "on the way"
 
 msgid "доехали"
 msgstr "arrived"
+
+msgid "Горные озёра за 4 дня"
+msgstr "Mountain lakes in 4 days"
+
+msgid "Искандеркуль, Семь озёр и древний Пенджикент. Старт и финиш в Душанбе, лучше летом и в начале осени."
+msgstr "Iskanderkul, the Seven Lakes and ancient Panjakent. Start and finish in Dushanbe, best in summer and early autumn."
+
+msgid "Памир за 12 дней"
+msgstr "The Pamirs in 12 days"
+
+msgid "Горячие источники, крепости Вахана и высокогорные озёра. Нужны пропуск в ГБАО и внедорожник. Один день оставлен, чтобы привыкнуть к высоте."
+msgstr "Hot springs, Wakhan fortresses and high mountain lakes. You need a GBAO permit and a 4x4. One day is left free to get used to the altitude."
+
+msgid "Два дня рядом с Самаркандом"
+msgstr "Two days near Samarkand"
+
+msgid "Если вы уже в Узбекистане: Пенджикент, Саразм и Семь озёр сразу за границей. Проверьте, что виза позволяет вернуться."
+msgstr "Already in Uzbekistan? Panjakent, Sarazm and the Seven Lakes are just across the border. Check that your visa lets you go back."
+
+msgid "Первый день в Душанбе"
+msgstr "First day in Dushanbe"
+
+msgid "Музей, парк Рудаки, дворец Навруз и крепость Гиссар недалеко от города. Подойдёт в любое время года."
+msgstr "A museum, Rudaki Park, the Navruz Palace and Hisor Fortress near the city. Good in any season."
+
+msgid "С чего начать"
+msgstr "Where to start"
+
+msgid "Первый раз в Таджикистане: готовые поездки и шесть шагов."
+msgstr "First time in Tajikistan: ready trips and six steps."
+
+msgid "Впервые в Таджикистане?"
+msgstr "First time in Tajikistan?"
+
+msgid "Первый раз в Таджикистане: с чего начать"
+msgstr "First time in Tajikistan: where to start"
+
+msgid "Готовые поездки на 1, 2, 4 и 12 дней и шесть шагов от визы до ночлега у местных."
+msgstr "Ready trips for 1, 2, 4 and 12 days and six steps from the visa to a night with locals."
+
+msgid "Первый раз в Таджикистане"
+msgstr "First time in Tajikistan"
+
+msgid "Горы занимают почти всю страну. Озёра, крепости Шёлкового пути, Памир и люди, которые зовут на чай."
+msgstr "Mountains cover almost the whole country. Lakes, Silk Road fortresses, the Pamirs and people who invite you in for tea."
+
+msgid "Выберите поездку"
+msgstr "Choose a trip"
+
+msgid "Откроется план по дням с дорогами и временем за рулём. Его можно менять, сохранить в телефон и отправить друзьям."
+msgstr "You get a day-by-day plan with roads and driving times. You can change it, save it to your phone and send it to friends."
+
+msgid "Шесть шагов до поездки"
+msgstr "Six steps before you go"
+
+msgid "Виза, пропуск и деньги"
+msgstr "Visa, permit and money"
+
+msgid "Проверьте свою визу. На Памир нужен отдельный пропуск. Почти везде платят наличными."
+msgstr "Check your visa. The Pamirs need a separate permit. Almost everywhere you pay in cash."
+
+msgid "План по дням"
+msgstr "A day-by-day plan"
+
+msgid "Укажите дни и месяц, а сайт подберёт места и порядок. Или возьмите готовую поездку выше."
+msgstr "Enter the days and month and the site picks places and their order. Or take a ready trip above."
+
+msgid "Транспорт"
+msgstr "Transport"
+
+msgid "Тур с агентством, место в общем такси, попутчики на внедорожник или автостоп."
+msgstr "A tour with an agency, a seat in a shared taxi, companions to split a 4x4, or hitchhiking."
+
+msgid "Ночлег"
+msgstr "A place to sleep"
+
+msgid "Гостиницы и гостевые дома или ночь у местных бесплатно."
+msgstr "Hotels and guesthouses, or a free night with locals."
+
+msgid "Узнайте у людей на месте, есть ли снег и какая дорога. Они могут прислать фото."
+msgstr "Ask people on the spot about snow and the road. They can send a photo."
+
+msgid "Связь и помощь"
+msgstr "Signal and help"
+
+msgid "В горах часто нет сети. Откройте план и страницу SOS заранее: они сохранятся в телефоне. Близким дайте ссылку на свой путь."
+msgstr "There is often no signal in the mountains. Open your plan and the SOS page in advance: they stay on your phone. Give your family a link to your journey."
+
+msgid "Открыть карту"
+msgstr "Open the map"

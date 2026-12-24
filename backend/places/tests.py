@@ -15,7 +15,7 @@ from django.utils.html import escape
 from PIL import Image
 
 from kuhiston import routing
-from kuhiston.testing import make_place
+from kuhiston.testing import LanguageTestCase, make_place
 from users.models import User
 
 from .management.commands import seed_photos
@@ -329,3 +329,14 @@ class CountryTests(TestCase):
         self.assertNotContains(self.client.get("/routes/"), "Хива")
         self.open_country()
         self.assertContains(self.client.get("/routes/"), "Бухара и Хива")
+
+
+class FirstTripTests(LanguageTestCase):
+    def test_trip_is_shown_only_when_all_places_exist(self):
+        make_place("Озеро Искандеркуль", 39.07, 68.37)
+        self.assertNotContains(self.client.get("/start/"), "Горные озёра за 4 дня")
+        for name in ("Древний Пенджикент", "Семь озёр (Маргузорские озёра)"):
+            make_place(name, 39.4, 67.6)
+        response = self.client.get("/start/")
+        self.assertContains(response, "Горные озёра за 4 дня")
+        self.assertNotContains(response, "Памир за 12 дней")

@@ -290,3 +290,14 @@ details.notice ul { margin: 8px 0 0; padding-left: 20px; }
 .hitch-filters { grid-template-columns: 1fr 1fr auto; margin-top: 18px; }
 .hitch-ask { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .hitch-ask input { width: 74px; min-height: 36px; padding: 4px 8px; }
+
+/* ---------- с чего начать ---------- */
+.first-hero { position: relative; display: flex; align-items: flex-end; min-height: clamp(260px, 42vw, 420px); border-radius: var(--radius); overflow: hidden; background: var(--ink); color: var(--white); }
+.first-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.first-hero > div { position: relative; width: 100%; padding: 80px 24px 22px; background: linear-gradient(transparent, rgb(26 39 64 / 0.88) 55%); }
+.first-hero h1 { margin: 0 0 6px; font-size: clamp(1.8rem, 5vw, 2.8rem); }
+.first-hero p { margin: 0; max-width: 52ch; }
+.first-steps { padding-left: 24px; max-width: 70ch; }
+.first-steps li { margin-bottom: 14px; }
+.first-steps li::marker { color: var(--ochre-text); font-weight: 700; }
+.first-steps strong { display: block; }

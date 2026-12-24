@@ -27,6 +27,7 @@ from tours.models import Tour
 from users.models import User
 
 from .collections import all_collections
+from .first_trip import first_trips
 from .forms import MAX_PHOTOS, VolunteerPlaceForm
 from .models import Country, Place, PlaceCategory, PlacePhoto, Region
 
@@ -49,6 +50,14 @@ def map_bounds():
         west=Min("longitude"), south=Min("latitude"), east=Max("longitude"), north=Max("latitude"),
     )
     return ",".join(str(value) for value in box.values()) if box["west"] is not None else ""
+
+
+def first_visit(request):
+    """С чего начать тому, кто о стране почти ничего не знает: готовые поездки и порядок действий."""
+    trips = first_trips()
+    return render(request, "first.html", {
+        "trips": trips, "photo_credits": [trip["cover"] for trip in trips if trip["cover"] and trip["cover"].source_url],
+    })
 
 
 def home(request):
