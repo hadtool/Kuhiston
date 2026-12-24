@@ -97,6 +97,17 @@ class VolunteerPlaceAddTests(TestCase):
         self.client.force_login(other)
         self.assertEqual(self.client.get(url).status_code, 404)
 
+    def test_ten_places_wait_at_most_but_the_list_stays(self):
+        self.client.login(username="test-volunteer", password="safe-pass-123")
+        with mock.patch("places.views.MAX_PENDING_PLACES", 1):
+            url = reverse("places:volunteer_place_add")
+            self.client.post(url, self.payload())
+            rejected = make_place("Отклонено", added_by=self.volunteer, moderation_status="rejected")
+            self.client.post(url, self.payload())
+            self.client.post(reverse("places:volunteer_place_edit", args=[rejected.pk]), self.payload())
+            self.assertEqual(Place.objects.filter(moderation_status="pending").count(), 1)
+            self.assertContains(self.client.get(url), "Тестовая крепость")
+
     def test_forbidden_content_is_not_published(self):
         self.client.login(username="test-volunteer", password="safe-pass-123")
         payload = self.payload()

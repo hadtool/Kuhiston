@@ -381,17 +381,16 @@ def volunteer_place_add(request, pk=None):
         return redirect("places:volunteers")
     own = request.user.added_places.exclude(moderation_status=Place.ModerationStatus.PUBLISHED)
     place = get_object_or_404(own, pk=pk) if pk else None
-    if not place and own.filter(moderation_status=Place.ModerationStatus.PENDING).count() >= MAX_PENDING_PLACES:
-        messages.warning(request, _("У вас уже 10 мест на проверке. Подождите ответа модератора."))
-        return redirect("places:volunteers")
+    others = own.filter(moderation_status=Place.ModerationStatus.PENDING).exclude(pk=pk)
+    is_full = others.count() >= MAX_PENDING_PLACES
     form = VolunteerPlaceForm(
         request.POST or None, request.FILES or None, instance=place, language=request.LANGUAGE_CODE,
     )
-    if request.method == "POST" and form.is_valid():
+    if request.method == "POST" and not is_full and form.is_valid():
         _save_submission(request, form)
         return redirect("places:volunteer_place_add")
     return render(request, "places/volunteer_place_form.html", {
-        "form": form, "place": place, "submissions": request.user.added_places.order_by("-created_at")[:20],
+        "form": form, "place": place, "is_full": is_full, "submissions": request.user.added_places.order_by("-created_at")[:20],
     })
 
 

@@ -3,7 +3,7 @@ from datetime import timedelta
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import redirect_to_login
-from django.db import IntegrityError, transaction
+from django.db import transaction
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -136,10 +136,16 @@ def cabinet(request):
     })
 
 
+def _lock_tour(agency, pk):
+    """Вместимость меняют и проверяют только под этой блокировкой: даты, размер группы, подтверждения."""
+    return get_object_or_404(agency.tours.select_for_update(of=("self",)), pk=pk)
+
+
 @login_required
+@transaction.atomic
 def tour_edit(request, pk=None):
     agency = _own_agency(request)
-    tour = get_object_or_404(agency.tours, pk=pk) if pk else None
+    tour = _lock_tour(agency, pk) if pk else None
     if not tour and agency.tours.filter(moderation_status=ModerationStatus.PENDING).count() >= MAX_PENDING_TOURS:
         messages.warning(request, _("У вас уже много туров на проверке. Дождитесь ответа."))
         return redirect("tours:cabinet")
@@ -152,18 +158,15 @@ def tour_edit(request, pk=None):
 
 
 @login_required
+@transaction.atomic
 def dates(request, pk):
     """Даты выезда тура."""
-    tour = get_object_or_404(_own_agency(request).tours, pk=pk)
+    tour = _lock_tour(_own_agency(request), pk)
     form = DepartureForm(request.POST or None, tour=tour)
     if request.method == "POST" and form.is_valid():
-        try:
-            with transaction.atomic():
-                departure = form.save()
-                # Кто уже просился на этот день, едет этим выездом.
-                tour.requests.filter(departure=None, start_date=departure.start_date).update(departure=departure)
-        except IntegrityError:  # ту же дату в эту же секунду добавили в другой вкладке
-            messages.info(request, _("Такая дата уже есть."))
+        departure = form.save()
+        # Кто уже просился на этот день, едет этим выездом.
+        tour.requests.filter(departure=None, start_date=departure.start_date).update(departure=departure)
         return redirect("tours:dates", tour.pk)
     return render(request, "tours/dates.html", {
         "tour": tour, "form": form,
@@ -173,13 +176,15 @@ def dates(request, pk):
 
 @login_required
 @require_POST
+@transaction.atomic
 def date_delete(request, pk):
-    with transaction.atomic():  # подтверждение заявки ждёт эту же блокировку
-        departure = get_object_or_404(TourDeparture.objects.select_for_update().filter(tour__agency=_own_agency(request)), pk=pk)
-        if departure.taken:
-            messages.warning(request, _("На эту дату уже едут люди. Сначала договоритесь с ними."))
-        else:
-            departure.delete()
+    agency = _own_agency(request)
+    departure = get_object_or_404(TourDeparture.objects.filter(tour__agency=agency), pk=pk)
+    _lock_tour(agency, departure.tour_id)
+    if departure.taken:
+        messages.warning(request, _("На эту дату уже едут люди. Сначала договоритесь с ними."))
+    else:
+        departure.delete()
     return redirect("tours:dates", departure.tour_id)
 
 
@@ -199,11 +204,10 @@ def request_answer(request, pk, answer):
     agency = _own_agency(request)
     with transaction.atomic():
         request_obj = get_object_or_404(TourRequest.objects.select_related("tour__agency", "tourist"), pk=pk, tour__agency=agency)
-        if answer == "confirm" and request_obj.departure_id:
-            # Блокируем выезд: два подтверждения сразу не должны продать одно место дважды.
-            locked = TourDeparture.objects.select_for_update().filter(pk=request_obj.departure_id).first()
-            free = TourDeparture.objects.with_free_seats().get(pk=locked.pk).free if locked else None
-            if locked and request_obj.people > free:
+        tour = _lock_tour(agency, request_obj.tour_id)
+        if answer == "confirm" and request_obj.start_date:
+            free = tour.free_on(request_obj.start_date)
+            if request_obj.people > free:
                 messages.warning(request, _("Свободных мест осталось %s. Заявка не подтверждена.") % free)
                 return redirect("tours:cabinet")
         status = Status.CONFIRMED if answer == "confirm" else Status.REJECTED

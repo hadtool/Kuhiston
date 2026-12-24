@@ -2811,3 +2811,9 @@ msgstr "Moderator's reply:"
 #, python-format
 msgid "Совсем рядом уже есть «%s». Если это то же место, модератор объединит их."
 msgstr "“%s” is already very close by. If it is the same place, the moderator will merge them."
+
+msgid "На этот выезд мест уже нет. Выберите другую дату."
+msgstr "There are no seats left for this departure. Choose another date."
+
+msgid "После жалобы принять этого гостя нельзя."
+msgstr "You cannot accept this guest after a report."

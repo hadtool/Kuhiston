@@ -162,9 +162,10 @@ class TourRequestForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.tour = tour
         ahead = tour.departures.filter(start_date__gte=timezone.localdate()).with_free_seats().filter(free__gt=0)
-        if ahead:
+        if ahead or self.data.get("departure"):  # последние места могли занять, пока форма была открыта
             self.fields["departure"].queryset = ahead
             self.fields["departure"].empty_label = _("Договоримся о дате")
+            self.fields["departure"].error_messages["invalid_choice"] = _("На этот выезд мест уже нет. Выберите другую дату.")
             self.fields["departure"].label_from_instance = lambda d: _("%(date)s, свободно мест: %(free)s") % {
                 "date": f"{d.start_date:%d.%m.%Y}", "free": d.free,
             }

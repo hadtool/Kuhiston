@@ -15,6 +15,8 @@ logger = logging.getLogger(__name__)
 
 
 def send_letter(address, subject, lines, request_obj):
+    if not settings.EMAIL_READY:
+        return False
     try:
         send_mail(subject, "\n".join(line for line in lines if line is not None), None, [address])
         return True

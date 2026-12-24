@@ -105,6 +105,20 @@ class TourRequestTests(TourTestCase):
         self.answer(request_obj)
         self.assertContains(self.ask(departure="", start_date=self.day, people=1), "Свободно: 0")
 
+    def test_group_limit_holds_without_a_departure(self):
+        day = self.day + timedelta(days=7)
+        for name in ("Анна", "Борис"):
+            self.ask(departure="", start_date=day, people=4, tourist_name=name)
+        for request_obj in TourRequest.objects.order_by("pk"):
+            self.answer(request_obj)
+        self.assertEqual(TourRequest.objects.filter(status="confirmed").count(), 1)
+
+    def test_chosen_departure_is_not_lost_when_seats_run_out(self):
+        self.ask(people=3)
+        self.answer(TourRequest.objects.get())
+        self.assertContains(self.ask(people=1), "мест уже нет")
+        self.assertEqual(TourRequest.objects.count(), 1)
+
     def test_new_departure_counts_people_already_going_that_day(self):
         day = self.day + timedelta(days=3)
         self.ask(departure="", start_date=day, people=4)

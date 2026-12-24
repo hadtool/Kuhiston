@@ -43,6 +43,12 @@ def _count(checkins, field):
     return {row["key"]: row["n"] for row in rows}
 
 
+def _order(row):
+    """По округлённому числу, потом по номеру: порядок не должен выдавать точное количество."""
+    pk, people = row
+    return -int(rounded(people)[:-1]), pk
+
+
 def _regions(ids):
     """Области с центром по их местам."""
     shown = Q(places__moderation_status=Place.ModerationStatus.PUBLISHED)
@@ -66,11 +72,11 @@ def build(now=None):
         "updated": now.isoformat(timespec="minutes"),
         "places": [
             {"id": pk, "names": _names(places[pk]), "point": [round(x, 3) for x in places[pk].get_coordinates()], "people": rounded(n)}
-            for pk, n in sorted(in_places.items(), key=lambda row: -row[1])
+            for pk, n in sorted(in_places.items(), key=_order)
         ],
         "regions": [
             {"names": _names(regions[pk]), "point": _center(regions[pk]), "people": rounded(n), "yesterday": regions[pk].needs_permit}
-            for pk, n in sorted(in_regions.items(), key=lambda row: -row[1])
+            for pk, n in sorted(in_regions.items(), key=_order)
         ],
     }
 

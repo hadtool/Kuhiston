@@ -144,6 +144,11 @@ class Tour(ThumbnailMixin, models.Model):
     def get_absolute_url(self):
         return reverse("tours:detail", args=[self.pk])
 
+    def free_on(self, date):
+        """Свободные места на день. Выезда ещё нет — значит, одна группа. Вызывать, заблокировав тур."""
+        departure = self.departures.filter(start_date=date).first() or TourDeparture(tour=self, start_date=date, seats=self.group_max)
+        return departure.seats - departure.taken
+
     @property
     def place_with_photo(self):
         """Своего снимка нет: покажем фото первого места тура. Требует for_cards()."""

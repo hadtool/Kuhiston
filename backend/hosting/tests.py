@@ -158,6 +158,15 @@ class RequestTests(HostingTestCase):
         self.assertNotContains(self.see(self.guest), "улица Тайная")
         self.assertNotContains(self.see(self.owner), "+992900000022")
 
+    def test_guest_of_today_cannot_be_accepted_after_a_complaint(self):
+        self.ask(arrive=timezone.localdate())
+        self.client.force_login(self.owner)
+        self.client.post(reverse("hosting:report", args=[StayRequest.objects.get().pk]), {"text": "Грубит"})
+        self.assertEqual(StayRequest.objects.get().status, "cancelled")
+        StayRequest.objects.update(status="new")
+        self.answer()
+        self.assertEqual(StayRequest.objects.get().status, "new")
+
     def test_host_can_close_the_door_to_a_guest(self):
         self.ask()
         self.client.force_login(self.owner)

@@ -148,7 +148,9 @@ def request_answer(request, pk, answer):
     Status = StayRequest.Status
     request_obj = get_object_or_404(StayRequest.objects.select_related("host__owner", "guest"), pk=pk, host__owner=request.user)
     accepted = answer == "accept"
-    if accepted and not request_obj.is_ahead:
+    if accepted and request_obj.is_closed:
+        messages.warning(request, _("После жалобы принять этого гостя нельзя."))
+    elif accepted and not request_obj.is_ahead:
         messages.warning(request, _("Эта дата уже прошла."))
     elif request_obj.change_status(Status.ACCEPTED if accepted else Status.DECLINED, allowed_from=[Status.NEW]):
         notify_guest(request_obj, accepted, url_maker(request))
@@ -201,7 +203,7 @@ def _part(request_obj):
     between = list(between.select_related("host__owner", "guest"))
     StayRequest.objects.filter(pk__in=[r.pk for r in between]).update(is_closed=True)
     # Начавшуюся встречу не отменяем: о ней ещё можно написать отзыв.
-    ahead = [r for r in between if r.can_cancel and r.arrive > timezone.localdate()]
+    ahead = [r for r in between if r.can_cancel and (r.status == Status.NEW or r.arrive > timezone.localdate())]
     return [r for r in ahead if r.change_status(Status.CANCELLED, allowed_from=[Status.NEW, Status.ACCEPTED])]
 
 
