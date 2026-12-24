@@ -2250,3 +2250,162 @@ msgstr "The agency cannot take you. Have a look at other tours."
 
 msgid "валюта страны"
 msgstr "local currency"
+
+msgid "Кто где сейчас"
+msgstr "Who is where now"
+
+msgid "Живая карта путешественников и ссылка для близких."
+msgstr "A live map of travellers and a link for your family."
+
+msgid "Спрашиваем его, только когда вы сами нажали кнопку. Чтобы построить дорогу, отправляем координаты сервису маршрутов OSRM. В базу их не записываем. Исключение: точка, которую вы сами добавили для близких."
+msgstr "We ask for it only when you press a button. To build a route we send the coordinates to the OSRM routing service. We do not store them. The exception is a point you added yourself for your family."
+
+msgid "Отметка «Я здесь» хранится неделю. На общую карту она попадает без имени, с опозданием и только вместе с отметками ещё хотя бы четырёх человек. Точные координаты видят лишь те, кому вы дали тайную ссылку."
+msgstr "An “I am here” mark is kept for a week. It gets on the public map without your name, with a delay and only together with the marks of at least four other people. Exact coordinates are seen only by those you gave the secret link to."
+
+msgid "Кто где"
+msgstr "Live map"
+
+msgid "Путь для близких"
+msgstr "Trip link for family"
+
+msgid "Где сейчас"
+msgstr "Where is"
+
+msgid "Вам доверили эту ссылку. Не пересылайте её дальше."
+msgstr "You were trusted with this link. Do not pass it on."
+
+msgid "Ссылка работает до"
+msgstr "The link works until"
+
+msgid "Время указано по Душанбе."
+msgstr "Times are in Dushanbe time."
+
+msgid "Точка с телефона"
+msgstr "Point from the phone"
+
+msgid "За последнюю неделю отметок не было."
+msgstr "No marks in the past week."
+
+msgid "Отметки ставит сам человек. В горах связи может не быть день и дольше, поэтому тишина ещё не значит беду."
+msgstr "The traveller sets these marks by hand. In the mountains there may be no signal for a day or longer, so silence does not mean trouble yet."
+
+msgid "Если вы уверены, что нужна помощь, звоните:"
+msgstr "If you are sure help is needed, call:"
+
+msgid "Живая карта: где сейчас путешественники в Таджикистане. Без имён и точных адресов."
+msgstr "Live map: where travellers are in Tajikistan right now. No names or exact addresses."
+
+msgid "Так карта будет выглядеть, когда на ней появятся люди."
+msgstr "This is how the map will look once people appear on it."
+
+msgid "Карта Таджикистана. Те же данные в списке ниже."
+msgstr "Map of Tajikistan. The same data is in the list below."
+
+msgid "Загружаем…"
+msgstr "Loading…"
+
+msgid "Популярные места прямо сейчас"
+msgstr "Popular places right now"
+
+msgid "Почему нет имён и точных чисел"
+msgstr "Why there are no names or exact numbers"
+
+msgid "Место появляется, только если там отметились хотя бы пять человек. Показываем с опозданием на час, на Памире на сутки и только областью. Места у границы не показываем никогда. Так по карте нельзя выследить одного человека."
+msgstr "A place appears only if at least five people have checked in there. We show it an hour late; in the Pamirs a day late and only by region. Places near the border are never shown. This way the map cannot be used to track one person."
+
+msgid "Я здесь"
+msgstr "I am here"
+
+msgid "Найти ближайшее"
+msgstr "Find the nearest"
+
+msgid "Добавить точку для близких"
+msgstr "Add a point for family"
+
+msgid "Ближайшее место телефон ищет сам, координаты никуда не уходят."
+msgstr "Your phone finds the nearest place itself; the coordinates go nowhere."
+
+msgid "Отметиться"
+msgstr "Check in"
+
+msgid "Тайная ссылка для семьи и друзей: они увидят ваши отметки за неделю сразу и с названием места."
+msgstr "A secret link for family and friends: they see your marks from the past week at once and with the place name."
+
+msgid "Сменить ссылку"
+msgstr "Change the link"
+
+msgid "Выключить"
+msgstr "Turn off"
+
+msgid "Создать ссылку"
+msgstr "Create a link"
+
+msgid "Ваши отметки"
+msgstr "Your marks"
+
+msgid "только близким"
+msgstr "family only"
+
+msgid "Удалить все мои отметки"
+msgstr "Delete all my marks"
+
+msgid "Через неделю отметки исчезнут сами."
+msgstr "Marks disappear by themselves after a week."
+
+msgid "Отметьтесь, и другие увидят, куда едут люди. А близким можно дать тайную ссылку на ваш путь."
+msgstr "Check in, and others will see where people go. And you can give your family a secret link to your trip."
+
+msgid "Обновлено в"
+msgstr "Updated at"
+
+msgid "вчера"
+msgstr "yesterday"
+
+msgid "Пока отметок мало. Место появится здесь, когда в нём отметятся пять человек."
+msgstr "Not many marks yet. A place will appear here once five people check in there."
+
+msgid "Не удалось загрузить карту. Проверьте связь."
+msgstr "Could not load the map. Check your connection."
+
+msgid "Ищем вас…"
+msgstr "Looking for you…"
+
+msgid "Телефон не дал местоположение. Выберите место сами."
+msgstr "Your phone did not give a location. Choose the place yourself."
+
+msgid "Рядом нет мест из каталога. Можно добавить точку для близких."
+msgstr "No catalogue places nearby. You can add a point for your family."
+
+msgid "Точка добавлена. Её увидят только те, у кого есть ваша ссылка."
+msgstr "Point added. Only people with your link will see it."
+
+msgid "Точка убрана."
+msgstr "Point removed."
+
+msgid "На сегодня отметок достаточно. Продолжите завтра."
+msgstr "That is enough marks for today. Continue tomorrow."
+
+msgid "Отметка сохранена."
+msgstr "Mark saved."
+
+msgid "Все ваши отметки удалены."
+msgstr "All your marks have been deleted."
+
+msgid "Ссылка готова. Отправьте её тем, кому доверяете."
+msgstr "The link is ready. Send it to people you trust."
+
+msgid "Ссылка больше не работает."
+msgstr "The link no longer works."
+
+msgid "Где вы"
+msgstr "Where are you"
+
+msgid "Выберите место"
+msgstr "Choose a place"
+
+msgid "Посчитать меня на общей карте, без имени"
+msgstr "Count me on the public map, without my name"
+
+msgid "Выберите место или добавьте точку с телефона."
+msgstr "Choose a place or add a point from your phone."

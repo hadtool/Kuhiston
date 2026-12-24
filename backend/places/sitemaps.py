@@ -59,7 +59,7 @@ class PageSitemap(Sitemap):
     i18n = alternates = x_default = True
 
     def items(self):
-        return ["home", "places:list", "routes:list", "trips:plan", "roads:list", "companions:list", "tours:list", "tours:agency_edit", "more", "places:volunteers", "before", "privacy", "sos", "booking:object_list", "booking:object_add"] + (["donate"] if settings.DONATE_URL else [])
+        return ["home", "places:list", "routes:list", "trips:plan", "roads:list", "companions:list", "tours:list", "live:map", "tours:agency_edit", "more", "places:volunteers", "before", "privacy", "sos", "booking:object_list", "booking:object_add"] + (["donate"] if settings.DONATE_URL else [])
 
     def location(self, name):
         return reverse(name)

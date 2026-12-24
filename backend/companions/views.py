@@ -9,6 +9,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
+from kuhiston.limits import spend
 from kuhiston.moderation import FORBIDDEN_WORDS, find_forbidden_words
 from places.models import City, Place
 from trips.service import share_query
@@ -20,13 +21,6 @@ from .models import MAX_ACTIVE, REPORTS_TO_HIDE, CompanionPost
 POSTS_SHOWN = 60
 POSTS_PER_DAY = 6
 CONTACTS_PER_DAY = 20
-
-
-def _spend(user, action, limit):
-    """Не больше limit действий в сутки. Счётчик в кэше: точность до перезапуска здесь достаточна."""
-    key = f"companions:{action}:{user.pk}:{timezone.localdate()}"
-    cache.add(key, 0, 86400)
-    return cache.incr(key) <= limit
 
 
 def _public_plan(plan, post):
@@ -61,7 +55,7 @@ def post_add(request):
         "start_city": City.objects.filter(code=asked.get("start", "")).first(), "days": asked.get("days"), "seats": 2,
     })
     if request.method == "POST" and form.is_valid():
-        if not _spend(request.user, "add", POSTS_PER_DAY):
+        if not spend(request.user, "companion-add", POSTS_PER_DAY):
             messages.warning(request, _("Сегодня вы разместили слишком много объявлений. Попробуйте завтра."))
             return redirect("companions:list")
         with transaction.atomic():
@@ -88,7 +82,7 @@ def post_add(request):
 def post_contact(request, pk):
     """Контакт — по отдельному запросу: так его труднее собрать со всей доски разом."""
     post = get_object_or_404(CompanionPost.objects.visible().select_related("author"), pk=pk)
-    if not _spend(request.user, "contact", CONTACTS_PER_DAY):
+    if not spend(request.user, "companion-contact", CONTACTS_PER_DAY):
         messages.warning(request, _("Сегодня вы открыли слишком много контактов. Попробуйте завтра."))
         return redirect("companions:list")
     return render(request, "companions/contact.html", {"post": post})

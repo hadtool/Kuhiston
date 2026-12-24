@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% load i18n static l10n localize %}
+{% block title %}{% trans "Кто где сейчас" %} — {{ brand_name }}{% endblock %}
+{% block description %}{% trans "Живая карта: где сейчас путешественники в Таджикистане. Без имён и точных адресов." %}{% endblock %}
+{% block content %}
+<h1 class="page-title">{% trans "Кто где сейчас" %}</h1>
+<p class="page-meta">{% trans "Живая карта: где сейчас путешественники в Таджикистане. Без имён и точных адресов." %}</p>
+<section id="live" data-api="{% url 'api-live' %}" data-place-url="{% url 'places:detail' 0 %}">
+  <p class="notice" id="live-example" hidden><strong>{% trans "Это выдуманный пример." %}</strong> {% trans "Так карта будет выглядеть, когда на ней появятся люди." %}</p>
+  <svg class="live-map" viewBox="0 0 632 467" role="img" aria-label="{% trans 'Карта Таджикистана. Те же данные в списке ниже.' %}">{% include "live/_outline.html" %}<g id="live-dots"></g></svg>
+  <p class="muted" id="live-status" role="status">{% trans "Загружаем…" %}</p>
+  <div class="live-lists">
+    <div id="live-places" hidden><h2 class="section-title">{% trans "Популярные места прямо сейчас" %}</h2><ul class="fav-list"></ul></div>
+    <div id="live-regions" hidden><h2 class="section-title">{% trans "По областям" %}</h2><ul class="fav-list"></ul></div>
+  </div>
+  <details><summary>{% trans "Почему нет имён и точных чисел" %}</summary>
+    <p>{% trans "Место появляется, только если там отметились хотя бы пять человек. Показываем с опозданием на час, на Памире на сутки и только областью. Места у границы не показываем никогда. Так по карте нельзя выследить одного человека." %}</p>
+  </details>
+</section>
+
+<h2 class="section-title" id="me">{% trans "Я здесь" %}</h2>
+{% if user.is_authenticated %}
+<form class="form-card" method="post" action="{% url 'live:checkin' %}" id="checkin">
+  {% csrf_token %}
+  {{ form.point }}
+  <div class="field"><label for="{{ form.place.id_for_label }}">{{ form.place.label }}</label>{{ form.place }}</div>
+  <div class="actions">
+    <button class="btn small ghost" type="button" id="live-near" hidden><svg class="icon"><use href="#i-locate"/></svg>{% trans "Найти ближайшее" %}</button>
+    <button class="btn small ghost" type="button" id="live-point" aria-pressed="false" hidden><svg class="icon"><use href="#i-near"/></svg>{% trans "Добавить точку для близких" %}</button>
+  </div>
+  <p class="muted" id="live-hint" role="status">{% trans "Ближайшее место телефон ищет сам, координаты никуда не уходят." %}</p>
+  <div class="field checkbox">{{ form.is_public }}<label for="{{ form.is_public.id_for_label }}">{{ form.is_public.label }}</label></div>
+  <button class="btn ochre" type="submit">{% trans "Отметиться" %}</button>
+</form>
+
+<h2 class="section-title" id="family">{% trans "Путь для близких" %}</h2>
+<p>{% trans "Тайная ссылка для семьи и друзей: они увидят ваши отметки за неделю сразу и с названием места." %}</p>
+{% if link %}
+<div class="form-card">
+  <div class="field"><label for="family-url">{% trans "Ссылка работает до" %} {{ link.expires_at|date:"d.m.Y" }}</label><input id="family-url" readonly value="{{ link_url }}"></div>
+  <div class="actions">
+    <button class="btn small" type="button" id="family-copy">{% trans "Скопировать" %}</button>
+    <form method="post" action="{% url 'live:link' %}">{% csrf_token %}<input type="hidden" name="action" value="create"><button class="btn small ghost" type="submit">{% trans "Сменить ссылку" %}</button></form>
+    <form method="post" action="{% url 'live:link' %}">{% csrf_token %}<input type="hidden" name="action" value="off"><button class="btn small ghost" type="submit">{% trans "Выключить" %}</button></form>
+  </div>
+</div>
+{% else %}
+<form method="post" action="{% url 'live:link' %}">{% csrf_token %}<input type="hidden" name="action" value="create"><button class="btn" type="submit">{% trans "Создать ссылку" %}</button></form>
+{% endif %}
+{% if mine %}
+<h2 class="section-title">{% trans "Ваши отметки" %}</h2>
+<ul class="fav-list">{% for c in mine %}<li><span>{% if c.place %}{{ c.place|get_name:LANGUAGE_CODE }}{% else %}{% trans "Точка с телефона" %}{% endif %}</span><span class="muted">{{ c.created_at|date:"d.m H:i" }}{% if not c.is_public %} · {% trans "только близким" %}{% endif %}</span></li>{% endfor %}</ul>
+<form method="post" action="{% url 'live:forget' %}">{% csrf_token %}<button class="btn small ghost" type="submit">{% trans "Удалить все мои отметки" %}</button></form>
+<p class="muted">{% trans "Через неделю отметки исчезнут сами." %}</p>
+{% endif %}
+{% else %}
+<p>{% trans "Отметьтесь, и другие увидят, куда едут люди. А близким можно дать тайную ссылку на ваш путь." %}</p>
+<div class="actions">
+  <a class="btn ochre" href="{% url 'users:signup' %}?next={{ request.path|urlencode }}">{% trans "Регистрация" %}</a>
+  <a class="btn ghost" href="{% url 'users:login' %}?next={{ request.path|urlencode }}">{% trans "Вход" %}</a>
+</div>
+{% endif %}
+{{ places|json_script:"live-catalog" }}{{ js_strings|json_script:"page-strings" }}
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/live.js' %}"></script>{% endblock %}

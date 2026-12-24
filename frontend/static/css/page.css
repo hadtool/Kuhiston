@@ -232,3 +232,12 @@ td form { display: inline; }
   .poster__qr svg { width: 11cm; }
   .poster ul { font-size: 1.3rem; }
 }
+
+/* ---------- кто где сейчас ---------- */
+.live-map { display: block; width: 100%; max-height: 62vh; background: var(--lake-soft); border-radius: var(--radius); }
+.live-land { fill: var(--white); stroke: var(--border); stroke-width: 1.5; stroke-linejoin: round; }
+.live-place circle { fill: var(--ochre-light); stroke: var(--ink); stroke-width: 1.5; }
+.live-region circle { fill: var(--lake-soft); stroke: var(--lake); stroke-width: 1.5; stroke-dasharray: 4 3; }
+#live-dots text { fill: var(--ink); font: 700 11px var(--font-body); text-anchor: middle; dominant-baseline: central; }
+.live-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 32px; }
+@media (max-width: 600px) { #live-dots text { font-size: 15px; } }

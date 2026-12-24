@@ -32,6 +32,7 @@
   <div id="scene-actions">
     <button type="button" id="btn-locate"><svg class="icon"><use href="#i-locate"/></svg>{% trans "Где я" %}</button>
     <button type="button" id="btn-near" aria-pressed="false"><svg class="icon"><use href="#i-near"/></svg>{% trans "Рядом" %}</button>
+    <a href="{% url 'live:map' %}"><svg class="icon"><use href="#i-live"/></svg>{% trans "Кто где" %}</a>
     <button type="button" id="btn-routes" aria-pressed="false"><svg class="icon"><use href="#i-days"/></svg>{% trans "Маршруты" %}</button>
     <button type="button" id="btn-3d" aria-pressed="false"><svg class="icon"><use href="#i-nature"/></svg>{% trans "Рельеф" %}</button>
     <button type="button" id="btn-offline" aria-pressed="false"><svg class="icon"><use href="#i-offline"/></svg>{% trans "Офлайн" %}</button>

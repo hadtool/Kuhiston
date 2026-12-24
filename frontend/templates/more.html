@@ -5,6 +5,7 @@
 <h1 class="page-title">{% trans "Всё на одной странице" %}</h1>
 <h2 class="section-title">{% trans "Путешественнику" %}</h2>
 <div class="grid tiles">
+  <a class="card" href="{% url 'live:map' %}"><h3>{% trans "Кто где сейчас" %}</h3><p>{% trans "Живая карта путешественников и ссылка для близких." %}</p></a>
   <a class="card" href="{% url 'passport' %}"><h3>{% trans "Паспорт путешественника" %}</h3><p>{% trans "Штампы, избранное и сохранённые поездки." %}</p></a>
   <a class="card" href="{% url 'tours:list' %}"><h3>{% trans "Туры" %}</h3><p>{% trans "Программы местных агентств с ценой и датами." %}</p></a>
   <a class="card" href="{% url 'booking:object_list' %}"><h3>{% trans "Бронирование" %}</h3><p>{% trans "Жильё, еда, гиды и машины." %}</p></a>

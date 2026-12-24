@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load i18n l10n localize %}
+{% block title %}{% trans "Путь для близких" %} — {{ brand_name }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<h1 class="page-title">{% trans "Где сейчас" %} {{ person.public_name }}</h1>
+<p class="page-meta">{% trans "Вам доверили эту ссылку. Не пересылайте её дальше." %} {% trans "Ссылка работает до" %} {{ expires_at|date:"d.m.Y" }}. {% trans "Время указано по Душанбе." %}</p>
+{% if checkins %}
+<ul class="fav-list">{% for c in checkins %}<li>
+  <span>{% if forloop.first %}<strong>{% endif %}{% if c.place %}<a href="{{ c.place.get_absolute_url }}">{{ c.place|get_name:LANGUAGE_CODE }}</a>{% else %}{% trans "Точка с телефона" %}{% endif %}{% if forloop.first %}</strong>{% endif %}
+  {% if c.latitude %}<br><a class="muted" href="https://www.openstreetmap.org/?mlat={{ c.latitude|unlocalize }}&amp;mlon={{ c.longitude|unlocalize }}#map=14/{{ c.latitude|unlocalize }}/{{ c.longitude|unlocalize }}" rel="noreferrer noopener" target="_blank">{{ c.latitude|unlocalize }}, {{ c.longitude|unlocalize }}</a>{% endif %}</span>
+  <span class="muted">{{ c.created_at|date:"d.m, H:i" }}</span></li>{% endfor %}</ul>
+{% else %}<p>{% trans "За последнюю неделю отметок не было." %}</p>{% endif %}
+<p class="notice">{% trans "Отметки ставит сам человек. В горах связи может не быть день и дольше, поэтому тишина ещё не значит беду." %} {% trans "Если вы уверены, что нужна помощь, звоните:" %} {% for country in countries %}<a href="tel:{{ country.emergency_phone }}">{{ country.emergency_phone }}</a> ({{ country|get_name:LANGUAGE_CODE }}){% if not forloop.last %}, {% endif %}{% endfor %}.</p>
+{% endblock %}

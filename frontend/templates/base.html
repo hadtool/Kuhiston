@@ -36,6 +36,7 @@
     <a href="{% url 'home' %}"{% if view == 'home' %} aria-current="page"{% endif %}>{% trans "Карта" %}</a>
     <a href="{% url 'places:list' %}"{% if view == 'places:list' or view == 'places:detail' %} aria-current="page"{% endif %}>{% trans "Места" %}</a>
     <a href="{% url 'trips:plan' %}"{% if view == 'trips:plan' %} aria-current="page"{% endif %}>{% trans "Собрать поездку" %}</a>
+    <a href="{% url 'live:map' %}"{% if view == 'live:map' %} aria-current="page"{% endif %}>{% trans "Кто где" %}</a>
     <a href="{% url 'tours:list' %}"{% if request.resolver_match.app_name == 'tours' %} aria-current="page"{% endif %}>{% trans "Туры" %}</a>
     <a href="{% url 'booking:object_list' %}"{% if request.resolver_match.app_name == 'booking' %} aria-current="page"{% endif %}>{% trans "Бронирование" %}</a>
     <a href="{% url 'more' %}"{% if view == 'more' or view == 'passport' %} aria-current="page"{% endif %}>{% trans "Ещё" %}</a>
@@ -81,6 +82,7 @@
 <footer class="site-footer">
   <nav aria-label="{% trans 'Ещё' %}">
     <a href="{% url 'routes:list' %}">{% trans "Готовые маршруты" %}</a>
+    <a href="{% url 'live:map' %}">{% trans "Кто где сейчас" %}</a>
     <a href="{% url 'companions:list' %}">{% trans "Попутчики" %}</a>
     <a href="{% url 'tours:list' %}">{% trans "Туры" %}</a>
     <a href="{% url 'places:volunteers' %}">{% trans "Стать волонтёром" %}</a>
