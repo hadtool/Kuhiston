@@ -42,14 +42,15 @@ def _passes(line, point):
 
 def roads_on_the_way(points, country):
     """[(участок, последний свежий отчёт или None)] на дороге через точки; None — пути не знаем."""
-    if len(points) < 2:
+    segments = _with_fresh_report(country)
+    if not segments or len(points) < 2:
         return []
     path = route_path(points)
     if path["source"] != "osrm":
         return None
     lines = [leg["coordinates"] for leg in path["legs"]]
     return [
-        (segment, report) for segment, report in _with_fresh_report(country)
+        (segment, report) for segment, report in segments
         if any(_passes(line, point) for point in segment.get_checkpoints() for line in lines)
     ]
 

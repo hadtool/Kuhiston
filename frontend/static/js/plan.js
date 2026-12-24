@@ -20,13 +20,19 @@
 
   /* Последний план остаётся на устройстве: он нужнее всего там, где нет связи. */
   const SAVED = "kuh.plan.v1";
+  const TRIP = "kuh.trip.v1"; // поездка, которую сохранили кнопкой: новые планы её не затирают
+  function readSaved(key) {
+    try {
+      return JSON.parse(localStorage.getItem(key));
+    } catch {
+      return null;
+    }
+  }
   const savedPlan = {
-    get() {
-      try {
-        return JSON.parse(localStorage.getItem(SAVED));
-      } catch {
-        return null;
-      }
+    /* Ровно тот план, который просят; иначе сохранённая кнопкой поездка; иначе последний открытый. */
+    get(query) {
+      const all = [readSaved(TRIP), readSaved(SAVED)].filter(Boolean);
+      return all.find((saved) => saved.query === query) || all[0];
     },
     put(query, data) {
       if (!data.order.length) return;
@@ -102,8 +108,9 @@
       if (id !== requestId) return;
       // Отказ сервера по делу (4xx) показываем как есть; обрыв и поломка сервера — повод достать копию.
       const broken = !error.status || error.status >= 500;
-      if (broken && savedPlan.get()) {
-        showSaved(T.saved_plan);
+      const saved = broken && savedPlan.get(params().toString());
+      if (saved) {
+        showSaved(saved, T.saved_plan);
         return;
       }
       plan = null;
@@ -117,8 +124,7 @@
     }
   }
 
-  function showSaved(note) {
-    const saved = savedPlan.get();
+  function showSaved(saved, note) {
     plan = saved.plan;
     savedNote = note;
     applyQuery(new URLSearchParams(saved.query));
@@ -130,19 +136,37 @@
   const visitsOf = (day) => day.events.filter((e) => e.kind === "visit");
 
   async function saveTrip(button) {
+    const query = params().toString();
+    const current = plan;
     button.disabled = true;
     Kuh.toast(T.saving);
     try {
-      const places = await Promise.allSettled(plan.order.map((id) => Kuh.getJson(Kuh.url(`/api/places/${id}/`))));
-      const files = places.filter((p) => p.status === "fulfilled").flatMap((p) => Kuh.placeFiles(p.value));
-      const lost = places.filter((p) => p.status === "rejected").length;
-      const missing = lost + await Kuh.saveFiles([...files, ...["/sos/", "/before/", "/plan/", "/roads/"].map(Kuh.url)]);
+      const cache = await caches.open(Kuh.SAVED_CACHE);
+      const data = current.order.map((id) => Kuh.url(`/api/places/${id}/`));
+      let missing = await Kuh.saveFiles(data);
+      const saved = (await Promise.all(data.map((path) => cache.match(path)))).filter(Boolean);
+      const files = (await Promise.all(saved.map((response) => response.json()))).flatMap(Kuh.placeFiles).filter((path) => !data.includes(path));
+      files.push(...["/sos/", "/before/", "/plan/", "/roads/"].map(Kuh.url));
+      missing += await Kuh.saveFiles(files);
+      localStorage.setItem(TRIP, JSON.stringify({ query, plan: current, files: [...data, ...files] }));
       Kuh.toast(missing ? T.missing.replace("%s", missing) : T.trip_saved);
     } catch (error) {
       Kuh.toast(error.name === "QuotaExceededError" ? T.storage_full : T.error);
     } finally {
       button.disabled = false;
+      showTripState();
     }
+  }
+
+  /* Проверяем файлы на самом деле: браузер мог удалить кэш, чтобы освободить место. */
+  async function showTripState() {
+    const button = document.getElementById("plan-save");
+    const trip = readSaved(TRIP);
+    if (!button || trip?.query !== params().toString()) return;
+    const cache = await caches.open(Kuh.SAVED_CACHE);
+    const found = await Promise.all(trip.files.map((path) => cache.match(path)));
+    const missing = found.filter((response) => !response).length;
+    button.lastChild.textContent = missing ? T.trip_retry.replace("%s", missing) : T.trip_ready;
   }
 
   /* Сервер кладёт в GPX линию дороги; без связи отдаём хотя бы точки — навигатор проложит путь сам. */
@@ -325,6 +349,7 @@
       event.preventDefault();
       localGpx();
     });
+    showTripState();
     renderMap();
   }
 
@@ -450,6 +475,6 @@
   if (query.size > 0 || (!navigator.onLine && savedPlan.get())) load();
   else if (savedPlan.get()) {
     result.firstElementChild.insertAdjacentHTML("beforeend", `<p><button class="btn ghost" type="button" id="open-saved">${esc(T.open_saved)}</button></p>`);
-    document.getElementById("open-saved").addEventListener("click", () => showSaved(T.saved_opened));
+    document.getElementById("open-saved").addEventListener("click", () => showSaved(savedPlan.get(), T.saved_opened));
   }
 })();

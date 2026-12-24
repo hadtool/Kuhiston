@@ -1624,3 +1624,11 @@ msgstr "You have already confirmed another request for these dates"
 
 msgid "Добавить в календарь"
 msgstr "Add to calendar"
+
+#, python-format
+msgid "Докачать файлов: %s"
+msgstr "Files left to download: %s"
+
+#, python-format
+msgid "Не удалось проверить ваш путь. В стране есть участок «%(road)s»: %(status)s (отчёт от %(date)s). Узнайте, не едете ли вы через него."
+msgstr "We could not check your route. There is a problem section in the country, “%(road)s”: %(status)s (report of %(date)s). Find out whether you will drive through it."

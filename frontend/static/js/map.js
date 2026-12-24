@@ -488,8 +488,13 @@
     const bundle = savedRegions().find((b) => b.region.code === code);
     localStorage.removeItem(OFFLINE + code);
     if (!bundle || !("caches" in window)) return;
+    let trip = null;
+    try {
+      trip = JSON.parse(localStorage.getItem("kuh.trip.v1")); // её пишет plan.js
+    } catch { /* повреждённая запись */ }
+    const needed = new Set(trip?.files); // общие с сохранённой поездкой файлы не трогаем
     const cache = await caches.open(Kuh.SAVED_CACHE);
-    await Promise.all(bundle.places.flatMap(Kuh.placeFiles).map((path) => cache.delete(path)));
+    await Promise.all(bundle.places.flatMap(Kuh.placeFiles).filter((path) => !needed.has(path)).map((path) => cache.delete(path)));
   }
 
   async function openOffline() {

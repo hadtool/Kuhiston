@@ -134,7 +134,7 @@ class PlanApiTests(TestCase):
             self.assertEqual([(r["name"], r["status"]) for r in roads], [("Калаи-Хумб — Рушан — Хорог", "closed")])
             RoadReport.objects.filter(segment=on_the_way).update(is_hidden=True)
             road = self.plan(days=10, fixed=self.high.pk)["roads"][0]
-            self.assertEqual((road["label"], road["bad"]), ("Нет свежих отчётов", False))
+            self.assertEqual((road["label"], road["status"]), ("Нет свежих отчётов", None))
             RoadReport.objects.update(is_hidden=False)
         cache.clear()
         self.assertEqual(len(texts()), 2)  # сервис дорог молчит: лучше предупредить обо всех

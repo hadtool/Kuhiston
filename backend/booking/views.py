@@ -106,8 +106,12 @@ def my_requests(request):
     """Заявки, которые отправил сам турист."""
     requests = request.user.booking_requests.select_related("booking_object__category", "booking_object__region", "review")
     requests = list(requests)
+    found = {}
     for request_obj in [r for r in requests if r.needs_alternatives][:MAX_WITH_ALTERNATIVES]:
-        request_obj.alternatives = request_obj.booking_object.alternatives()
+        obj = request_obj.booking_object
+        if obj.pk not in found:
+            found[obj.pk] = obj.alternatives()
+        request_obj.alternatives = found[obj.pk]
     return render(request, "booking/my_requests.html", {"requests": requests})
 
 

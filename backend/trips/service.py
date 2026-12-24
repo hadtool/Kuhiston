@@ -138,30 +138,36 @@ def _score(place):
 
 
 def _roads(params, places, language):
-    """Дороги на пути поездки: состояние, дата, комментарий. «Нет отчётов» не значит «дорога открыта»."""
+    """(дороги на пути, предупреждения). «Нет отчётов» не значит «дорога открыта»."""
     points = [params.start, *(p.get_coordinates() for p in places)]
     if params.return_to_start:
         points.append(params.start)
     known = roads_on_the_way(points, params.country)
-    rows = bad_segments(params.country) if known is None else known  # пути не знаем — предупредим обо всех плохих
+    if known is None:
+        # Пути не знаем: в список «на пути» ничего не пишем, но о плохих участках страны предупреждаем.
+        return [], [{"code": "road", "text": _(
+            "Не удалось проверить ваш путь. В стране есть участок «%(road)s»: %(status)s (отчёт от %(date)s). Узнайте, не едете ли вы через него."
+        ) % _road_facts(segment, report, language)} for segment, report in bad_segments(params.country)]
+    warnings = [{"code": "road", "text": (
+        _("По пути участок «%(road)s». Отчёт от %(date)s: %(status)s.") % _road_facts(segment, report, language) + " " + report.comment
+    ).strip()} for segment, report in known if is_bad(report)]
     return [{
         "name": segment.get_name(language),
         "status": report.status if report else None,
         "label": str(report.get_status_display()) if report else _("Нет свежих отчётов"),
         "date": f"{report.travelled_on:%d.%m.%Y}" if report else None,
-        "comment": report.comment if report else "",
-        "bad": is_bad(report),
-    } for segment, report in rows]
+    } for segment, report in known], warnings
 
 
-def _road_warnings(roads):
-    return [{"code": "road", "text": (_("По пути участок «%(road)s». Отчёт от %(date)s: %(status)s.") % {
-        "road": road["name"], "date": road["date"], "status": road["label"].lower(),
-    } + " " + road["comment"]).strip()} for road in roads if road["bad"]]
+def _road_facts(segment, report, language):
+    return {
+        "road": segment.get_name(language), "date": f"{report.travelled_on:%d.%m.%Y}",
+        "status": str(report.get_status_display()).lower(),
+    }
 
 
-def _warnings(params, places, days, roads):
-    warnings = _road_warnings(roads)
+def _warnings(params, places, days):
+    warnings = []
     if any(p.region.needs_permit for p in places):
         warnings.append({"code": "permit", "text": _(
             "Маршрут проходит по ГБАО (Памир): иностранцам нужен пропуск. Его оформляют вместе с "
@@ -326,7 +332,7 @@ def make_plan(params, language):
         })
 
     chosen = [places[node - 1] for node in order]
-    roads = _roads(params, chosen, language)
+    roads, road_warnings = _roads(params, chosen, language)
     elevations = [p.elevation_m for p in chosen if p.elevation_m is not None]
     fees = [p.entrance_fee for p in chosen if p.entrance_fee]
     return {
@@ -337,7 +343,7 @@ def make_plan(params, language):
         "days_requested": params.days,
         "order": [p.pk for p in chosen],
         "skipped": [{"id": p.pk, "name": p.get_name(language)} for p in places if p.pk in skipped],
-        "warnings": _warnings(params, chosen, days, roads),
+        "warnings": road_warnings + _warnings(params, chosen, days),
         "roads": roads,
         "source": source,
         "helpers": _helpers(chosen, language),
