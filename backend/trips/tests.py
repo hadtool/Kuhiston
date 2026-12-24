@@ -1,12 +1,16 @@
 import xml.etree.ElementTree as ET
+from datetime import timedelta
 from unittest import mock
 
 from django.core.cache import cache
 from django.test import SimpleTestCase, TestCase
+from django.utils import timezone
 
 from booking.models import BookingCategory, BookingObject
 from kuhiston import routing
 from kuhiston.testing import make_place
+from roads.models import RoadReport, RoadSegment
+from users.models import User
 
 from .planner import Candidate, build_schedule, improve_order, path_minutes, plan_order
 from .service import _altitude_warning
@@ -94,6 +98,41 @@ class PlanApiTests(TestCase):
         plan = self.plan(days=10, must=self.high.pk)
         codes = {w["code"] for w in plan["warnings"]}
         self.assertLessEqual({"permit", "long_drive", "altitude"}, codes)
+
+    def test_warns_about_a_closed_road_only_when_the_trip_uses_it(self):
+        """Маршрут на Памир идёт через Калаи-Хумб; дорога на Худжанд ему не мешает."""
+        def drawn(url):
+            # Вместо OSRM — прямые линии через те же точки, но «настоящим» ответом.
+            if "/route/" not in url:
+                return {"code": "NoTable"}
+            points = [[float(n) for n in p.split(",")] for p in url.split("/driving/")[1].split("?")[0].split(";")]
+            legs = [{"distance": 1000, "duration": 60, "steps": [{"geometry": {"coordinates": [a, b]}}]}
+                    for a, b in zip(points, points[1:])]
+            return {"code": "Ok", "routes": [{"legs": legs}]}
+
+        on_the_way = RoadSegment.objects.get(name_ru="Калаи-Хумб — Рушан — Хорог")
+        on_the_way.checkpoints = "37.9748,71.1732"  # середина прямой между городами
+        on_the_way.save()
+        elsewhere = RoadSegment.objects.get(name_ru="Душанбе — Айни — Худжанд")
+        driver = User.objects.create_user("driver", password="x")
+        today = timezone.localdate()
+        reports = [RoadReport.objects.create(segment=s, author=driver, status="closed", travelled_on=today,
+                                             comment="Сошёл сель") for s in (on_the_way, elsewhere)]
+        texts = lambda: [w["text"] for w in self.plan(days=10, fixed=self.high.pk)["warnings"] if w["code"] == "road"]  # noqa: E731
+        with mock.patch.object(routing, "_get_json", side_effect=drawn):
+            cache.clear()
+            self.assertEqual(len(texts()), 1)
+            self.assertIn("Рушан", texts()[0])
+            self.assertIn("Сошёл сель", texts()[0])
+        cache.clear()
+        self.assertEqual(len(texts()), 2)  # сервис дорог молчит: лучше предупредить обо всех
+        reports[0].travelled_on = today - timedelta(days=30)
+        reports[0].save()
+        RoadReport.objects.create(segment=elsewhere, author=self.driver_two(), status="open", travelled_on=today)
+        self.assertEqual(texts(), [])  # один отчёт устарел, другой сменился на «открыто»
+
+    def driver_two(self):
+        return User.objects.create_user("driver-two", password="x")
 
     def test_altitude_warning_covers_nights_on_the_road(self):
         """Ночёвка в пути сразу за Мургабом — это всё ещё больше 3000 метров."""

@@ -1241,3 +1241,10 @@ msgstr "Build my trip"
 
 msgid "Здесь появится план по дням: дорога, места, ночёвки и профиль высот."
 msgstr "Your day-by-day plan will appear here: driving, places, overnight stops and an elevation profile."
+
+#, python-format
+msgid "По пути участок «%(road)s». Отчёт от %(date)s: %(status)s."
+msgstr "Your route uses the road %(road)s. Report of %(date)s: %(status)s."
+
+msgid "Не удалось прочитать координаты."
+msgstr "Could not read the coordinates."

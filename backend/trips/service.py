@@ -11,6 +11,7 @@ from kuhiston.geo import haversine_km, parse_pair
 from kuhiston.routing import travel_matrix
 from kuhiston.seasons import is_good_month
 from places.models import City, Country, Place
+from roads.service import problems_on_the_way
 
 from .planner import DAY_MINUTES, Candidate, build_schedule, plan_order
 
@@ -131,8 +132,23 @@ def _score(place):
     return 10 + place.visit_minutes / 12 + (smoothed - 3.5) * 4
 
 
-def _warnings(params, places, days):
+def _road_warnings(params, places, language):
+    points = [params.start, *(p.get_coordinates() for p in places)]
+    if params.return_to_start:
+        points.append(params.start)
     warnings = []
+    for segment, report in problems_on_the_way(points, params.country):
+        text = _("По пути участок «%(road)s». Отчёт от %(date)s: %(status)s.") % {
+            "road": segment.get_name(language),
+            "date": f"{report.travelled_on:%d.%m.%Y}",
+            "status": report.get_status_display().lower(),
+        }
+        warnings.append({"code": "road", "text": f"{text} {report.comment}".strip()})
+    return warnings
+
+
+def _warnings(params, places, days, language):
+    warnings = _road_warnings(params, places, language)
     if any(p.region.needs_permit for p in places):
         warnings.append({"code": "permit", "text": _(
             "Маршрут проходит по ГБАО (Памир): иностранцам нужен пропуск. Его оформляют вместе с "
@@ -267,7 +283,7 @@ def make_plan(params, language):
         "days_requested": params.days,
         "order": [p.pk for p in chosen],
         "skipped": [{"id": p.pk, "name": p.get_name(language)} for p in places if p.pk in skipped],
-        "warnings": _warnings(params, chosen, days),
+        "warnings": _warnings(params, chosen, days, language),
         "source": source,
         "totals": {
             "places": len(chosen),
