@@ -5,6 +5,7 @@ from django.db.models import Q
 from django.utils import timezone
 
 from places.models import Place
+from users.models import User
 
 from .models import BookingObject, BookingRequest, GuestReview
 from .notify import notify_owner, notify_tourist
@@ -15,17 +16,22 @@ NOBODY = "—"
 def delete_account(user, make_url):
     Status = BookingRequest.Status
     with transaction.atomic():
+        # Порядок блокировок тот же, что при создании заявки: человек, объявления, заявки.
+        user = User.objects.select_for_update().get(pk=user.pk)
         # Блокируем объявления и заявки: ответ владельца или новая заявка не должны проскочить посередине.
         own_objects = list(BookingObject.objects.select_for_update().filter(owner=user).values_list("pk", flat=True))
         # Заявку с отзывом не трогаем: поездка состоялась, и отзыв должен остаться.
         ahead = Q(check_in=None) | Q(check_in__gte=timezone.localdate())
         open_requests = BookingRequest.objects.select_for_update(of=("self",)).filter(
             ahead, status__in=[Status.NEW, Status.CONFIRMED],
-        ).exclude(pk__in=GuestReview.objects.values("request")).select_related("booking_object")
-        cancelled = [r for r in open_requests.filter(tourist=user) if r.change_status(Status.CANCELLED, allowed_from=[r.status])]
+        ).select_related("booking_object")
+        sent = list(open_requests.filter(tourist=user))
+        received = list(open_requests.filter(booking_object__in=own_objects).exclude(tourist=user))
+        # Отзывы смотрим отдельным запросом уже после блокировки: иначе не увидели бы только что написанный.
+        reviewed = set(GuestReview.objects.filter(request__in=sent + received).values_list("request_id", flat=True))
+        cancelled = [r for r in sent if r.pk not in reviewed and r.change_status(Status.CANCELLED, allowed_from=[r.status])]
         rejected = [
-            r for r in open_requests.filter(booking_object__in=own_objects).exclude(tourist=user)
-            if r.change_status(Status.REJECTED, allowed_from=[r.status])
+            r for r in received if r.pk not in reviewed and r.change_status(Status.REJECTED, allowed_from=[r.status])
         ]
         for request_obj in cancelled:  # письмо уйдёт уже без личных данных
             request_obj.tourist_name, request_obj.tourist_contact, request_obj.notes = NOBODY, NOBODY, ""
