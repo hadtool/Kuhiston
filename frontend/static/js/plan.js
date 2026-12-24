@@ -312,7 +312,7 @@
           <div class="day__head"><h2>${esc(T.day)} ${day.day}</h2>${day.drive_min ? `<span>${duration(day.drive_min)} · ${number.format(Math.round(day.drive_km))} ${T.km}</span>` : ""}</div>
           <ol class="timeline">${day.events.map((event) => eventHtml(event, event.kind === "visit" ? ++counter : 0)).join("")}</ol>
           ${nightHtml(day)}
-          ${visitsOf(day).length ? `<p class="t-tools"><button class="btn small ghost" type="button" data-driver="${day.day}">${esc(T.driver)}<span class="visually-hidden">: ${esc(T.day)} ${day.day}</span></button></p>` : ""}
+          ${visitsOf(day).length ? `<p class="t-driver"><button class="btn small ghost" type="button" data-driver="${day.day}">${esc(T.driver)}<span class="visually-hidden">: ${esc(T.day)} ${day.day}</span></button></p>` : ""}
         </section>`).join("")}
       ${roadsHtml()}
       ${helpersHtml()}`;

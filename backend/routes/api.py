@@ -1,6 +1,7 @@
+from django.db.models import Count, OuterRef, Subquery
 from rest_framework import generics
 
-from .models import Route
+from .models import Route, RouteStop
 from .serializers import RouteDetailSerializer, RouteListSerializer
 
 
@@ -15,7 +16,9 @@ class RouteListView(generics.ListAPIView):
         return ctx
 
     def get_queryset(self):
-        qs = Route.objects.published().select_related("region")
+        qs = Route.objects.published().select_related("region").annotate(open_count=Subquery(
+            RouteStop.objects.open().filter(route=OuterRef("pk")).order_by().values("route").annotate(n=Count("pk")).values("n"),
+        ))
         region = self.request.query_params.get("region")
         if region:
             qs = qs.filter(region__code=region)

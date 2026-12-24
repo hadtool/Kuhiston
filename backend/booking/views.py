@@ -4,6 +4,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import redirect_to_login
 from django.db import transaction
+from django.db.models import Q
 from django.http import QueryDict
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -16,6 +17,7 @@ from places.models import Place, Region
 from trips.service import share_query
 from users.models import User
 
+from .calendar import booking_calendar
 from .forms import BookingObjectForm, BookingRequestForm, GuestReviewForm
 from .models import BookingCategory, BookingObject, BookingRequest, GuestReview
 from .notify import notify_owner, notify_tourist
@@ -199,7 +201,31 @@ def my_panel(request):
     """Личный кабинет владельца места: объекты и заявки на них."""
     objects = BookingObject.objects.filter(owner=request.user).select_related("category", "region__country")
     requests = BookingRequest.objects.filter(booking_object__owner=request.user).select_related("booking_object")
+    requests = list(requests)
+    confirmed = [r for r in requests if r.status == BookingRequest.Status.CONFIRMED]
+    for req_obj in requests:
+        # Только предупреждаем: в гостевом доме может быть несколько комнат.
+        req_obj.is_busy = req_obj.status == BookingRequest.Status.NEW and any(
+            req_obj.booking_object_id == other.booking_object_id and req_obj.overlaps(other) for other in confirmed
+        )
     return render(request, "booking/my_panel.html", {"my_objects": objects, "requests": requests})
+
+
+@login_required
+def request_calendar(request, pk):
+    """Подтверждённая поездка в календарь — гостю или владельцу."""
+    req_obj = get_object_or_404(
+        BookingRequest.objects.select_related("booking_object").filter(
+            Q(tourist=request.user) | Q(booking_object__owner=request.user),
+            status=BookingRequest.Status.CONFIRMED, check_in__isnull=False,
+        ), pk=pk,
+    )
+    name = req_obj.booking_object.get_name(get_language())
+    if req_obj.booking_object.owner_id == request.user.pk:
+        title, contact = f"{req_obj.tourist_name} — {name}", req_obj.tourist_contact
+    else:
+        title, contact = name, req_obj.booking_object.phone
+    return booking_calendar(req_obj, title=title, description="\n".join(filter(None, [contact, req_obj.notes])))
 
 
 @login_required

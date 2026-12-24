@@ -148,6 +148,41 @@ class BookingTests(BookingTestCase):
         for name in ("Второй дом того же", "Слишком далеко", "Скрытый"):
             self.assertNotContains(page(), name)
 
+    def test_owner_is_warned_about_overlapping_dates(self):
+        day = timezone.localdate() + timedelta(days=10)
+        stay = lambda start, end, **extra: BookingRequest.objects.create(  # noqa: E731
+            booking_object=self.object, tourist=self.tourist, tourist_name="Гость", tourist_contact="@guest",
+            check_in=day + timedelta(days=start), check_out=end and day + timedelta(days=end), **extra,
+        )
+        stay(0, 3, status="confirmed")
+        self.client.force_login(self.owner)
+        warning = "уже подтвердили другую"
+        next_guest = stay(3, 5)
+        self.assertNotContains(self.client.get(reverse("booking:my_panel")), warning)  # заезд в день выезда
+        next_guest.delete()
+        stay(2, None)
+        self.assertContains(self.client.get(reverse("booking:my_panel")), warning, count=1)
+
+    def test_calendar_file_is_only_for_the_two_sides(self):
+        day = timezone.localdate() + timedelta(days=10)
+        request = BookingRequest.objects.create(
+            booking_object=self.object, tourist=self.tourist, tourist_name="Анна; X", tourist_contact="@anna_t",
+            check_in=day, notes="Очень длинный комментарий, " * 10 + "\nEND:VEVENT",
+        )
+        url = reverse("booking:request_calendar", args=[request.pk])
+        self.client.force_login(self.owner)
+        self.assertEqual(self.client.get(url).status_code, 404)  # ещё не подтверждена
+        request.change_status("confirmed", allowed_from=["new"])
+        text = self.client.get(url).content.decode()
+        self.assertIn(f"DTSTART;VALUE=DATE:{day:%Y%m%d}\r\nDTEND;VALUE=DATE:{day + timedelta(days=1):%Y%m%d}", text)
+        self.assertIn("SUMMARY:Анна\\; X", text)
+        self.assertEqual(text.split("\r\n").count("END:VEVENT"), 1)
+        self.assertLessEqual(max(len(line.encode()) for line in text.split("\r\n")), 75)
+        self.client.force_login(self.tourist)
+        self.assertNotContains(self.client.get(url), "anna_t")
+        self.client.force_login(User.objects.create_user("stranger", password="x"))
+        self.assertEqual(self.client.get(url).status_code, 404)
+
     def test_late_answer_does_not_overwrite_a_cancellation(self):
         request = self.request()
         stale = BookingRequest.objects.get(pk=request.pk)  # владелец открыл страницу до отмены

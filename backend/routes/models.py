@@ -66,7 +66,8 @@ class Route(models.Model):
 
     @property
     def stops_count(self):
-        return self.stops.open().count()
+        annotated = getattr(self, "open_count", None)  # список маршрутов считает остановки одним запросом
+        return self.stops.open().count() if annotated is None else annotated
 
     @property
     def total_km(self):

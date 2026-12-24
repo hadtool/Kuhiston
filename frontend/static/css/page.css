@@ -184,7 +184,7 @@ td form { display: inline; }
 .driver-card li small { display: block; font-size: 0.95rem; color: var(--muted); }
 
 @media print {
-  #site-header, .tabbar, .site-footer, .actions, .plan-form, .plan-tools, .t-tools, .plan-map { display: none; }
+  #site-header, .tabbar, .site-footer, .actions, .plan-form, .plan-tools, .t-tools, .t-driver, .plan-map { display: none; }
   .plan-layout { display: block; }
 }
 

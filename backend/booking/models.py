@@ -287,6 +287,16 @@ class BookingRequest(models.Model):
         return bool(changed)
 
     @property
+    def stay(self):
+        """(первый день, день после последнего) или None. День выезда свободен для следующего гостя."""
+        if not self.check_in:
+            return None
+        return self.check_in, max(self.check_out or self.check_in, self.check_in + timedelta(days=1))
+
+    def overlaps(self, other):
+        return bool(self.stay and other.stay and self.stay[0] < other.stay[1] and other.stay[0] < self.stay[1])
+
+    @property
     def can_review(self):
         """Поездка уже началась: до этого гостю нечего рассказать. Себе отзыв не пишут."""
         started = self.check_in or (self.answered_at and timezone.localdate(self.answered_at) + timedelta(days=1))

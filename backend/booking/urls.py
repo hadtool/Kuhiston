@@ -14,6 +14,7 @@ urlpatterns = [
     path("mine/<int:pk>/cancel/", views.cancel_request, name="cancel_request"),
     path("mine/<int:pk>/remind/", views.remind_owner, name="remind_owner"),
     path("mine/<int:pk>/review/", views.review_add, name="review_add"),
+    path("request/<int:pk>/calendar.ics", views.request_calendar, name="request_calendar"),
     path("my/", views.my_panel, name="my_panel"),
     path("my/<int:pk>/<str:status>/", views.set_status, name="set_status"),
 ]

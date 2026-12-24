@@ -1618,3 +1618,9 @@ msgstr "Finish download"
 
 msgid "Сохранено в телефоне"
 msgstr "Saved on your phone"
+
+msgid "На эти даты вы уже подтвердили другую заявку"
+msgstr "You have already confirmed another request for these dates"
+
+msgid "Добавить в календарь"
+msgstr "Add to calendar"

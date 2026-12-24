@@ -12,6 +12,7 @@
   <h3><a href="{% url 'booking:object_detail' r.booking_object_id %}">{{ r.booking_object|get_name:LANGUAGE_CODE }}</a></h3>
   <p>{% if r.check_in %}{{ r.check_in|date:"d.m.Y" }}{% if r.check_out %} – {{ r.check_out|date:"d.m.Y" }}{% endif %}{% else %}{% trans "Даты не указаны" %}{% endif %}</p>
   {% if r.status == "confirmed" and r.booking_object.phone %}<p><a href="tel:{{ r.booking_object.phone }}">{{ r.booking_object.phone }}</a></p>{% endif %}
+  {% if r.status == "confirmed" and r.check_in %}<p><a href="{% url 'booking:request_calendar' r.pk %}" download>{% trans "Добавить в календарь" %}</a></p>{% endif %}
   {% if r.can_review %}<p><a class="btn small ochre" href="{% url 'booking:review_add' r.pk %}">{% trans "Оставить отзыв" %}</a></p>{% elif r.review %}<p class="stars" aria-label="{{ r.review.rating }}/5" role="img">{{ r.review.get_rating_display }}</p>{% endif %}
   {% if r.can_remind %}
   <p class="muted">{% trans "Владелец молчит больше суток." %}</p>
