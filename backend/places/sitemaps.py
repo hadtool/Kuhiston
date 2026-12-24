@@ -4,7 +4,7 @@ from django.urls import reverse
 from booking.models import BookingObject
 from routes.models import Route
 
-from .models import Place
+from .models import Place, Region
 
 
 class PlaceSitemap(Sitemap):
@@ -16,6 +16,13 @@ class PlaceSitemap(Sitemap):
 
     def lastmod(self, place):
         return place.updated_at
+
+
+class RegionSitemap(Sitemap):
+    i18n = alternates = x_default = True
+
+    def items(self):
+        return Region.objects.with_places()
 
 
 class RouteSitemap(Sitemap):
@@ -48,4 +55,4 @@ class PageSitemap(Sitemap):
         return reverse(name)
 
 
-SITEMAPS = {"places": PlaceSitemap, "routes": RouteSitemap, "booking": BookingSitemap, "pages": PageSitemap}
+SITEMAPS = {"places": PlaceSitemap, "regions": RegionSitemap, "routes": RouteSitemap, "booking": BookingSitemap, "pages": PageSitemap}

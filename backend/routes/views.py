@@ -10,7 +10,7 @@ from places.models import Place
 from .models import Route, RouteStop
 
 
-def _published():
+def published_routes():
     visible = Q(stops__place__moderation_status=Place.ModerationStatus.PUBLISHED)
     stops = RouteStop.objects.filter(
         place__moderation_status=Place.ModerationStatus.PUBLISHED,
@@ -24,11 +24,11 @@ def _published():
 
 
 def route_list(request):
-    return render(request, "routes/list.html", {"routes": _published()})
+    return render(request, "routes/list.html", {"routes": published_routes()})
 
 
 def route_detail(request, pk):
-    route = get_object_or_404(_published(), pk=pk)
+    route = get_object_or_404(published_routes(), pk=pk)
     stops = route.open_stops
     language = request.LANGUAGE_CODE
     first = stops[0].place

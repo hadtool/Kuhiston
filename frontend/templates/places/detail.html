@@ -18,7 +18,7 @@
   {% if good_now %}<span class="badge season">{% trans "Сейчас сезон" %}</span>{% endif %}
   {% if place.is_promoted %}<span class="badge promoted">★ {% trans "Продвинутое" %}</span>{% endif %}
   <h1 class="page-title">{{ name }}</h1>
-  <span class="muted">{{ place.region|get_name:LANGUAGE_CODE }}{% if place.average_rating %} · <span class="stars">★</span> {{ place.average_rating|floatformat:1 }} ({{ place.reviews_count }}){% endif %}</span>
+  <span class="muted">{% if place.region.code %}<a href="{{ place.region.get_absolute_url }}">{{ place.region|get_name:LANGUAGE_CODE }}</a>{% else %}{{ place.region|get_name:LANGUAGE_CODE }}{% endif %}{% if place.average_rating %} · <span class="stars">★</span> {{ place.average_rating|floatformat:1 }} ({{ place.reviews_count }}){% endif %}</span>
 </div>
 
 <div class="actions">

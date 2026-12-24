@@ -45,4 +45,8 @@
   <a class="btn ghost" href="{% url 'places:list' %}">{% trans "Показать все места" %}</a>
 </div>
 {% endif %}
+{% if all_regions %}
+<h2 class="section-title">{% trans "По областям" %}</h2>
+<nav class="actions" aria-label="{% trans 'По областям' %}">{% for r in all_regions %}<a class="btn small ghost" href="{{ r.get_absolute_url }}">{{ r|get_name:LANGUAGE_CODE }}</a>{% endfor %}</nav>
+{% endif %}
 {% endblock %}

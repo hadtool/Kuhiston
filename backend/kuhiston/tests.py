@@ -9,6 +9,7 @@ from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 from django.utils import translation
 
+from places.models import Country
 from routes.models import Route, RouteStop
 
 from . import routing, weather
@@ -268,6 +269,32 @@ class RoutePageTests(LanguageTestCase):
     def test_unpublished_route_is_hidden(self):
         Route.objects.update(moderation_status="pending")
         self.assertEqual(self.client.get(f"/routes/{self.route.pk}/").status_code, 404)
+
+
+class RegionPageTests(LanguageTestCase):
+    def test_region_collects_places_routes_and_neighbours(self):
+        place = make_place("Озеро", region="gbao")
+        make_place("Черновик", region="gbao", moderation_status="pending")
+        make_place("Крепость", region="sugd")
+        route = Route.objects.create(name_ru="Памир", name_en="Pamir", name_tg="Помир", duration_days=2, moderation_status="published")
+        RouteStop.objects.create(route=route, place=place, day=1)
+        page = self.client.get("/en/regions/gbao/")
+        self.assertContains(page, "Озеро en")
+        self.assertContains(page, "/en/regions/sugd/")
+        self.assertContains(page, f"/en/routes/{route.pk}/")
+        self.assertContains(page, "separate permit")
+        self.assertContains(page, f"must={place.pk}&amp;start=")
+        self.assertNotContains(page, "Черновик")
+        self.assertNotContains(page, "Крепость")
+        self.assertContains(self.client.get("/sitemap.xml"), "/tg/regions/gbao/")
+
+    def test_region_without_open_places_is_hidden(self):
+        make_place(region="gbao", moderation_status="pending")
+        make_place(region="sugd")
+        status = lambda code: self.client.get(f"/regions/{code}/").status_code  # noqa: E731
+        self.assertEqual([status(code) for code in ("sugd", "gbao", "nothing")], [200, 404, 404])
+        Country.objects.update(is_active=False)
+        self.assertEqual(status("sugd"), 404)
 
 
 class ErrorPageTests(LanguageTestCase):

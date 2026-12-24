@@ -78,6 +78,12 @@ class City(models.Model):
         return self.name_ru
 
 
+class RegionQuerySet(models.QuerySet):
+    def with_places(self):
+        """Области открытых стран, в которых уже есть что посмотреть."""
+        return self.filter(places__in=Place.objects.published()).exclude(code="").distinct()
+
+
 class Region(models.Model):
     """Область страны.
 
@@ -94,6 +100,8 @@ class Region(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    objects = RegionQuerySet.as_manager()
+
     class Meta:
         ordering = ["country__position", "position", "name_ru"]
         verbose_name = "регион"
@@ -101,6 +109,9 @@ class Region(models.Model):
 
     def get_name(self, lang):
         return getattr(self, f"name_{lang}", self.name_ru)
+
+    def get_absolute_url(self):
+        return reverse("places:region", args=[self.code])
 
     def __str__(self):
         return self.name_ru

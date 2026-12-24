@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n localize covers %}
+{% load i18n %}
 {% block title %}{% trans "Готовые маршруты по дням" %} — {{ brand_name }}{% endblock %}
 {% block description %}{% trans "Проверенные маршруты по дням: места, высота, пропуска. Любой можно изменить под себя и скачать в навигатор." %}{% endblock %}
 {% block content %}
@@ -7,14 +7,7 @@
 <p class="page-meta">{% trans "Проверенные маршруты по дням: места, высота, пропуска. Любой можно изменить под себя и скачать в навигатор." %}</p>
 <div class="grid">
 {% for route in routes %}
-  <a class="card place-tile" href="{{ route.get_absolute_url }}">
-    <div class="place-tile__media">{% with place=route.open_stops.0.place %}{% if place.photos.all.0 %}<img src="{{ place.photos.all.0.image.url }}" alt="" loading="lazy">{% else %}{% place_cover place %}{% endif %}{% endwith %}</div>
-    <div class="place-tile__body">
-      <h3>{{ route|get_name:LANGUAGE_CODE }}</h3>
-      <p>{{ route|get_description:LANGUAGE_CODE|truncatechars:130 }}</p>
-      <div class="place-tile__facts"><span>{% trans "Дней" %}: {{ route.duration_days }}</span><span>{% trans "Мест" %}: {{ route.visible_stops }}</span></div>
-    </div>
-  </a>
+  {% include "routes/_tile.html" %}
 {% empty %}<p>{% trans "Маршрутов пока нет. Соберите свой в планировщике." %}</p>{% endfor %}
 </div>
 <div class="actions"><a class="btn ochre" href="{% url 'trips:plan' %}"><svg class="icon"><use href="#i-route"/></svg>{% trans "Собрать свою поездку" %}</a></div>

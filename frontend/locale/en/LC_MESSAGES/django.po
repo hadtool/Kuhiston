@@ -1248,3 +1248,38 @@ msgstr "Your route uses the road %(road)s. Report of %(date)s: %(status)s."
 
 msgid "Не удалось прочитать координаты."
 msgstr "Could not read the coordinates."
+
+#, python-format
+msgid "%(name)s: что посмотреть, фото и маршруты"
+msgstr "%(name)s: what to see, photos and routes"
+
+#, python-format
+msgid "%(name)s: что посмотреть"
+msgstr "%(name)s: what to see"
+
+msgid "Фото, координаты, погода, готовые маршруты и жильё."
+msgstr "Photos, coordinates, weather, ready-made routes and places to stay."
+
+msgid "Все места"
+msgstr "All places"
+
+msgid "Собрать поездку сюда"
+msgstr "Plan a trip here"
+
+msgid "Иностранцам нужен отдельный пропуск в эту область. Правила меняются, проверьте их до поездки."
+msgstr "Foreign visitors need a separate permit for this region. The rules change, so check them before you go."
+
+msgid "Жильё, гиды и транспорт"
+msgstr "Stays, guides and transport"
+
+msgid "Здесь пока нет объявлений. Если вы сдаёте жильё, водите группы или возите гостей, разместитесь бесплатно."
+msgstr "No listings here yet. If you host guests, guide groups or drive travellers, list yourself for free."
+
+msgid "Добавить объявление"
+msgstr "Add a listing"
+
+msgid "Другие области"
+msgstr "Other regions"
+
+msgid "По областям"
+msgstr "By region"

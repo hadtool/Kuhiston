@@ -1,3 +1,5 @@
+from urllib.parse import urlencode
+
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -13,15 +15,19 @@ from django.utils.translation import gettext as _
 
 from booking.models import BookingObject
 from kuhiston import brand
+from kuhiston.geo import haversine_km
 from kuhiston.languages import suggested_language
 from kuhiston.moderation import check_place
 from kuhiston.seasons import SEASONS, is_good_month, season_labels, season_of_month
+from routes.models import RouteStop
+from routes.views import published_routes
 
 from .forms import VolunteerPlaceForm
 from .models import Country, Place, PlaceCategory, PlacePhoto, Region
 
 PLACES_PER_PAGE = 24
 NEARBY_LIMIT = 4
+PLAN_FROM_REGION = 4  # столько мест обычно помещается в три дня
 
 
 def _language(request):
@@ -203,11 +209,50 @@ def place_list(request):
                 places__in=Place.objects.published(), **({"country": country} if country else {}),
             ).distinct() if r.code
         ],
+        "all_regions": Region.objects.with_places(),
         "seasons": SEASONS,
         "countries": countries if len(countries) > 1 else [],
         "country_name": (country or countries[0]).get_name(language) if country or len(countries) == 1 else "",
         "current": {"country": country.code if country else "", "category": category, "region": region, "season": season},
         "filters_query": params.urlencode(),
+    })
+
+
+def region_detail(request, code):
+    """Страница области: «что посмотреть в …» — так ищут поездку в поисковиках."""
+    language = _language(request)
+    region = get_object_or_404(Region.objects.with_places().select_related("country"), code=code)
+    places = list(
+        Place.objects.published().filter(region=region).with_ratings()
+        .select_related("category", "region").prefetch_related("photos")
+    )
+    # Сначала места с фотографиями: первая строка решает, останется ли человек.
+    places.sort(key=lambda place: not place.photos.all())
+    lat, lng = (sum(axis) / len(places) for axis in zip(*(place.get_coordinates() for place in places)))
+    city = min(
+        region.country.cities.all(), default=None,
+        key=lambda c: haversine_km(lat, lng, float(c.latitude), float(c.longitude)),
+    )
+    plan = {"must": ",".join(str(place.pk) for place in places[:PLAN_FROM_REGION])}
+    if city:
+        plan["start"] = city.code
+    name = region.get_name(language)
+    return render(request, "places/region.html", {
+        "region": region,
+        "name": name,
+        "places": places,
+        "highlights": ", ".join(place.get_name(language) for place in places[:3]),
+        "top": max((place.elevation_m for place in places if place.elevation_m), default=None),
+        "routes": published_routes().filter(pk__in=RouteStop.objects.filter(place__in=places).values("route")),
+        "booking_objects": BookingObject.objects.visible().filter(region=region).select_related("category")[:6],
+        "plan_query": urlencode(plan, safe=","),
+        "others": Region.objects.with_places().filter(country=region.country).exclude(pk=region.pk),
+        "json_ld": {
+            "@context": "https://schema.org", "@type": "TouristDestination", "name": name,
+            "url": request.build_absolute_uri(request.path),
+            "containedInPlace": {"@type": "Country", "name": region.country.get_name(language)},
+            "includesAttraction": [place.json_ld(language, request) for place in places],
+        },
     })
 
 

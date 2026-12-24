@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load i18n localize covers %}
+{% block title %}{% blocktrans %}{{ name }}: что посмотреть, фото и маршруты{% endblocktrans %} — {{ brand_name }}{% endblock %}
+{% block description %}{{ name }}: {{ highlights }}. {% trans "Фото, координаты, погода, готовые маршруты и жильё." %}{% endblock %}
+{% block content %}
+<p class="page-meta"><a href="{% url 'places:list' %}">{% trans "Все места" %}</a> · {{ region.country|get_name:LANGUAGE_CODE }}</p>
+<h1 class="page-title">{% blocktrans %}{{ name }}: что посмотреть{% endblocktrans %}</h1>
+<p class="page-meta">{% trans "Мест" %}: {{ places|length }}{% if top %} · {% trans "Высшая точка" %}: {{ top }} {% trans "м" %}{% endif %}</p>
+<div class="actions">
+  <a class="btn ochre" href="{% url 'trips:plan' %}?{{ plan_query }}"><svg class="icon"><use href="#i-route"/></svg>{% trans "Собрать поездку сюда" %}</a>
+  <a class="btn ghost" href="{% url 'roads:list' %}">{% trans "Состояние дорог" %}</a>
+</div>
+{% if region.needs_permit %}<p class="notice">{% trans "Иностранцам нужен отдельный пропуск в эту область. Правила меняются, проверьте их до поездки." %}</p>{% endif %}
+<div class="grid">{% for place in places %}{% include "places/_tile.html" %}{% endfor %}</div>
+
+{% if routes %}
+<h2 class="section-title">{% trans "Готовые маршруты" %}</h2>
+<div class="grid">{% for route in routes %}{% include "routes/_tile.html" %}{% endfor %}</div>
+{% endif %}
+
+<h2 class="section-title">{% trans "Жильё, гиды и транспорт" %}</h2>
+{% if booking_objects %}
+<div class="grid">{% for obj in booking_objects %}<a class="card" href="{{ obj.get_absolute_url }}"><span class="badge">{{ obj.category|get_name:LANGUAGE_CODE }}</span><h3>{{ obj|get_name:LANGUAGE_CODE }}</h3>{% include "booking/_price.html" %}</a>{% endfor %}</div>
+{% else %}
+<p>{% trans "Здесь пока нет объявлений. Если вы сдаёте жильё, водите группы или возите гостей, разместитесь бесплатно." %} <a href="{% url 'booking:object_add' %}">{% trans "Добавить объявление" %}</a></p>
+{% endif %}
+
+{% if others %}
+<h2 class="section-title">{% trans "Другие области" %}</h2>
+<nav class="actions" aria-label="{% trans 'Другие области' %}">{% for other in others %}<a class="btn small ghost" href="{{ other.get_absolute_url }}">{{ other|get_name:LANGUAGE_CODE }}</a>{% endfor %}</nav>
+{% endif %}
+{% json_ld json_ld %}
+{% endblock %}
