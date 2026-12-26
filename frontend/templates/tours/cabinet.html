@@ -3,6 +3,7 @@
 {% block title %}{% trans "Кабинет агентства" %} — {{ brand_name }}{% endblock %}
 {% block content %}
 <h1 class="page-title">{{ agency.name }}</h1>
+{% include "_push.html" %}
 <p class="page-meta"><span class="badge status-{{ agency.moderation_status }}">{{ agency.get_moderation_status_display|capfirst }}</span> <a href="{% url 'tours:agency_edit' %}">{% trans "Анкета агентства" %}</a> · <a href="{% url 'booking:my_panel' %}">{% trans "Мои объявления" %}</a></p>
 <h2 class="section-title">{% trans "Заявки туристов" %}</h2>
 {% if requests %}

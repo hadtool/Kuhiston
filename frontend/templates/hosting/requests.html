@@ -3,6 +3,7 @@
 {% block title %}{% trans "Мои встречи" %} — {{ brand_name }}{% endblock %}
 {% block content %}
 <h1 class="page-title">{% trans "Мои встречи" %}</h1>
+{% include "_push.html" %}
 {% if host %}
 <h2 class="section-title">{% trans "Ко мне в гости" %}</h2>
 <p><span class="badge status-{{ host.moderation_status }}">{{ host.get_moderation_status_display|capfirst }}</span>{% if not host.is_open %} <span class="badge">{% trans "Приём закрыт" %}</span>{% endif %}</p>

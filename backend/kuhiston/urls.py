@@ -23,6 +23,7 @@ urlpatterns = [
     path('sitemap.xml', sitemap, {'sitemaps': SITEMAPS}, name='sitemap'),
     path('api/live.json', api_live, name='api-live'),
     path('b/<int:pk>/', short_link, name='short_link'),
+    path('push/', include('push.urls')),
     path('admin/', admin.site.urls),
     path('i18n/', include('django.conf.urls.i18n')),
 ]

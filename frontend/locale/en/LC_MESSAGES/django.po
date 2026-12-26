@@ -3687,3 +3687,49 @@ msgstr "Password changed. Your other devices need to sign in again."
 
 msgid "Код"
 msgstr "Code"
+
+msgid "Узнавайте об ответах сразу, даже когда сайт закрыт."
+msgstr "Hear about replies right away, even when the site is closed."
+
+msgid "Включить уведомления"
+msgstr "Turn on notifications"
+
+msgid "Уведомления на этом телефоне включены."
+msgstr "Notifications are on for this phone."
+
+msgid "Уведомления запрещены в настройках браузера. Разрешите их для этого сайта, и кнопка появится снова."
+msgstr "Notifications are blocked in your browser settings. Allow them for this site and the button will come back."
+
+msgid "Чтобы получать уведомления на iPhone, нажмите «Поделиться», потом «На экран Домой», и откройте сайт оттуда."
+msgstr "To get notifications on an iPhone, tap Share, then Add to Home Screen, and open the site from there."
+
+msgid "Не удалось включить уведомления. Проверьте связь и попробуйте ещё раз."
+msgstr "Could not turn on notifications. Check your connection and try again."
+
+msgid "Вам написали"
+msgstr "You have a new message"
+
+msgid "Новости об автостопе"
+msgstr "Hitchhiking update"
+
+msgid "Новости о встрече с хозяином или гостем"
+msgstr "Update about your host or guest"
+
+msgid "Новости о заявке от туриста"
+msgstr "Update on a traveller's request"
+
+msgid "Новости о заявке на тур"
+msgstr "Update on a tour request"
+
+msgid "Вам ответили на заявку"
+msgstr "Your request got a reply"
+
+msgid "Есть новости"
+msgstr "There is news"
+
+#, python-format
+msgid "Откройте %s, чтобы прочитать."
+msgstr "Open %s to read it."
+
+msgid "Повторить"
+msgstr "Try again"

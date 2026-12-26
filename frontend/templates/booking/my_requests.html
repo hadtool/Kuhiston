@@ -3,6 +3,7 @@
 {% block title %}{% trans "Мои заявки" %} — {{ brand_name }}{% endblock %}
 {% block content %}
 <h1 class="page-title">{% trans "Мои заявки" %}</h1>
+{% include "_push.html" %}
 <p class="page-meta">{% if user.email %}{% trans "Ответы придут на" %} {{ user.email }}. <a href="{% url 'users:email' %}">{% trans "Изменить" %}</a>{% else %}<a href="{% url 'users:email' %}">{% trans "Укажите почту" %}</a>, {% trans "чтобы не пропустить ответ владельца." %}{% endif %}</p>
 {% if tour_requests %}
 <h2 class="section-title">{% trans "Туры" %}</h2>

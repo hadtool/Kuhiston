@@ -3,6 +3,7 @@
 {% block title %}{% trans "Мой кабинет" %} — {{ brand_name }}{% endblock %}
 {% block content %}
 <h1 class="page-title">{% trans "Мой кабинет" %}</h1>
+{% include "_push.html" %}
 <p class="page-meta">{% trans "Заявки на ваши объекты бронирования" %}</p>
 {% if requests %}
 <div class="table-wrap"><table class="stack">

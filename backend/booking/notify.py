@@ -10,6 +10,7 @@ from django.utils import translation
 from django.utils.translation import gettext as _
 
 from kuhiston import brand
+from push.service import tell
 
 logger = logging.getLogger(__name__)
 
@@ -32,6 +33,7 @@ def _dates(request_obj):
 def notify_owner(request_obj, event, make_url):
     """Владельцу: заявка пришла, турист напомнил о себе или передумал."""
     obj = request_obj.booking_object
+    tell(obj.owner, "request")
     address = obj.email or (obj.owner.email if obj.owner else "")
     if not address:
         return False
@@ -58,6 +60,7 @@ def _tourist_address(request_obj):
 
 def notify_tourist(request_obj, confirmed, make_url):
     """Туристу: владелец ответил. Иначе он узнает об этом, только если сам зайдёт на сайт."""
+    tell(request_obj.tourist, "answer")
     address = _tourist_address(request_obj)
     if not address:
         return

@@ -41,7 +41,7 @@ def service_worker(request):
         request, "sw.js",
         {"config": {
             "version": version, "assets": assets, "pages": pages, "offline_pages": offline_pages,
-            "default_language": settings.LANGUAGE_CODE,
+            "default_language": settings.LANGUAGE_CODE, "name": brand.APP_NAME,
         }},
         content_type="application/javascript",
     )
@@ -75,6 +75,7 @@ def robots(request):
     lines = [
         "User-agent: *",
         "Disallow: /admin/",
+        "Disallow: /push/",
         "Disallow: /b/",  # короткие адреса QR-кодов: робот накрутил бы счётчик
         # С любой языковой приставкой.
         "Disallow: /*api/",

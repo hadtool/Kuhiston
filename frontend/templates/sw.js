@@ -5,6 +5,7 @@ const ASSETS = [{% for url in config.assets %}"{{ url|escapejs }}"{% if not forl
 const PAGES = [{% for url in config.pages %}"{{ url|escapejs }}"{% if not forloop.last %}, {% endif %}{% endfor %}];
 const OFFLINE_PAGES = { {% for code, url in config.offline_pages.items %}{{ code }}: "{{ url|escapejs }}"{% if not forloop.last %}, {% endif %}{% endfor %} };
 const DEFAULT_LANGUAGE = "{{ config.default_language|escapejs }}";
+const NEWS = { title: "{{ config.name|escapejs }}" };
 {% verbatim %}
 const SHELL = `kuh-shell-${VERSION}`;
 const PAGES_CACHE = "kuh-pages-v1";
@@ -99,6 +100,30 @@ async function trimMapCache() {
   const keys = await cache.keys();
   await Promise.all(keys.slice(0, Math.max(keys.length - MAX_MAP_ENTRIES, 0)).map((k) => cache.delete(k)));
 }
+
+/* Сигнал пустой: ни Google, ни Apple не знают, что случилось. Подробности спрашиваем у своего сервера. */
+async function showNews() {
+  let news = { title: NEWS.title, body: "", url: "/", tag: "news", icon: "" };
+  try {
+    const response = await withTimeout(fetch("/push/latest/", { credentials: "include" }));
+    if (response.ok) news = await response.json();
+  } catch { /* связи хватило только на сигнал */ }
+  return self.registration.showNotification(news.title, {
+    body: news.body, icon: news.icon, badge: news.icon, tag: news.tag, renotify: true, data: { url: news.url },
+  });
+}
+
+self.addEventListener("push", (event) => event.waitUntil(showNews()));
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = new URL(event.notification.data?.url || "/", self.location.origin).href;
+  event.waitUntil((async () => {
+    const pages = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    const page = pages.find((client) => client.url === url);
+    return page ? page.focus() : self.clients.openWindow(url);
+  })());
+});
 
 self.addEventListener("fetch", (event) => {
   const { request } = event;

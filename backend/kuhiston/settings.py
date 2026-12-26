@@ -115,6 +115,7 @@ INSTALLED_APPS = [
     'rides',
     'chat',
     'hitch',
+    'push',
 ]
 
 MIDDLEWARE = [

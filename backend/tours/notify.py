@@ -8,6 +8,7 @@ from django.utils.translation import gettext as _
 
 from booking.notify import send_letter
 from kuhiston import brand
+from push.service import tell
 
 
 def _details(request_obj, language):
@@ -20,6 +21,7 @@ def _details(request_obj, language):
 
 def notify_agency(request_obj, cancelled, make_url):
     agency = request_obj.tour.agency
+    tell(agency.owner, "tour_request")
     address = agency.email or (agency.owner.email if agency.owner else "")
     if not address:
         return False
@@ -33,6 +35,7 @@ def notify_agency(request_obj, cancelled, make_url):
 
 
 def notify_traveller(request_obj, confirmed, make_url):
+    tell(request_obj.tourist, "answer")
     address = request_obj.tourist_contact
     try:
         validate_email(address)

@@ -18,6 +18,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
 from kuhiston.limits import forget, hit, is_over, often
+from push.service import keep_only_this_device
 
 from . import second_factor
 from .forms import (
@@ -193,9 +194,11 @@ def second_factor_off(request):
 
 def _close_other_sessions(request):
     """Все остальные устройства выйдут при следующем запросе, это останется."""
+    old_key = request.session.session_key
     User.objects.filter(pk=request.user.pk).update(session_epoch=F("session_epoch") + 1)
     request.user.refresh_from_db(fields=["session_epoch"])
     update_session_auth_hash(request, request.user)
+    keep_only_this_device(request, old_key)
 
 
 @login_required
@@ -210,7 +213,9 @@ def logout_others(request):
 def password(request):
     form = NewPasswordForm(request.user, request.POST or None)
     if request.method == "POST" and form.is_valid():
+        old_key = request.session.session_key
         update_session_auth_hash(request, form.save())
+        keep_only_this_device(request, old_key)
         warn_owner(request.user, "password")
         messages.success(request, _("Пароль изменён. На остальных устройствах нужно войти заново."))
         return redirect("users:security")

@@ -1,0 +1,9 @@
+{% load i18n static %}
+<section class="push" id="push" data-key="{% url 'push:key' %}" data-save="{% url 'push:save' %}" data-remove="{% url 'push:remove' %}" hidden>
+  <p data-state="off">{% trans "Узнавайте об ответах сразу, даже когда сайт закрыт." %} <button class="btn small ochre" type="button" id="push-on">{% trans "Включить уведомления" %}</button></p>
+  <p data-state="on" class="muted">{% trans "Уведомления на этом телефоне включены." %} <button class="btn small ghost" type="button" id="push-off">{% trans "Выключить" %}</button></p>
+  <p data-state="denied" class="muted">{% trans "Уведомления запрещены в настройках браузера. Разрешите их для этого сайта, и кнопка появится снова." %}</p>
+  <p data-state="install" class="muted">{% trans "Чтобы получать уведомления на iPhone, нажмите «Поделиться», потом «На экран Домой», и откройте сайт оттуда." %}</p>
+  <p data-state="fail" class="muted" role="alert">{% trans "Не удалось включить уведомления. Проверьте связь и попробуйте ещё раз." %} <button class="btn small ghost" type="button" id="push-again">{% trans "Повторить" %}</button></p>
+</section>
+<script src="{% static 'js/push.js' %}" defer></script>

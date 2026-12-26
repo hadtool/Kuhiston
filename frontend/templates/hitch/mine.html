@@ -3,6 +3,7 @@
 {% block title %}{% trans "Мои поездки" %} — {{ brand_name }}{% endblock %}
 {% block content %}
 <h1 class="page-title">{% trans "Мои поездки" %}</h1>
+{% include "_push.html" %}
 <div class="actions">
   <a class="btn ochre" href="{% url 'hitch:add' 'need' %}">{% trans "Ищу машину" %}</a>
   <a class="btn" href="{% url 'hitch:add' 'offer' %}">{% trans "Могу подвезти" %}</a>

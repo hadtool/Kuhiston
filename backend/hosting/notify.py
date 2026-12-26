@@ -5,10 +5,12 @@ from django.utils.translation import gettext as _
 
 from booking.notify import send_letter
 from kuhiston import brand
+from push.service import tell
 
 
 def _send(person, subject, request_obj, make_url):
     """subject вызываем уже на языке получателя."""
+    tell(person, "stay")
     if not person or not person.email:
         return False
     with translation.override(person.language):
