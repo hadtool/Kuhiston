@@ -5,6 +5,19 @@
 {% block content %}
 <h1 class="page-title">{% trans "Где сейчас" %} {{ person.public_name }}</h1>
 <p class="page-meta">{% trans "Вам доверили эту ссылку. Не пересылайте её дальше." %} {% trans "Ссылка работает до" %} {{ expires_at|date:"d.m.Y" }}. {% trans "Время указано по Душанбе." %}</p>
+{% if back %}
+{% if back.back_at %}<div class="form-card is-back"><strong>{% trans "Отметился(ась), всё хорошо:" %} {{ back.back_at|date:"d.m, H:i" }}</strong><p>{{ back.route }}</p></div>
+{% elif back.is_overdue %}<div class="form-card is-late" role="alert"><h2>{% trans "Время вышло, а отметки нет" %}</h2>
+<p>{% trans "Отметка ожидалась до" %} <strong>{{ back.due_at|date:"d.m, H:i" }}</strong> ({% blocktrans with time=back.due_at|timesince %}прошло {{ time }}{% endblocktrans %}).</p>
+<p><strong>{% trans "Маршрут:" %}</strong> {{ back.route }}{% if back.signs %}<br><strong>{% trans "Приметы:" %}</strong> {{ back.signs }}{% endif %}</p>
+<ol class="steps"><li>{% trans "Позвоните и напишите человеку. Чаще всего в горах просто нет связи." %}</li>
+<li>{% trans "Свяжитесь с теми, кто идёт вместе, с гидом или с местом ночёвки." %}</li>
+<li>{% trans "Не отвечает никто? Звоните спасателям и прочитайте им маршрут, приметы и последнюю отметку ниже." %} {% for country in countries %}<a href="tel:{{ country.emergency_phone }}">{{ country.emergency_phone }}</a> ({{ country|get_name:LANGUAGE_CODE }}){% if not forloop.last %}, {% endif %}{% endfor %}</li></ol></div>
+{% else %}<div class="form-card"><strong>{% trans "В пути. Обещал(а) отметиться до" %} {{ back.due_at|date:"d.m, H:i" }}</strong>
+<p><strong>{% trans "Маршрут:" %}</strong> {{ back.route }}{% if back.signs %}<br><strong>{% trans "Приметы:" %}</strong> {{ back.signs }}{% endif %}</p>
+<p>{% trans "Сайт вас сам не разбудит. Добавьте напоминание в календарь телефона." %}</p>
+<a class="btn small" href="{% url 'live:family_remind' token %}">{% trans "Напомнить мне проверить" %}</a></div>{% endif %}
+{% endif %}
 {% if ride %}<div class="form-card"><strong>{% trans "Едет автостопом" %}</strong>
 <p>{{ ride.title }}<br>{% trans "Машина:" %} <strong>{{ ride.car }}, {{ ride.plate }}</strong><br>{% if ride.arrived_at %}{% trans "Доехал(а):" %} {{ ride.arrived_at|date:"d.m, H:i" }}{% else %}{% trans "Сел(а) в машину:" %} {{ ride.boarded_at|date:"d.m, H:i" }}. {% trans "О приезде пока не сообщал(а)." %}{% endif %}</p></div>{% endif %}
 {% if checkins %}

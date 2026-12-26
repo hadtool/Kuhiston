@@ -3733,3 +3733,128 @@ msgstr "Open %s to read it."
 
 msgid "Повторить"
 msgstr "Try again"
+
+msgid "Контрольное время, маршрут и приметы видят тоже только они. Запись исчезает через неделю после отметки «всё хорошо» или через две недели после срока."
+msgstr "Your return time, route and description are visible only to them too. The record disappears a week after you mark yourself safe, or two weeks after the deadline."
+
+msgid "Если вы включили уведомления, мы храним адрес вашего браузера в службе Google, Mozilla, Microsoft или Apple. Через неё уходит только сигнал, без имён и текста. Выход из аккаунта удаляет этот адрес."
+msgstr "If you turned on notifications, we store your browser's address at the Google, Mozilla, Microsoft or Apple service. Only a signal goes through it, with no names or text. Signing out deletes this address."
+
+msgid "Контрольное время"
+msgstr "Safe return time"
+
+msgid "Близкие увидят, если вы не вернётесь с гор вовремя."
+msgstr "Your family will see if you are not back from the mountains on time."
+
+msgid "Идёте в горы или едете далеко? Напишите, куда и когда вернётесь. Если не отметитесь вовремя, близкие увидят это и будут знать, где вас искать."
+msgstr "Heading into the mountains or on a long drive? Write where you are going and when you will be back. If you do not check in on time, your family will see it and know where to look for you."
+
+msgid "Время вышло. С вами всё хорошо?"
+msgstr "Time is up. Are you all right?"
+
+msgid "Вас ждут до"
+msgstr "You are expected by"
+
+msgid "Я вернулся(ась), всё хорошо"
+msgstr "I am back and safe"
+
+msgid "Ссылка для близких"
+msgstr "Link for your family"
+
+msgid "Напомнить мне за полчаса"
+msgstr "Remind me half an hour before"
+
+msgid "Ссылка для близких выключена, поэтому они ничего не увидят. Сохраните время ещё раз, и появится новая."
+msgstr "The link for your family is off, so they will not see anything. Save the time again to get a new link."
+
+msgid "Задерживаюсь или меняю маршрут"
+msgstr "I am running late or changing my route"
+
+msgid "Вы отметились:"
+msgstr "You checked in:"
+
+msgid "Сайт сам не звонит спасателям и не пишет близким. Договоритесь с ними, что они откроют ссылку в назначенное время, и отметьтесь сразу, как появится связь."
+msgstr "The site does not call rescuers or write to your family by itself. Agree with them to open the link at the set time, and check in as soon as you have signal."
+
+msgid "Уходите в горы? Близкие увидят, если вы не вернётесь вовремя."
+msgstr "Going into the mountains? Your family will see if you are not back on time."
+
+msgid "Назначить время"
+msgstr "Set a time"
+
+msgid "Отметился(ась), всё хорошо:"
+msgstr "Checked in, all is well:"
+
+msgid "Время вышло, а отметки нет"
+msgstr "Time is up and there is no check-in"
+
+msgid "Отметка ожидалась до"
+msgstr "Check-in was expected by"
+
+#, python-format
+msgid "прошло %(time)s"
+msgstr "%(time)s ago"
+
+msgid "Маршрут:"
+msgstr "Route:"
+
+msgid "Приметы:"
+msgstr "Description:"
+
+msgid "Позвоните и напишите человеку. Чаще всего в горах просто нет связи."
+msgstr "Call and message them. Most often there is simply no signal in the mountains."
+
+msgid "Свяжитесь с теми, кто идёт вместе, с гидом или с местом ночёвки."
+msgstr "Contact the people travelling with them, the guide or the place where they planned to stay."
+
+msgid "Не отвечает никто? Звоните спасателям и прочитайте им маршрут, приметы и последнюю отметку ниже."
+msgstr "Nobody answers? Call the rescuers and read them the route, the description and the last check-in below."
+
+msgid "В пути. Обещал(а) отметиться до"
+msgstr "On the way. Promised to check in by"
+
+msgid "Сайт вас сам не разбудит. Добавьте напоминание в календарь телефона."
+msgstr "The site will not alert you by itself. Add a reminder to your phone calendar."
+
+msgid "Напомнить мне проверить"
+msgstr "Remind me to check"
+
+msgid "Записали. Теперь отправьте ссылку тому, кто забеспокоится, если вы не вернётесь."
+msgstr "Saved. Now send the link to someone who will worry if you do not come back."
+
+msgid "С возвращением! Близкие увидят, что всё хорошо."
+msgstr "Welcome back! Your family will see that all is well."
+
+msgid "Отметьтесь на сайте: вас ждут близкие"
+msgstr "Check in on the site: your family is waiting"
+
+#, python-format
+msgid "Проверьте: %s уже на связи?"
+msgstr "Check: is %s back in touch?"
+
+msgid "Куда идёте и какой дорогой"
+msgstr "Where you are going and which way"
+
+msgid "До какого времени отметитесь, по Душанбе"
+msgstr "When you will check in by, Dushanbe time"
+
+msgid "Что поможет вас найти"
+msgstr "What will help find you"
+
+msgid "Например: из Артуча на Куликалонские озёра, ночёвка у озера Бибиджаннат, обратно той же тропой."
+msgstr "For example: from Artuch to the Kulikalon lakes, night by Lake Bibijannat, back by the same trail."
+
+msgid "С запасом: в горах всё занимает больше времени, а связи может не быть."
+msgstr "Leave a margin: everything takes longer in the mountains, and there may be no signal."
+
+msgid "Сколько вас, цвет куртки и палатки, номер машины, телефон гида."
+msgstr "How many of you, colour of your jacket and tent, car plate, guide's phone."
+
+msgid "Это время уже почти наступило. Выберите более позднее."
+msgstr "That time is almost here. Choose a later one."
+
+msgid "Можно выбрать не больше чем на 30 дней вперёд."
+msgstr "You can choose up to 30 days ahead."
+
+msgid "Подняться сюда? Назначьте время, к которому вернётесь: близкие увидят, если вы задержитесь."
+msgstr "Going up here? Set a time to be back by: your family will see if you are late."

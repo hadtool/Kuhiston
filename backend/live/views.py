@@ -12,6 +12,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
+from booking.calendar import reminder
 from chat.service import is_muted
 from kuhiston.limits import spend
 from kuhiston.security import site_url
@@ -19,11 +20,12 @@ from places.models import City, Country, Place
 from users.models import User
 
 from . import feed
-from .forms import CheckinForm, ResponderForm
-from .models import LINK_LIFE, Checkin, FamilyLink, Responder
+from .forms import CheckinForm, ResponderForm, SafeReturnForm
+from .models import LINK_LIFE, Checkin, FamilyLink, Responder, SafeReturn, keep_link
 
 CHECKINS_PER_DAY = 20
 ANSWERS_PER_DAY = 10
+RETURNS_PER_DAY = 20
 RESPONDERS_SHOWN = 60
 LANDMARKS = ["dushanbe", "khujand", "khorog"]  # подписи на карте, чтобы понять, где что
 
@@ -33,6 +35,7 @@ def _forget_old():
         Checkin.objects.outdated().delete()
         FamilyLink.objects.filter(expires_at__lt=timezone.now()).delete()
         Responder.objects.filter(until__lt=timezone.now()).delete()
+        SafeReturn.forget_old()
 
 
 @require_GET
@@ -74,6 +77,7 @@ def live_map(request):
             "responders": responders,
             "my_answer": Responder.objects.active().filter(user=request.user).select_related("place__region").first(),
             "mine": request.user.checkins.fresh().select_related("place"),
+            "safe_return": SafeReturn.objects.filter(user=request.user, back_at=None).first(),
             "link": link,
             "link_url": site_url(request, reverse("live:family", args=[link.token])) if link else "",
         }
@@ -159,17 +163,88 @@ def link_change(request):
         FamilyLink.objects.filter(user=request.user).delete()
         if request.POST.get("action") == "create":
             FamilyLink.objects.create(user=request.user, expires_at=timezone.now() + LINK_LIFE)
+            waiting = SafeReturn.objects.filter(user=request.user, back_at=None).first()
+            if waiting:
+                keep_link(request.user, waiting.due_at + SafeReturn.KEEP_AFTER)
             messages.success(request, _("Ссылка готова. Отправьте её тем, кому доверяете."))
         else:
             messages.success(request, _("Ссылка больше не работает."))
     return redirect("live:map")
 
 
+def _family_url(request, user):
+    link = FamilyLink.objects.filter(user=user, expires_at__gt=timezone.now()).first()
+    return site_url(request, reverse("live:family", args=[link.token])) if link else ""
+
+
+@login_required
 @never_cache
-def family(request, token):
-    link = get_object_or_404(
+def safe_return(request):
+    """Контрольное время: куда иду и когда отмечусь."""
+    _forget_old()
+    current = SafeReturn.objects.filter(user=request.user).first()
+    is_open = current is not None and current.back_at is None
+    # Вернулся — следующая вылазка начинается с чистого листа.
+    form = SafeReturnForm(request.POST or None, instance=current if is_open else None)
+    if request.method == "POST" and form.is_valid():
+        if not spend(request.user, "safe-return", RETURNS_PER_DAY):
+            messages.warning(request, _("На сегодня изменений достаточно. Продолжите завтра."))
+            return redirect("live:return")
+        data = form.cleaned_data
+        with transaction.atomic():
+            User.objects.select_for_update().get(pk=request.user.pk)
+            SafeReturn.objects.update_or_create(user=request.user, defaults={
+                **data, "back_at": None, "created_at": current.created_at if is_open else timezone.now(),
+            })
+            keep_link(request.user, data["due_at"] + SafeReturn.KEEP_AFTER)
+        messages.success(request, _("Записали. Теперь отправьте ссылку тому, кто забеспокоится, если вы не вернётесь."))
+        return redirect("live:return")
+    return render(request, "live/return.html", {
+        "form": form, "current": current, "is_open": is_open, "link_url": _family_url(request, request.user),
+        "js_strings": {"copied": _("Ссылка скопирована")},
+    })
+
+
+@login_required
+@require_POST
+def safe_return_done(request):
+    if SafeReturn.objects.filter(user=request.user, back_at=None).update(back_at=timezone.now()):
+        messages.success(request, _("С возвращением! Близкие увидят, что всё хорошо."))
+    return redirect("live:return")
+
+
+@login_required
+@require_GET
+def safe_return_remind(request):
+    """Самому человеку: за полчаса до срока."""
+    current = get_object_or_404(SafeReturn, user=request.user, back_at=None)
+    return reminder(
+        f"return-{request.user.pk}", current.due_at, alarm="-PT30M", title=_("Отметьтесь на сайте: вас ждут близкие"),
+        description=site_url(request, reverse("live:return")),
+    )
+
+
+def _open_link(token):
+    return get_object_or_404(
         FamilyLink.objects.select_related("user").filter(expires_at__gt=timezone.now(), user__is_active=True), token=token,
     )
+
+
+@require_GET
+@never_cache
+def family_remind(request, token):
+    """Близким: через полчаса после срока. Телефон напомнит сам, даже если наш сервер не работает."""
+    link = _open_link(token)
+    current = get_object_or_404(SafeReturn, user=link.user, back_at=None)
+    return reminder(
+        f"family-{link.user_id}", current.due_at, alarm="PT30M",
+        title=_("Проверьте: %s уже на связи?") % link.user.public_name, description=site_url(request, reverse("live:family", args=[token])),
+    )
+
+
+@never_cache
+def family(request, token):
+    link = _open_link(token)
     # Внутри функции: автостоп сам опирается на ссылку для близких.
     from hitch.models import SHARE_LIFE, HitchMatch
     ride = link.user.hitch_rides.filter(
@@ -178,7 +253,7 @@ def family(request, token):
     if ride:
         ride.title = ride.post.direction(request.LANGUAGE_CODE)
     response = render(request, "live/family.html", {
-        "ride": ride,
+        "ride": ride, "back": SafeReturn.objects.filter(user=link.user).first(), "token": token,
         "person": link.user, "checkins": link.user.checkins.fresh().select_related("place"),
         "countries": Country.objects.active(), "expires_at": link.expires_at,
     })

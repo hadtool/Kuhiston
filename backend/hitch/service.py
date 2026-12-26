@@ -8,7 +8,7 @@ from django.utils.translation import gettext as _
 
 from chat import service as chat
 from chat.models import Conversation, Message
-from live.models import LINK_LIFE, FamilyLink
+from live.models import keep_link
 
 from .models import KEEP, SHARE_LIFE, Driver, HitchMatch, HitchPost, RideCredit
 
@@ -105,11 +105,8 @@ def board(user, match_pk, share):
             return None
         match.boarded_at, match.is_shared = timezone.now(), share
         if share:
-            # Ссылка для близких должна пережить поездку. Просроченную не оживляем, а выдаём новую.
-            now = timezone.now()
-            FamilyLink.objects.filter(user=user, expires_at__lte=now).delete()
-            FamilyLink.objects.get_or_create(user=user, defaults={"expires_at": now + LINK_LIFE})
-            FamilyLink.objects.filter(user=user, expires_at__lt=now + 2 * SHARE_LIFE).update(expires_at=now + 2 * SHARE_LIFE)
+            # Ссылка для близких должна пережить поездку.
+            keep_link(user, timezone.now() + 2 * SHARE_LIFE)
         _tell(match, Event.BOARDED)
         return _set(match, Status.BOARDED, "boarded_at", "is_shared")
 

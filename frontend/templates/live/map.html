@@ -62,7 +62,7 @@
 <p>{% trans "Тайная ссылка для семьи и друзей: они увидят ваши отметки за неделю сразу и с названием места." %}</p>
 {% if link %}
 <div class="form-card">
-  <div class="field"><label for="family-url">{% trans "Ссылка работает до" %} {{ link.expires_at|date:"d.m.Y" }}</label><input id="family-url" readonly value="{{ link_url }}"></div>
+  <div class="field"><label for="family-url">{% trans "Ссылка работает до" %} {{ link.expires_at|date:"d.m.Y" }}</label><input id="family-url" type="text" readonly value="{{ link_url }}"></div>
   <div class="actions">
     <button class="btn small" type="button" id="family-copy">{% trans "Скопировать" %}</button>
     <form method="post" action="{% url 'live:link' %}">{% csrf_token %}<input type="hidden" name="action" value="create"><button class="btn small ghost" type="submit">{% trans "Сменить ссылку" %}</button></form>
@@ -72,6 +72,10 @@
 {% else %}
 <form method="post" action="{% url 'live:link' %}">{% csrf_token %}<input type="hidden" name="action" value="create"><button class="btn" type="submit">{% trans "Создать ссылку" %}</button></form>
 {% endif %}
+<div class="form-card back-card"><h3>{% trans "Контрольное время" %}</h3>
+{% if safe_return %}<p>{% if safe_return.is_overdue %}<strong>{% trans "Время вышло. С вами всё хорошо?" %}</strong>{% else %}{% trans "Вас ждут до" %} {{ safe_return.due_at|date:"d.m, H:i" }}{% endif %}</p>
+<form method="post" action="{% url 'live:return_done' %}">{% csrf_token %}<button class="btn small ochre" type="submit">{% trans "Я вернулся(ась), всё хорошо" %}</button></form>
+{% else %}<p>{% trans "Уходите в горы? Близкие увидят, если вы не вернётесь вовремя." %}</p><a class="btn small" href="{% url 'live:return' %}">{% trans "Назначить время" %}</a>{% endif %}</div>
 {% if mine %}
 <h2 class="section-title">{% trans "Ваши отметки" %}</h2>
 <ul class="fav-list">{% for c in mine %}<li><span>{% if c.place %}{{ c.place|get_name:LANGUAGE_CODE }}{% else %}{% trans "Точка с телефона" %}{% endif %}</span><span class="muted">{{ c.created_at|date:"d.m H:i" }}{% if not c.is_public %} · {% trans "только близким" %}{% endif %}</span></li>{% endfor %}</ul>

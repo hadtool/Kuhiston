@@ -80,6 +80,44 @@ class FamilyLink(models.Model):
         verbose_name_plural = "ссылки для близких"
 
 
+def keep_link(user, until):
+    """Ссылка для близких, которая доживёт до нужного времени. Просроченную не оживляем, а выдаём новую."""
+    now = timezone.now()
+    FamilyLink.objects.filter(user=user, expires_at__lte=now).delete()
+    FamilyLink.objects.get_or_create(user=user, defaults={"expires_at": max(now + LINK_LIFE, until)})
+    FamilyLink.objects.filter(user=user, expires_at__lt=until).update(expires_at=until)
+
+
+class SafeReturn(models.Model):
+    """Контрольное время: человек обещал отметиться. Не отметился — близкие видят это по своей ссылке.
+
+    Сайт сам никого не зовёт: фоновых задач на бесплатном сервере нет, и обещать это было бы опасно.
+    """
+
+    MAX_AHEAD = timedelta(days=30)
+    KEEP_AFTER = timedelta(days=14)  # не отметился: сведения о маршруте ещё могут понадобиться спасателям
+
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="safe_return", verbose_name="человек")
+    route = models.CharField(max_length=300, verbose_name="маршрут")
+    signs = models.CharField(max_length=300, blank=True, verbose_name="приметы")
+    due_at = models.DateTimeField(verbose_name="отметится до")
+    back_at = models.DateTimeField(null=True, blank=True, verbose_name="отметился")
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        verbose_name = "контрольное время"
+        verbose_name_plural = "контрольное время"
+
+    @property
+    def is_overdue(self):
+        return self.back_at is None and self.due_at < timezone.now()
+
+    @classmethod
+    def forget_old(cls):
+        now = timezone.now()
+        cls.objects.filter(Q(back_at__lt=now - KEEP) | Q(due_at__lt=now - cls.KEEP_AFTER)).delete()
+
+
 class ResponderQuerySet(models.QuerySet):
     def active(self):
         return self.filter(

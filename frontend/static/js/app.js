@@ -22,7 +22,11 @@ window.Kuh = (() => {
 
   // Обработчики живут здесь, а не в разметке: политика безопасности запрещает скрипты внутри страниц.
   document.addEventListener("change", (event) => event.target.closest("[data-autosubmit]")?.form.submit());
-  document.addEventListener("click", (event) => { if (event.target.closest("[data-print]")) print(); });
+  document.addEventListener("click", (event) => {
+    if (event.target.closest("[data-print]")) print();
+    const source = event.target.closest("[data-copy]")?.dataset.copy;
+    if (source) copy(document.getElementById(source).value, strings.copied);
+  });
 
   /* ---------- хранилище: id места → дата отметки ---------- */
   function read(key) {

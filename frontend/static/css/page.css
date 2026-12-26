@@ -312,3 +312,13 @@ details.notice ul { margin: 8px 0 0; padding-left: 20px; }
 .codes { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; padding: 0; list-style: none; font-size: 1.15rem; }
 .push p { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 14px; }
 .push p[hidden] { display: none; }
+
+/* контрольное время */
+.is-late { border-color: var(--danger, #a93226); border-width: 2px; }
+.is-back { border-color: #2f7d3a; }
+.form-card.is-late, .form-card.is-back, .back-card { margin-bottom: 16px; }
+.form-card.is-late h2, #open-return h2, .back-card h3 { margin: 0 0 6px; font-size: 1.15rem; }
+#open-return { margin-bottom: 16px; }
+#open-return .field { margin-top: 16px; }
+.change { margin-bottom: 16px; }
+.change summary { padding: 6px 0; }
