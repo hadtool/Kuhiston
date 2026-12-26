@@ -15,6 +15,8 @@ cp .env.example .env              # впишите MAPTILER_API_KEY
 .venv/bin/python manage.py runserver
 ```
 
+На сервере админка просит код из телефона: при первом входе сайт сам предложит его включить. Сохраните запасные коды. Если потеряли и телефон, и коды: `manage.py reset_second_factor логин`.
+
 Посмотреть разделы с выдуманными примерами: `manage.py seed_demo_tours` и `seed_demo_hosts` (убрать: `--clear`). На настоящем сайте они не работают.
 
 Сайт: http://127.0.0.1:8000, админка: http://127.0.0.1:8000/admin/
@@ -49,6 +51,8 @@ DATABASE_URL="postgresql://…" .venv/bin/python manage.py seed_tajikistan
 | `backend/hosting` | бесплатное гостеприимство |
 | `backend/chat` | сообщения, жалобы, блокировка |
 | `backend/hitch` | автостоп |
+| `backend/together` | «Решите вместе»: голосование друзей за план |
+| `backend/push` | уведомления на телефон |
 | `backend/rides` | общие такси |
 | `backend/companions` | попутчики |
 | `backend/kuhiston` | настройки, маршрутизация, погода, офлайн |
