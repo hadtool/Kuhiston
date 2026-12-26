@@ -82,6 +82,7 @@ def robots(request):
         "Disallow: /*live/with/",
         "Disallow: /*live/return/",
         "Disallow: /*chat/",
+        "Disallow: /*together/",
         "Disallow: /*hitch/mine/",
         "Disallow: /*booking/my/",
         "Disallow: /*booking/mine/",

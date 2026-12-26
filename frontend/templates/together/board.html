@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load i18n localize covers %}
+{% block title %}{% trans "Куда едем?" %} — {{ brand_name }}{% endblock %}
+{% block description %}{% trans "Отметьте, куда хотите поехать в Таджикистане, а куда нет. Регистрация не нужна." %}{% endblock %}
+{% block og %}<meta property="og:title" content="{% trans 'Куда едем?' %}">
+<meta property="og:description" content="{% trans 'Отметьте, куда хотите поехать в Таджикистане, а куда нет. Регистрация не нужна.' %}">{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<h1 class="page-title">{% trans "Куда едем?" %}</h1>
+{% if is_author %}
+<div class="form-card share-card"><div class="field"><label for="board-url">{% trans "Отправьте эту ссылку друзьям" %}</label><input id="board-url" type="text" readonly value="{{ link_url }}"></div>
+<button class="btn" type="button" data-copy="board-url">{% trans "Скопировать" %}</button></div>
+{% else %}<p class="page-meta">{{ board.author.public_name }} {% trans "собирает поездку. Отметьте, что вам нравится, а что нет." %} <a href="{{ first_url }}">{% trans "Посмотреть план" %}</a></p>{% endif %}
+
+{% if ballots %}
+<section id="result"><h2 class="section-title">{% trans "Что решили" %} <span class="muted">({% trans "Голосов:" %} {{ ballots|length }})</span></h2>
+<ul class="fav-list votes">{% for row in rows %}<li><span><a href="{{ row.place.get_absolute_url }}">{{ row.place|get_name:LANGUAGE_CODE }}</a>
+  {% if row.wants or row.skips %}<br><span class="muted">{% if row.wants %}{% trans "Хотят:" %} {{ row.wants|join:", " }}{% endif %}{% if row.wants and row.skips %} · {% endif %}{% if row.skips %}{% trans "Не хотят:" %} {{ row.skips|join:", " }}{% endif %}</span>{% endif %}</span>
+  <span class="votes__score">{% if row.wants %}<span class="badge status-confirmed">+{{ row.wants|length }}</span>{% endif %} {% if row.skips %}<span class="badge status-rejected">−{{ row.skips|length }}</span>{% endif %}</span></li>{% endfor %}</ul>
+<a class="btn ochre" href="{{ common_url }}">{% trans "Собрать общий план" %}</a></section>
+{% endif %}
+
+<h2 class="section-title">{% if own %}{% trans "Ваш голос" %}{% else %}{% trans "Проголосуйте" %}{% endif %}</h2>
+<form method="post" class="form-card">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  <div class="field"><label for="{{ form.name.id_for_label }}">{{ form.name.label }} *</label>{{ form.name }}{{ form.name.errors }}</div>
+  {% for place, field in form.rows %}
+  <fieldset class="field vote"><legend>{{ place|get_name:LANGUAGE_CODE }} <a class="vote__more" href="{{ place.get_absolute_url }}" target="_blank" rel="noopener">{% trans "Подробнее" %}<span class="visually-hidden">: {{ place|get_name:LANGUAGE_CODE }}</span></a></legend>
+    <div class="vote__row"><div class="vote__photo">{% with photo=place.photos.all.0 %}{% if photo %}<img src="{{ photo.small_url }}" alt="" loading="lazy">{% else %}{% place_cover place %}{% endif %}{% endwith %}</div>
+    <div class="option-row">{% for option in field %}<label class="option">{{ option.tag }}<span>{{ option.choice_label }}</span></label>{% endfor %}</div></div>{{ field.errors }}</fieldset>
+  {% endfor %}
+  <div class="field"><label for="{{ form.days.id_for_label }}">{{ form.days.label }} *</label>{{ form.days }}{{ form.days.errors }}</div>
+  <fieldset class="field"><legend>{{ form.pace.label }}</legend><div class="option-row">{% for option in form.pace %}<label class="option">{{ option.tag }}<span>{{ option.choice_label }}</span></label>{% endfor %}</div>{{ form.pace.errors }}</fieldset>
+  <button class="btn ochre" type="submit">{% if own %}{% trans "Изменить голос" %}{% else %}{% trans "Проголосовать" %}{% endif %}</button>
+</form>
+{% endblock %}

@@ -49,6 +49,7 @@ class PlanParams:
     return_to_start: bool = True
     must: list = field(default_factory=list)
     fixed: list = field(default_factory=list)
+    skip: list = field(default_factory=list)
 
 
 def _int(value, default, low, high):
@@ -104,6 +105,7 @@ def parse_params(query, language):
         return_to_start=query.get("return", "1") != "0",
         must=_ids(query.get("must")),
         fixed=_ids(query.get("fixed")),
+        skip=_ids(query.get("skip")),
     )
 
 
@@ -117,7 +119,7 @@ def _load_places(params):
         return [by_id[pk] for pk in params.fixed if pk in by_id]
 
     chosen = list(published.filter(pk__in=params.must))
-    others = published.exclude(pk__in=params.must)
+    others = published.exclude(pk__in=params.must + params.skip)
     if params.interests:
         others = others.filter(category__code__in=params.interests)
     if params.difficulty:

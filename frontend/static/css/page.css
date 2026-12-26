@@ -322,3 +322,16 @@ details.notice ul { margin: 8px 0 0; padding-left: 20px; }
 #open-return .field { margin-top: 16px; }
 .change { margin-bottom: 16px; }
 .change summary { padding: 6px 0; }
+
+/* решаем вместе */
+.share-card { margin-bottom: 16px; }
+.vote { border-top: 1px solid var(--border); padding-top: 14px; }
+.vote legend { float: left; width: 100%; margin-bottom: 8px; font-weight: 600; }
+.vote__more { margin-left: 6px; font-weight: 400; font-size: 0.88rem; }
+.vote__row { display: flex; align-items: center; gap: 12px; clear: both; }
+.vote__photo { flex: 0 0 76px; height: 60px; border-radius: 8px; overflow: hidden; }
+.vote__photo img, .vote__photo svg { display: block; width: 100%; height: 100%; object-fit: cover; }
+.votes__score { white-space: nowrap; }
+#result .btn { margin-top: 14px; }
+.vote .option-row { gap: 6px; }
+.vote .option span { padding: 9px; font-size: 0.88rem; }

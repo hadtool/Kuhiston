@@ -60,6 +60,7 @@ urlpatterns += i18n_patterns(
     path('live/', include('live.urls')),
     path('rides/', include('rides.urls')),
     path('hosting/', include('hosting.urls')),
+    path('together/', include('together.urls')),
     path('chat/', include('chat.urls')),
     path('hitch/', include('hitch.urls')),
     path('booking/', include('booking.urls')),

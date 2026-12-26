@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Решите вместе" %} — {{ brand_name }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<h1 class="page-title">{% trans "Решите вместе" %}</h1>
+<p class="page-meta">{% trans "Отправьте друзьям ссылку. Они отметят, куда хотят, а куда нет, и выберут темп. Регистрация им не нужна. Потом план пересоберётся с учётом всех." %}</p>
+<form method="post" class="form-card">{% csrf_token %}<input type="hidden" name="plan" value="{{ plan }}">
+<button class="btn ochre" type="submit">{% trans "Создать ссылку" %}</button></form>
+<p class="muted">{% trans "Точное место старта в ссылку не попадает, только город. Через полтора месяца голоса удалятся." %}</p>
+{% endblock %}

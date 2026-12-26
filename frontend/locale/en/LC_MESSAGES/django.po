@@ -3858,3 +3858,94 @@ msgstr "You can choose up to 30 days ahead."
 
 msgid "Подняться сюда? Назначьте время, к которому вернётесь: близкие увидят, если вы задержитесь."
 msgstr "Going up here? Set a time to be back by: your family will see if you are late."
+
+msgid "В голосовании «Решите вместе» имена и ответы видят все, у кого есть ссылка. Через полтора месяца они удаляются."
+msgstr "In a “Decide together” vote, names and answers are visible to everyone who has the link. They are deleted after a month and a half."
+
+msgid "Решите вместе"
+msgstr "Decide together"
+
+msgid "Друзья голосуют, куда ехать, и план меняется."
+msgstr "Friends vote on where to go, and the plan changes."
+
+msgid "Куда едем?"
+msgstr "Where are we going?"
+
+msgid "Отметьте, куда хотите поехать в Таджикистане, а куда нет. Регистрация не нужна."
+msgstr "Mark where in Tajikistan you want to go and where you do not. No sign-up needed."
+
+msgid "Отправьте эту ссылку друзьям"
+msgstr "Send this link to your friends"
+
+msgid "собирает поездку. Отметьте, что вам нравится, а что нет."
+msgstr "is planning a trip. Mark what you like and what you do not."
+
+msgid "Посмотреть план"
+msgstr "See the plan"
+
+msgid "Что решили"
+msgstr "What you decided"
+
+msgid "Голосов:"
+msgstr "Votes:"
+
+msgid "Хотят:"
+msgstr "Want:"
+
+msgid "Не хотят:"
+msgstr "Do not want:"
+
+msgid "Собрать общий план"
+msgstr "Build a plan for everyone"
+
+msgid "Ваш голос"
+msgstr "Your vote"
+
+msgid "Проголосуйте"
+msgstr "Vote"
+
+msgid "Изменить голос"
+msgstr "Change your vote"
+
+msgid "Проголосовать"
+msgstr "Vote"
+
+msgid "Отправьте друзьям ссылку. Они отметят, куда хотят, а куда нет, и выберут темп. Регистрация им не нужна. Потом план пересоберётся с учётом всех."
+msgstr "Send your friends a link. They mark where they want to go and where not, and choose the pace. They do not need to sign up. Then the plan is rebuilt for everyone."
+
+msgid "Соберите поездку и нажмите «Решить с друзьями»."
+msgstr "Plan a trip and press “Decide with friends”."
+
+msgid "Точное место старта в ссылку не попадает, только город. Через полтора месяца голоса удалятся."
+msgstr "The link never contains your exact starting point, only the city. Votes are deleted after a month and a half."
+
+msgid "Сначала соберите поездку, потом зовите друзей."
+msgstr "Plan the trip first, then invite your friends."
+
+msgid "На сегодня достаточно. Продолжите завтра."
+msgstr "That is enough for today. Continue tomorrow."
+
+msgid "Удалено. Ссылка больше не работает."
+msgstr "Deleted. The link no longer works."
+
+msgid "Спасибо! Ваш голос учтён. Его можно поменять."
+msgstr "Thank you! Your vote is counted. You can change it."
+
+#, python-format
+msgid "Здесь уже проголосовали %s человек, больше нельзя."
+msgstr "%s people have already voted here, no more votes are possible."
+
+msgid "Хочу"
+msgstr "Want to go"
+
+msgid "Всё равно"
+msgstr "Do not mind"
+
+msgid "Не хочу"
+msgstr "Do not want"
+
+msgid "Ваше имя"
+msgstr "Your name"
+
+msgid "Решить с друзьями"
+msgstr "Decide with friends"

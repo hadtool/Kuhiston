@@ -116,6 +116,7 @@ INSTALLED_APPS = [
     'chat',
     'hitch',
     'push',
+    'together',
 ]
 
 MIDDLEWARE = [

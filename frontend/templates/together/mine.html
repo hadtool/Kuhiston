@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Решите вместе" %} — {{ brand_name }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<h1 class="page-title">{% trans "Решите вместе" %}</h1>
+<p class="page-meta">{% trans "Отправьте друзьям ссылку. Они отметят, куда хотят, а куда нет, и выберут темп. Регистрация им не нужна. Потом план пересоберётся с учётом всех." %}</p>
+{% if boards %}<ul class="fav-list">{% for board in boards %}<li>
+  <span><a href="{% url 'together:board' board.token %}">{{ board.names|slice:":3"|join:", " }}{% if board.names|length > 3 %}…{% endif %}</a><br><span class="muted">{{ board.created_at|date:"d.m.Y" }} · {% trans "Голосов:" %} {{ board.ballots.all|length }}</span></span>
+  <form method="post" action="{% url 'together:delete' board.token %}">{% csrf_token %}<button class="btn small ghost" type="submit">{% trans "Удалить" %}</button></form></li>{% endfor %}</ul>
+{% else %}<div class="plan-empty"><p>{% trans "Соберите поездку и нажмите «Решить с друзьями»." %}</p><a class="btn ochre" href="{% url 'trips:plan' %}">{% trans "Собрать поездку" %}</a></div>{% endif %}
+{% endblock %}

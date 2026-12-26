@@ -15,6 +15,7 @@
   let planQuery = ""; // с какими параметрами составлен план: форму после этого могли поменять
   let fixed = [];    // порядок мест, если пользователь правил план руками
   let must = [];     // обязательные места из ссылки (?must=)
+  let skip = [];     // места, от которых отказались друзья (?skip=)
   let geo = null;    // "lat,lng" вместо города
   let map = null;
   let requestId = 0;
@@ -68,6 +69,7 @@
     }
     const ids = (name) => (query.get(name) || "").split(",").filter(Boolean).map(Number);
     must = ids("must");
+    skip = ids("skip");
     fixed = ids("fixed");
   }
 
@@ -88,6 +90,7 @@
     } else {
       const ids = new Set([...must, ...(f.fav.checked ? Kuh.favorites.ids() : [])]);
       if (ids.size) query.set("must", [...ids].join(","));
+      if (skip.length) query.set("skip", skip.join(","));
     }
     return query;
   }
@@ -261,6 +264,7 @@
   function sharedQuery() {
     const query = new URLSearchParams(planQuery);
     query.delete("must");
+    query.delete("skip");
     query.set("fixed", plan.order.join(","));
     return query.toString().replaceAll("%2C", ",");
   }
@@ -347,6 +351,7 @@
         <button class="btn" type="button" id="plan-share">${Kuh.icon("share")}${esc(form.dataset.shareLabel)}</button>
         ${"caches" in window ? `<button class="btn ghost" type="button" id="plan-save">${Kuh.icon("offline")}${esc(T.save_trip)}</button>` : ""}
         <a class="btn ghost" id="plan-gpx" href="${esc(url(form.dataset.gpx))}" download>${Kuh.icon("offline")}GPX</a>
+        <a class="btn ghost" href="${esc(form.dataset.together)}?plan=${encodeURIComponent(publicQuery())}">${esc(T.together)}</a>
         <a class="btn ghost" href="${esc(form.dataset.companions)}?plan=${encodeURIComponent(publicQuery())}">${esc(T.companions)}</a>
         <button class="btn ghost" type="button" data-print>${esc(form.dataset.printLabel)}</button>
       </div>
