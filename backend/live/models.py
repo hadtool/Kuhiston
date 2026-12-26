@@ -109,6 +109,11 @@ class SafeReturn(models.Model):
         verbose_name_plural = "контрольное время"
 
     @property
+    def uid(self):
+        """Номер вылазки для календаря: перенос срока его не меняет, новая вылазка получает новый."""
+        return f"{self.user_id}-{int(self.created_at.timestamp())}"
+
+    @property
     def is_overdue(self):
         return self.back_at is None and self.due_at < timezone.now()
 

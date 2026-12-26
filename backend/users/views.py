@@ -17,7 +17,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
-from kuhiston.limits import forget, hit, is_over, often
+from kuhiston.limits import forget, hit, often
 from push.service import keep_only_this_device
 
 from . import second_factor
@@ -110,15 +110,15 @@ def _waiting_user(request):
 def _accept_code(request, form, user):
     """Проверяет код. Счётчик на человека: у кого есть пароль, не должен перебрать миллион кодов."""
     name = f"code:{user.pk}"
-    if is_over(name, MAX_ATTEMPTS):
+    if not hit(name, MAX_ATTEMPTS, BLOCK_SECONDS):  # считаем до проверки: одновременные попытки лимит не обойдут
         form.add_error("code", _("Слишком много попыток. Подождите 10 минут."))
         return False
-    if not second_factor.check(user, form.cleaned_data["code"]):
-        hit(name, MAX_ATTEMPTS, BLOCK_SECONDS)
+    used = second_factor.check(user, form.cleaned_data["code"])
+    if not used:
         form.add_error("code", _("Код не подошёл. Дождитесь следующего или проверьте часы телефона."))
         return False
     forget(name)
-    if len(form.cleaned_data["code"].strip()) > second_factor.DIGITS + 1:
+    if used == "backup":
         warn_owner(user, "backup")
     return True
 
@@ -168,6 +168,9 @@ def second_factor_page(request):
         if step:
             codes = second_factor.enable(user, salt, step)
             del request.session["new_factor"]
+            if codes is None:
+                messages.info(request, _("Вход с кодом уже включён на другом устройстве. Введите код оттуда."))
+                return redirect("users:second_factor")
             _close_other_sessions(request)
             request.session["second_factor"] = True
             warn_owner(user, "factor_on")
@@ -184,8 +187,9 @@ def second_factor_page(request):
 def second_factor_off(request):
     form = OwnPasswordForm(request.POST or None, user=request.user)
     if request.method == "POST" and form.is_valid():
-        SecondFactor.objects.filter(user=request.user).delete()
+        second_factor.disable([request.user.pk])
         request.session.pop("second_factor", None)
+        _close_other_sessions(request)
         warn_owner(request.user, "factor_off")
         messages.success(request, _("Вход с кодом выключен."))
         return redirect("users:security")

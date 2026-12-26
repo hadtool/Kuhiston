@@ -16,6 +16,7 @@ from kuhiston.limits import often, spend
 from kuhiston.security import site_url
 from places.models import Place
 from trips.service import share_query
+from users.models import User
 
 from .forms import BallotForm
 from .models import LIFE, MAX_BALLOTS, SKIP, WANT, Ballot, Board
@@ -34,12 +35,14 @@ def create(request):
         return redirect("trips:plan")
     if request.method != "POST":
         return render(request, "together/create.html", {"plan": plan})
-    board = Board.objects.filter(author=request.user, plan_query=plan).alive().first()
-    if not board:
-        if not spend(request.user, "board", BOARDS_PER_DAY):
-            messages.warning(request, _("На сегодня достаточно. Продолжите завтра."))
-            return redirect("together:mine")
-        board = Board.objects.create(author=request.user, plan_query=plan, expires_at=timezone.now() + LIFE)
+    with transaction.atomic():
+        User.objects.select_for_update().get(pk=request.user.pk)  # двойное нажатие не создаст два голосования
+        board = Board.objects.filter(author=request.user, plan_query=plan).alive().first()
+        if not board:
+            if not spend(request.user, "board", BOARDS_PER_DAY):
+                messages.warning(request, _("На сегодня достаточно. Продолжите завтра."))
+                return redirect("together:mine")
+            board = Board.objects.create(author=request.user, plan_query=plan, expires_at=timezone.now() + LIFE)
     return redirect("together:board", board.token)
 
 
@@ -112,7 +115,8 @@ def _initial(request, board, own):
 
 def _save(board, voter, form):
     with transaction.atomic():
-        Board.objects.select_for_update().get(pk=board.pk)  # двадцать первый голос не проскочит
+        # Автор мог удалить голосование, пока человек выбирал. Двадцать первый голос не проскочит.
+        get_object_or_404(Board.objects.alive().select_for_update(of=("self",)), pk=board.pk)
         if board.ballots.exclude(voter=voter).count() >= MAX_BALLOTS:
             return False
         Ballot.objects.update_or_create(board=board, voter=voter, defaults={

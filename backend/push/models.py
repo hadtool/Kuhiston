@@ -22,8 +22,12 @@ class Device(models.Model):
 
 
 class News(models.Model):
-    """Последнее событие человека. Подробностей нет: только его вид."""
+    """Последнее событие каждого вида. Подробностей нет: только вид и время."""
 
-    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="news")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="news")
     kind = models.CharField(max_length=20)
     created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ["created_at"]
+        constraints = [models.UniqueConstraint(fields=["user", "kind"], name="one_news_per_kind")]

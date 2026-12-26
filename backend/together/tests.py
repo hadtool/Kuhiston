@@ -8,7 +8,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from kuhiston.testing import LanguageTestCase, make_place
-from trips.service import _load_places, parse_params
+from trips.service import _load_places, parse_params, share_query
 from users.models import User
 
 from .models import Ballot, Board
@@ -95,6 +95,22 @@ class BoardTests(LanguageTestCase):
         self.assertEqual(Client().get(reverse("together:board", args=[board.token])).status_code, 404)
         self.client.get(reverse("together:mine"))
         self.assertFalse(Board.objects.exists())
+
+    def test_deleted_while_a_friend_was_choosing(self):
+        board, _response = self.make()
+
+        def delete_first(*args):
+            Board.objects.all().delete()
+            return False
+        with mock.patch("together.views.often", delete_first):
+            self.assertEqual(self.vote(board, "Анна", [1])[1].status_code, 404)
+
+    def test_same_plan_same_link(self):
+        first, _response = self.make()
+        self.assertEqual(self.make()[0], first)
+
+    def test_link_parameters_stay_short(self):
+        self.assertEqual(share_query(QueryDict("fixed=1&start=" + "ж" * 300)), "fixed=1")
 
     def test_without_a_plan(self):
         for plan in ["", "days=3", "fixed=<script>"]:

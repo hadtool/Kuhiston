@@ -157,11 +157,11 @@ def improve_order(order, minutes, return_to_start):
 def plan_order(candidates, minutes, km, days, day_minutes, return_to_start=False, must=()):
     """Выбирает и упорядочивает места.
 
-    candidates[i] соответствует узлу i+1. must — id обязательных мест.
+    candidates[i] соответствует узлу i+1. must — id обязательных мест, важные раньше.
     Возвращает (order, skipped): узлы и id обязательных мест, которые не поместились.
     """
     visits = [0] + [c.visit_minutes for c in candidates]
-    must = set(must)
+    rank = {pk: number for number, pk in enumerate(must)}
 
     def fits(order):
         # Быстрый отсев: суммарно не влезает — раскладывать по дням незачем.
@@ -185,19 +185,25 @@ def plan_order(candidates, minutes, km, days, day_minutes, return_to_start=False
     def insert(order, node, position):
         return order[:position] + [node] + order[position:]
 
-    order, skipped = [], []
-    required = [i + 1 for i, c in enumerate(candidates) if c.id in must]
-    # Дальние обязательные места задают «скелет» маршрута, поэтому идут первыми.
-    for node in sorted(required, key=lambda n: -minutes[0][n]):
-        for _, position in sorted(insertions(order, node)):
-            variant = improve_order(insert(order, node, position), minutes, return_to_start)
-            if fits(variant):
-                order = variant
-                break
-        else:
-            skipped.append(candidates[node - 1].id)
+    def place_all(nodes):
+        order, skipped = [], []
+        for node in nodes:
+            for _, position in sorted(insertions(order, node)):
+                variant = improve_order(insert(order, node, position), minutes, return_to_start)
+                if fits(variant):
+                    order = variant
+                    break
+            else:
+                skipped.append(candidates[node - 1].id)
+        return order, skipped
 
-    remaining = [i + 1 for i, c in enumerate(candidates) if c.id not in must]
+    required = [i + 1 for i, c in enumerate(candidates) if c.id in rank]
+    # Дальние обязательные места задают «скелет» маршрута, поэтому идут первыми.
+    order, skipped = place_all(sorted(required, key=lambda n: -minutes[0][n]))
+    if skipped:  # все не поместились: тогда важнее те, что названы раньше
+        order, skipped = place_all(sorted(required, key=lambda n: rank[candidates[n - 1].id]))
+
+    remaining = [i + 1 for i, c in enumerate(candidates) if c.id not in rank]
     while remaining:
         seen = {}
         for node in order:

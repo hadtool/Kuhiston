@@ -1,6 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 
+from . import second_factor
 from .models import SecondFactor, User
 
 
@@ -31,3 +32,9 @@ class SecondFactorAdmin(admin.ModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return request.user.is_superuser
+
+    def delete_model(self, request, obj):
+        second_factor.disable([obj.user_id])
+
+    def delete_queryset(self, request, queryset):
+        second_factor.disable(list(queryset.values_list("user_id", flat=True)))

@@ -1,14 +1,18 @@
 import base64
 import json
+from datetime import timedelta
 from unittest import mock
 from urllib.error import HTTPError
 
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.asymmetric.utils import encode_dss_signature
+from django.contrib.sessions.models import Session
 from django.core.cache import cache
+from django.db.models import F
 from django.test import Client, SimpleTestCase
 from django.urls import reverse
+from django.utils import timezone
 
 from chat import service as chat
 from chat.notify import notify_message
@@ -64,7 +68,7 @@ class DeviceTests(LanguageTestCase):
         self.client.force_login(self.user)
         # Вместо пула потоков — сразу, вместо сети — список.
         self.sent, self.answer = [], None
-        for target, value in [("push.service._pool.submit", lambda work, *args: work(*args)), ("push.service._opener.open", self.open)]:
+        for target, value in [("push.service.connection", mock.Mock()), ("push.service._pool.submit", lambda work, *args: work(*args)), ("push.service._opener.open", self.open)]:
             patch = mock.patch(target, value)
             patch.start()
             self.addCleanup(patch.stop)
@@ -82,18 +86,42 @@ class DeviceTests(LanguageTestCase):
         with self.captureOnCommitCallbacks(execute=True):
             service.tell(user or self.user, kind)
 
+    def latest(self, client=None):
+        return (client or self.client).get(reverse("push:latest")).json()["news"]
+
+    def test_two_events_while_offline(self):
+        self.save()
+        for kind in ["message", "ride", "message"]:
+            self.tell(kind)
+        news = self.latest()
+        self.assertEqual([item["tag"] for item in news], ["ride", "message"])  # последнее — в конце
+        self.assertLess(news[0]["at"], news[1]["at"])
+
+    def test_closed_session_gets_nothing(self):
+        for number, close in enumerate([
+            lambda: Session.objects.update(expire_date=timezone.now() - timedelta(minutes=1)),
+            lambda: Session.objects.all().delete(),
+            lambda: User.objects.filter(pk=self.user.pk).update(session_epoch=F("session_epoch") + 1),
+        ]):
+            self.user.refresh_from_db()
+            self.client.force_login(self.user)
+            self.save()
+            close()
+            self.tell()
+            self.assertEqual((self.sent, Device.objects.count()), ([], 0), number)
+
     def test_signal_is_empty(self):
         self.assertEqual(self.save(), 200)
         self.tell()
         self.assertEqual((self.sent[0].full_url, self.sent[0].data), (PHONE, b""))
-        news = self.client.get(reverse("push:latest")).json()
+        news = self.latest()[0]
         self.assertEqual((news["title"], news["url"]), ("You have a new message", "/en/chat/"))
 
     def test_strangers(self):
         self.assertEqual(self.save("https://127.0.0.1:5432/"), 400)
         self.assertEqual(self.save(client=Client()), 401)
         News.objects.create(user=self.user, kind="message")
-        self.assertEqual(Client().get(reverse("push:latest")).json()["title"], "Есть новости")
+        self.assertEqual(self.latest(Client())[0]["title"], "Есть новости")
 
     def test_phone_that_is_gone_is_forgotten(self):
         self.save()
@@ -141,5 +169,5 @@ class DeviceTests(LanguageTestCase):
     def test_every_kind_opens(self):
         for kind in KINDS:
             self.tell(kind) if self.save() == 200 else None
-            url = self.client.get(reverse("push:latest")).json()["url"]
+            url = self.latest()[-1]["url"]
             self.assertIn(self.client.get(url).status_code, {200, 302}, kind)

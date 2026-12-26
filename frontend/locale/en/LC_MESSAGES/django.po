@@ -3949,3 +3949,12 @@ msgstr "Your name"
 
 msgid "Решить с друзьями"
 msgstr "Decide with friends"
+
+msgid "Страница устарела, отметку не поставили. Проверьте маршрут ниже и нажмите ещё раз."
+msgstr "This page was out of date, so nothing was marked. Check the route below and press again."
+
+msgid "Вход с кодом уже включён на другом устройстве. Введите код оттуда."
+msgstr "Sign-in with a code is already on, set up from another device. Enter the code from there."
+
+msgid "Не удалось выключить уведомления. Проверьте связь и попробуйте ещё раз."
+msgstr "Could not turn notifications off. Check your connection and try again."

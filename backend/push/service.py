@@ -12,9 +12,11 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.asymmetric.utils import decode_dss_signature
 from django.conf import settings
-from django.db import close_old_connections, transaction
+from django.contrib.auth import HASH_SESSION_KEY, SESSION_KEY
+from django.contrib.sessions.models import Session
+from django.db import connection, transaction
 from django.utils import timezone
-from django.utils.crypto import salted_hmac
+from django.utils.crypto import constant_time_compare, salted_hmac
 
 from .models import Device, News
 
@@ -100,17 +102,36 @@ def _knock_all(endpoints):
         try:
             Device.objects.filter(endpoint__in=gone).delete()
         finally:
-            close_old_connections()
+            connection.close()  # своё соединение потока: Neon закроет его по простою, и следующий раз был бы сбой
+
+
+def _live_endpoints(user):
+    """Телефоны, где человек ещё не вышел. Сессия могла истечь сама или закрыться сменой пароля."""
+    devices = list(Device.objects.filter(user=user).select_related("user"))
+    if not devices:
+        return []
+    sessions = Session.objects.filter(session_key__in=[d.session_key for d in devices], expire_date__gt=timezone.now())
+    opened = {session.session_key: session.get_decoded() for session in sessions}
+    live, closed = [], []
+    for device in devices:
+        data = opened.get(device.session_key, {})
+        is_live = data.get(SESSION_KEY) == str(user.pk) and constant_time_compare(
+            data.get(HASH_SESSION_KEY, ""), device.user.get_session_auth_hash(),
+        )
+        (live if is_live else closed).append(device)
+    if closed:
+        Device.objects.filter(pk__in=[device.pk for device in closed]).delete()
+    return [device.endpoint for device in live]
 
 
 def tell(user, kind):
     """Сообщает человеку о событии. Не задерживает страницу и не может её сломать."""
     if not user:
         return
-    endpoints = list(Device.objects.filter(user=user).values_list("endpoint", flat=True))
+    endpoints = _live_endpoints(user)
     if not endpoints:
         return
-    News.objects.update_or_create(user=user, defaults={"kind": kind, "created_at": timezone.now()})
+    News.objects.update_or_create(user=user, kind=kind, defaults={"created_at": timezone.now()})
     transaction.on_commit(lambda: _pool.submit(_knock_all, endpoints))
 
 

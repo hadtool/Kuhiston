@@ -74,7 +74,7 @@
 {% endif %}
 <div class="form-card back-card"><h3>{% trans "Контрольное время" %}</h3>
 {% if safe_return %}<p>{% if safe_return.is_overdue %}<strong>{% trans "Время вышло. С вами всё хорошо?" %}</strong>{% else %}{% trans "Вас ждут до" %} {{ safe_return.due_at|date:"d.m, H:i" }}{% endif %}</p>
-<form method="post" action="{% url 'live:return_done' %}">{% csrf_token %}<button class="btn small ochre" type="submit">{% trans "Я вернулся(ась), всё хорошо" %}</button></form>
+<form method="post" action="{% url 'live:return_done' %}">{% csrf_token %}<input type="hidden" name="trip" value="{{ safe_return.uid }}"><button class="btn small ochre" type="submit">{% trans "Я вернулся(ась), всё хорошо" %}</button></form>
 {% else %}<p>{% trans "Уходите в горы? Близкие увидят, если вы не вернётесь вовремя." %}</p><a class="btn small" href="{% url 'live:return' %}">{% trans "Назначить время" %}</a>{% endif %}</div>
 {% if mine %}
 <h2 class="section-title">{% trans "Ваши отметки" %}</h2>

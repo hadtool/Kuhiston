@@ -35,9 +35,9 @@ def booking_calendar(request_obj, *, title, description):
 
 
 def reminder(uid, moment, *, title, description, alarm):
-    """Напоминание, которое прозвенит на телефоне само, без нашего сервера. alarm — например «PT30M» или «-PT30M»."""
+    """Напоминание, которое прозвенит на телефоне само, без нашего сервера. Скачали заново — заменит прежнее. alarm — например «PT30M» или «-PT30M»."""
     return calendar_file([
-        f"UID:{uid}@kuhiston", f"DTSTAMP:{timezone.now().astimezone(UTC):%Y%m%dT%H%M%SZ}",
+        f"UID:{uid}@kuhiston", f"SEQUENCE:{int(timezone.now().timestamp())}", f"DTSTAMP:{timezone.now().astimezone(UTC):%Y%m%dT%H%M%SZ}",
         f"DTSTART:{moment.astimezone(UTC):%Y%m%dT%H%M%SZ}", "DURATION:PT15M",
         f"SUMMARY:{_escape(title)}", f"DESCRIPTION:{_escape(description)}",
         "BEGIN:VALARM", "ACTION:DISPLAY", f"DESCRIPTION:{_escape(title)}", f"TRIGGER:{alarm}", "END:VALARM",

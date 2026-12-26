@@ -9,13 +9,13 @@
 <section class="form-card {% if current.is_overdue %}is-late{% endif %}" id="open-return">
   <h2>{% if current.is_overdue %}{% trans "Время вышло. С вами всё хорошо?" %}{% else %}{% trans "Вас ждут до" %} {{ current.due_at|date:"d.m, H:i" }}{% endif %}</h2>
   <p>{{ current.route }}</p>
-  <form method="post" action="{% url 'live:return_done' %}">{% csrf_token %}<button class="btn ochre" type="submit">{% trans "Я вернулся(ась), всё хорошо" %}</button></form>
+  <form method="post" action="{% url 'live:return_done' %}">{% csrf_token %}<input type="hidden" name="trip" value="{{ current.uid }}"><button class="btn ochre" type="submit">{% trans "Я вернулся(ась), всё хорошо" %}</button></form>
   {% if link_url %}<div class="field"><label for="family-url">{% trans "Ссылка для близких" %}</label><input id="family-url" type="text" readonly value="{{ link_url }}"></div>
   <div class="actions"><button class="btn small" type="button" data-copy="family-url">{% trans "Скопировать" %}</button>
   <a class="btn small ghost" href="{% url 'live:return_remind' %}">{% trans "Напомнить мне за полчаса" %}</a></div>
   {% else %}<p class="notice danger">{% trans "Ссылка для близких выключена, поэтому они ничего не увидят. Сохраните время ещё раз, и появится новая." %}</p>{% endif %}
 </section>
-<details class="change"><summary>{% trans "Задерживаюсь или меняю маршрут" %}</summary>
+<details class="change"{% if form.errors %} open{% endif %}><summary>{% trans "Задерживаюсь или меняю маршрут" %}</summary>
 {% elif current %}<p class="notice">{% trans "Вы отметились:" %} {{ current.back_at|date:"d.m, H:i" }}.</p>{% endif %}
 <form method="post" class="form-card">
   {% csrf_token %}

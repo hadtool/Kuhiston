@@ -53,6 +53,7 @@
   }
 
   async function turnOff() {
+    busy(true);
     try {
       const device = await (await navigator.serviceWorker.ready).pushManager.getSubscription();
       if (device) {
@@ -61,13 +62,16 @@
       }
       show("off");
     } catch {
-      show("fail");
+      show("fail-off");
+    } finally {
+      busy(false);
     }
   }
 
   document.getElementById("push-on").addEventListener("click", turnOn);
   document.getElementById("push-again").addEventListener("click", turnOn);
   document.getElementById("push-off").addEventListener("click", turnOff);
+  document.getElementById("push-off-again").addEventListener("click", turnOff);
 
   if (Notification.permission === "denied") show("denied");
   else navigator.serviceWorker.ready.then((worker) => worker.pushManager.getSubscription()).then((device) => {

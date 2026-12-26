@@ -1,3 +1,4 @@
+from copy import copy
 from datetime import timedelta
 
 from django.contrib import messages
@@ -185,7 +186,8 @@ def safe_return(request):
     current = SafeReturn.objects.filter(user=request.user).first()
     is_open = current is not None and current.back_at is None
     # Вернулся — следующая вылазка начинается с чистого листа.
-    form = SafeReturnForm(request.POST or None, instance=current if is_open else None)
+    # Форме — своя копия: проверка меняет её поля, а на странице должно остаться то, что видят близкие.
+    form = SafeReturnForm(request.POST or None, instance=copy(current) if is_open else None)
     if request.method == "POST" and form.is_valid():
         if not spend(request.user, "safe-return", RETURNS_PER_DAY):
             messages.warning(request, _("На сегодня изменений достаточно. Продолжите завтра."))
@@ -208,8 +210,15 @@ def safe_return(request):
 @login_required
 @require_POST
 def safe_return_done(request):
-    if SafeReturn.objects.filter(user=request.user, back_at=None).update(back_at=timezone.now()):
+    # Кнопка могла остаться во вкладке от прошлой вылазки: чужую отметку она ставить не должна.
+    current = SafeReturn.objects.filter(user=request.user, back_at=None).first()
+    if not current:
+        return redirect("live:return")
+    same = SafeReturn.objects.filter(user=request.user, back_at=None, created_at=current.created_at)
+    if request.POST.get("trip") == current.uid and same.update(back_at=timezone.now()):
         messages.success(request, _("С возвращением! Близкие увидят, что всё хорошо."))
+    else:
+        messages.warning(request, _("Страница устарела, отметку не поставили. Проверьте маршрут ниже и нажмите ещё раз."))
     return redirect("live:return")
 
 
@@ -219,7 +228,7 @@ def safe_return_remind(request):
     """Самому человеку: за полчаса до срока."""
     current = get_object_or_404(SafeReturn, user=request.user, back_at=None)
     return reminder(
-        f"return-{request.user.pk}", current.due_at, alarm="-PT30M", title=_("Отметьтесь на сайте: вас ждут близкие"),
+        f"return-{current.uid}", current.due_at, alarm="-PT30M", title=_("Отметьтесь на сайте: вас ждут близкие"),
         description=site_url(request, reverse("live:return")),
     )
 
@@ -237,7 +246,7 @@ def family_remind(request, token):
     link = _open_link(token)
     current = get_object_or_404(SafeReturn, user=link.user, back_at=None)
     return reminder(
-        f"family-{link.user_id}", current.due_at, alarm="PT30M",
+        f"family-{current.uid}", current.due_at, alarm="PT30M",
         title=_("Проверьте: %s уже на связи?") % link.user.public_name, description=site_url(request, reverse("live:family", args=[token])),
     )
 

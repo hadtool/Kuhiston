@@ -60,6 +60,12 @@ class PlannerTests(SimpleTestCase):
         self.assertIn(2, order)
         self.assertEqual(list(skipped), [13])
 
+    def test_first_named_place_wins_when_there_is_no_room(self):
+        road = line(0, 60, 200)
+        candidates = [Candidate(11, 300, 1), Candidate(12, 60, 1)]
+        for must, left in [([11, 12], [12]), ([12, 11], [11])]:
+            self.assertEqual(plan_order(candidates, road, road, 1, 420, must=must)[1], left)
+
     def test_altitude_rule(self):
         self.assertFalse(_altitude_warning(800, 2900))
         self.assertTrue(_altitude_warning(800, 3600))

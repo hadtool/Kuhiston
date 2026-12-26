@@ -117,6 +117,31 @@ class CodeTests(AccountCase):
         self.assertFalse(SecondFactor.objects.exists())
         self.assertEqual(len(mail.outbox), 2)
 
+    def test_turned_on_from_two_devices_at_once(self):
+        _salt, codes = self.enable()
+        self.assertIsNone(self.enable()[1])
+        self.assertEqual(second_factor.check(self.user, codes[0]), "backup")  # первые коды остались рабочими
+
+    def test_letter_only_about_a_real_backup_code(self):
+        salt, codes = self.enable()
+        code = self.code(salt)
+        self.log_in()
+        self.client.post(reverse("users:code"), {"code": f"{code[:2]} {code[2:4]} {code[4:]}"})
+        self.assertTrue(self.is_inside())
+        self.assertEqual(len(mail.outbox), 0)
+        other = Client()
+        self.log_in(other)
+        other.post(reverse("users:code"), {"code": codes[0]})
+        self.assertEqual(len(mail.outbox), 1)
+
+    def test_reset_closes_the_lost_phone(self):
+        salt, _codes = self.enable()
+        self.log_in()
+        self.client.post(reverse("users:code"), {"code": self.code(salt)})
+        self.assertTrue(self.client.session["second_factor"])
+        call_command("reset_second_factor", "guest", stdout=mock.Mock())
+        self.assertEqual(self.client.get(reverse("users:security")).status_code, 302)
+
     def test_lost_phone(self):
         self.enable()
         call_command("reset_second_factor", "guest", stdout=mock.Mock())

@@ -1,4 +1,6 @@
+import re
 from datetime import timedelta
+from unittest import mock
 
 from django.core.cache import cache
 from django.test import Client
@@ -31,6 +33,11 @@ class SafeReturnTests(LanguageTestCase):
     def late(self, **ago):
         SafeReturn.objects.update(due_at=timezone.now() - timedelta(**ago))
 
+    def done(self, trip=None):
+        """Нажимает кнопку так, как она стоит на странице."""
+        trip = trip or re.search(r'name="trip" value="([^"]+)"', self.client.get(self.url).content.decode())[1]
+        return self.client.post(reverse("live:return_done"), {"trip": trip}, follow=True)
+
     def test_family_sees_every_stage(self):
         self.assertRedirects(self.plan(), self.url)
         self.assertContains(self.family(), "Обещал(а) отметиться")
@@ -40,7 +47,7 @@ class SafeReturnTests(LanguageTestCase):
         self.assertContains(page, "красная куртка")
         self.assertContains(page, "tel:112")
         self.assertContains(self.client.get(self.url), "С вами всё хорошо?")
-        self.client.post(reverse("live:return_done"))
+        self.done()
         page = self.family()
         self.assertContains(page, "Отметился(ась), всё хорошо")
         self.assertNotContains(page, "красная куртка")
@@ -51,8 +58,26 @@ class SafeReturnTests(LanguageTestCase):
             self.assertEqual(page["Content-Type"], "text/calendar; charset=utf-8")
             self.assertContains(page, alarm)
             self.assertNotContains(page, "красная")
-        self.client.post(reverse("live:return_done"))
+        self.done()
         self.assertEqual(self.family("family_remind").status_code, 404)
+
+    def test_old_tab_does_not_close_the_new_trip(self):
+        self.plan()
+        old = SafeReturn.objects.get().uid
+        self.done()
+        with mock.patch("live.views.timezone.now", return_value=timezone.now() + timedelta(minutes=1)):
+            self.plan(hours=9)
+        self.assertContains(self.done(old), "Страница устарела")
+        self.assertIsNone(SafeReturn.objects.get().back_at)
+        self.assertNotEqual(SafeReturn.objects.get().uid, old)
+        page = self.client.get(reverse("live:map"))  # такая же кнопка есть и на карте
+        self.assertContains(page, f'name="trip" value="{SafeReturn.objects.get().uid}"')
+
+    def test_rejected_change_is_not_shown_as_saved(self):
+        self.plan()
+        page = self.plan(hours=-1, route="Другой маршрут")
+        self.assertEqual(page.context["current"].route, "Артуч, озёра")
+        self.assertContains(page, '<details class="change" open>')
 
     def test_changing_time_keeps_the_link(self):
         self.plan()

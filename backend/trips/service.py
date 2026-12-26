@@ -236,7 +236,7 @@ def _helpers(places, language):
 
 def share_query(query):
     """Параметры плана для ссылки в заявке: только известные и только простые символы."""
-    clean = {key: query[key] for key in PLAN_KEYS if re.fullmatch(r"[\w.,-]{1,300}", query.get(key, ""))}
+    clean = {key: query[key] for key in PLAN_KEYS if re.fullmatch(r"[\w.,-]{1,300}", query.get(key, ""), re.ASCII)}
     if "," in clean.get("start", ""):
         del clean["start"]  # точные координаты человека в чужие руки и в базу не отдаём
     return urlencode(clean, safe=",") if clean.get("fixed") else ""

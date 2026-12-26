@@ -26,8 +26,12 @@ def hit(name, limit, seconds):
         return True
 
 
-def is_over(name, limit):
-    return cache.get(_key(name), 0) >= limit
+def take_back(name):
+    """Возвращает попытку: она оказалась удачной."""
+    try:
+        cache.decr(_key(name))
+    except ValueError:  # срок счётчика истёк
+        pass
 
 
 def forget(name):

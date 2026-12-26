@@ -5,5 +5,6 @@
   <p data-state="denied" class="muted">{% trans "Уведомления запрещены в настройках браузера. Разрешите их для этого сайта, и кнопка появится снова." %}</p>
   <p data-state="install" class="muted">{% trans "Чтобы получать уведомления на iPhone, нажмите «Поделиться», потом «На экран Домой», и откройте сайт оттуда." %}</p>
   <p data-state="fail" class="muted" role="alert">{% trans "Не удалось включить уведомления. Проверьте связь и попробуйте ещё раз." %} <button class="btn small ghost" type="button" id="push-again">{% trans "Повторить" %}</button></p>
+  <p data-state="fail-off" class="muted" role="alert">{% trans "Не удалось выключить уведомления. Проверьте связь и попробуйте ещё раз." %} <button class="btn small ghost" type="button" id="push-off-again">{% trans "Повторить" %}</button></p>
 </section>
 <script src="{% static 'js/push.js' %}" defer></script>

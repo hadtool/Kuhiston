@@ -20,15 +20,19 @@ FRESH = timedelta(days=1)
 @require_GET
 @never_cache
 def latest(request):
-    """Service worker спрашивает, о чём сигнал. Текста сообщений и имён здесь нет: экран видят и чужие."""
-    news = News.objects.filter(user=request.user, created_at__gt=timezone.now() - FRESH).first() if request.user.is_authenticated else None
+    """Service worker спрашивает, что нового. Текста сообщений и имён здесь нет: экран видят и чужие.
+
+    Отдаём все свежие события: пока телефон был без связи, их могло накопиться несколько.
+    Какие уже показаны, помнит сам телефон.
+    """
+    news = News.objects.filter(user=request.user, created_at__gt=timezone.now() - FRESH) if request.user.is_authenticated else []
     language = request.user.language if request.user.is_authenticated else translation.get_language()
     with translation.override(language):
-        title, page = KINDS.get(news.kind, (None, "more")) if news else (None, "more")
-        return JsonResponse({
-            "title": str(title or _("Есть новости")), "body": _("Откройте %s, чтобы прочитать.") % brand.APP_NAME,
-            "url": reverse(page), "tag": news.kind if news else "news", "icon": staticfiles_storage.url("img/icon-192.png"),
-        })
+        found = [(item.kind, item.created_at.timestamp(), *KINDS[item.kind]) for item in news if item.kind in KINDS]
+        return JsonResponse({"news": [{
+            "title": str(title), "body": _("Откройте %s, чтобы прочитать.") % brand.APP_NAME, "at": at,
+            "url": reverse(page), "tag": kind, "icon": staticfiles_storage.url("img/icon-192.png"),
+        } for kind, at, title, page in found or [("news", 0, _("Есть новости"), "more")]]})
 
 
 @require_GET

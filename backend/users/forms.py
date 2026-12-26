@@ -12,7 +12,7 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy as _lazy
 
 from kuhiston import brand
-from kuhiston.limits import forget, hit, is_over
+from kuhiston.limits import forget, hit, take_back
 from kuhiston.security import site_url
 
 from .models import User
@@ -67,10 +67,9 @@ class OwnPasswordForm(forms.Form):
 
 def check_own_password(user, password):
     name = f"own-password:{user.pk}"
-    if is_over(name, MAX_ATTEMPTS):
+    if not hit(name, MAX_ATTEMPTS, BLOCK_SECONDS):
         raise forms.ValidationError(_("Слишком много попыток. Подождите 10 минут."))
     if not user.check_password(password):
-        hit(name, MAX_ATTEMPTS, BLOCK_SECONDS)
         raise forms.ValidationError(_("Неверный пароль."))
     forget(name)
     return password
@@ -140,13 +139,10 @@ class LimitedAuthenticationForm(AuthenticationForm):
     def clean(self):
         address = self.request.META.get("REMOTE_ADDR", "")
         pair = f"login:{address}|{(self.data.get('username') or '').casefold()}"
-        if is_over(pair, MAX_ATTEMPTS) or is_over(f"login:{address}", MAX_ADDRESS_ATTEMPTS):
+        # Попытку засчитываем до проверки пароля: иначе одновременные запросы прошли бы сверх лимита.
+        if not hit(pair, MAX_ATTEMPTS, BLOCK_SECONDS) or not hit(f"login:{address}", MAX_ADDRESS_ATTEMPTS, BLOCK_SECONDS):
             raise forms.ValidationError(_("Слишком много попыток входа. Подождите 10 минут."))
-        try:
-            cleaned = super().clean()
-        except forms.ValidationError:
-            hit(pair, MAX_ATTEMPTS, BLOCK_SECONDS)
-            hit(f"login:{address}", MAX_ADDRESS_ATTEMPTS, BLOCK_SECONDS)
-            raise
+        cleaned = super().clean()
         forget(pair)
+        take_back(f"login:{address}")
         return cleaned

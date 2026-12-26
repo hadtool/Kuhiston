@@ -1,6 +1,7 @@
 from django.core.management.base import BaseCommand, CommandError
 
-from users.models import SecondFactor
+from users import second_factor
+from users.models import User
 
 
 class Command(BaseCommand):
@@ -10,7 +11,6 @@ class Command(BaseCommand):
         parser.add_argument("username")
 
     def handle(self, *args, username, **options):
-        deleted, _details = SecondFactor.objects.filter(user__username=username).delete()
-        if not deleted:
+        if not second_factor.disable(User.objects.filter(username=username)):
             raise CommandError("У этого человека вход с кодом не включён.")
         self.stdout.write("Готово: теперь хватит пароля. Попросите сразу включить код заново.")

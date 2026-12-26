@@ -12,7 +12,8 @@ const PAGES_CACHE = "kuh-pages-v1";
 const DATA_CACHE = "kuh-data-v1";
 const MAP_CACHE = "kuh-map-v1";
 const SAVED_CACHE = "kuh-saved-v1"; // скачанное кнопкой: обновляет app.js, выход из аккаунта его не трогает
-const KEEP = new Set([SHELL, PAGES_CACHE, DATA_CACHE, MAP_CACHE, SAVED_CACHE]);
+const PUSH_CACHE = "kuh-push-v1"; // время последнего показанного уведомления
+const KEEP = new Set([SHELL, PAGES_CACHE, DATA_CACHE, MAP_CACHE, SAVED_CACHE, PUSH_CACHE]);
 const MAX_MAP_ENTRIES = 1500;
 const NETWORK_TIMEOUT = 5000;
 
@@ -36,10 +37,32 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil((async () => {
     const names = await caches.keys();
-    await Promise.all(names.filter((n) => /^kuh/.test(n) && !KEEP.has(n)).map((n) => caches.delete(n)));
+    const needed = await neededShells(names);
+    await Promise.all(names.filter((n) => /^kuh/.test(n) && !KEEP.has(n) && !needed.has(n)).map((n) => caches.delete(n)));
     await self.clients.claim();
   })());
 });
+
+/* Страница, сохранённая до обновления сайта, просит старые скрипты и стили. Пока она лежит
+   в телефоне, их не удаляем: иначе в горах она откроется сломанной. */
+async function neededShells(names) {
+  const needed = new Set();
+  const shells = names.filter((n) => n.startsWith("kuh-shell-") && n !== SHELL);
+  if (!shells.length) return needed;
+  const html = [];
+  for (const name of [PAGES_CACHE, SAVED_CACHE]) {
+    const cache = await caches.open(name);
+    for (const key of await cache.keys()) {
+      const page = await cache.match(key);
+      if (page?.headers.get("Content-Type")?.includes("text/html")) html.push(await page.text());
+    }
+  }
+  for (const name of shells) {
+    const files = (await (await caches.open(name)).keys()).map((key) => new URL(key.url).pathname);
+    if (files.some((file) => !ASSETS.includes(file) && html.some((text) => text.includes(file)))) needed.add(name);
+  }
+  return needed;
+}
 
 function offlinePage(pathname) {
   const code = pathname.split("/")[1];
@@ -103,14 +126,20 @@ async function trimMapCache() {
 
 /* Сигнал пустой: ни Google, ни Apple не знают, что случилось. Подробности спрашиваем у своего сервера. */
 async function showNews() {
-  let news = { title: NEWS.title, body: "", url: "/", tag: "news", icon: "" };
+  let news = [{ title: NEWS.title, body: "", url: "/", tag: "news", icon: "", at: 0 }];
   try {
     const response = await withTimeout(fetch("/push/latest/", { credentials: "include" }));
-    if (response.ok) news = await response.json();
+    if (response.ok) ({ news } = await response.json());
   } catch { /* связи хватило только на сигнал */ }
-  return self.registration.showNotification(news.title, {
-    body: news.body, icon: news.icon, badge: news.icon, tag: news.tag, renotify: true, data: { url: news.url },
-  });
+  const memory = await caches.open(PUSH_CACHE);
+  const seen = Number(await (await memory.match("/push/seen"))?.text()) || 0;
+  const fresh = news.filter((item) => item.at > seen);
+  // Всё уже показано прошлым сигналом: браузер требует показать хоть что-то, повторяем последнее без звука.
+  const show = fresh.length ? fresh : news.slice(-1);
+  await Promise.all(show.map((item) => self.registration.showNotification(item.title, {
+    body: item.body, icon: item.icon, badge: item.icon, tag: item.tag, renotify: fresh.length > 0 || !item.at, data: { url: item.url },
+  })));
+  await memory.put("/push/seen", new Response(String(Math.max(seen, ...news.map((item) => item.at)))));
 }
 
 self.addEventListener("push", (event) => event.waitUntil(showNews()));
