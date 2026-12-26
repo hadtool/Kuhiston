@@ -4,6 +4,7 @@ from django.utils.translation import gettext_lazy as _
 from kuhiston.seasons import SEASONS
 from kuhiston.translated import set_translated
 
+from .images import check_upload
 from .models import Place, Region
 
 
@@ -23,6 +24,8 @@ class MultipleImageField(forms.ImageField):
             return []
         if not isinstance(data, (list, tuple)):
             data = [data]
+        for item in data:
+            check_upload(item)
         return [single_clean(item, initial) for item in data]
 
 

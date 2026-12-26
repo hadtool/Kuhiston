@@ -89,17 +89,18 @@ class LoginTests(TestCase):
 
     def test_password_guessing_is_limited(self):
         User.objects.filter(username=self.data["username"]).update(is_staff=True, is_superuser=True)
-        for url in (reverse("users:login"), "/admin/login/"):
-            with self.subTest(url):
-                cache.clear()
-                for _ in range(10):
-                    self.client.post(url, {**self.data, "password": "wrong"})
-                self.assertEqual(self.client.post(url, self.data).status_code, 200)  # даже верный пароль не пускает
-                self.assertNotIn("_auth_user_id", self.client.session)
-                # С другого адреса владелец аккаунта по-прежнему входит.
-                other = self.client.post(url, self.data, REMOTE_ADDR="10.0.0.9", HTTP_X_FORWARDED_FOR="10.0.0.9")
-                self.assertEqual(other.status_code, 302)
-                self.client.logout()
+        url = reverse("users:login")
+        for _ in range(10):
+            self.client.post(url, {**self.data, "password": "wrong"})
+        self.assertEqual(self.client.post(url, self.data).status_code, 200)  # даже верный пароль не пускает
+        self.assertNotIn("_auth_user_id", self.client.session)
+        # С другого адреса владелец аккаунта по-прежнему входит.
+        other = self.client.post(url, self.data, REMOTE_ADDR="10.0.0.9", HTTP_X_FORWARDED_FOR="10.0.0.9")
+        self.assertEqual(other.status_code, 302)
+        # У админки своей формы пароля нет: перебирать через неё нечего.
+        self.client.logout()
+        self.assertEqual(self.client.post("/admin/login/", self.data).url, f"{url}?next=/admin/")
+        self.assertNotIn("_auth_user_id", self.client.session)
 
     def test_logout_needs_post(self):
         self.client.force_login(self.user)

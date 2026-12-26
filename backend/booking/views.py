@@ -1,7 +1,6 @@
 from datetime import timedelta
 
 import segno
-from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import redirect_to_login
@@ -17,6 +16,8 @@ from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
+from kuhiston.limits import spend
+from kuhiston.security import site_url
 from places.models import Place, Region
 from trips.service import share_query
 from users.models import User
@@ -27,6 +28,7 @@ from .models import BookingCategory, BookingObject, BookingRequest, GuestReview
 from .notify import notify_owner, notify_tourist
 
 MAX_WAITING = 10
+REQUESTS_PER_DAY = 15
 MAX_WITH_ALTERNATIVES = 5  # подбор стоит запроса, а старые отказы уже не важны
 REPEAT_WINDOW = timedelta(minutes=10)  # та же заявка за это время — повтор из-за плохой связи
 
@@ -35,7 +37,7 @@ def url_maker(request):
     """Ссылки для писем: на языке получателя, а не того, кто нажал кнопку."""
     def make_url(name, language):
         with translation.override(language):
-            return request.build_absolute_uri(reverse(name))
+            return site_url(request, reverse(name))
     return make_url
 
 
@@ -71,7 +73,7 @@ def object_detail(request, pk):
     plan = share_query(QueryDict(request.GET.get("plan", "")))
     plan_text = ""
     if plan:
-        plan_text = _("Хочу поехать по этому плану: %s") % f"{request.build_absolute_uri(reverse('trips:plan'))}?{plan}"
+        plan_text = _("Хочу поехать по этому плану: %s") % f"{site_url(request, reverse('trips:plan'))}?{plan}"
     form = BookingRequestForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         # План добавляем сами: в поле комментария его легко случайно стереть.
@@ -85,6 +87,9 @@ def object_detail(request, pk):
                 booking_object=obj, tourist=request.user, status=BookingRequest.Status.NEW,
                 created_at__gte=timezone.now() - REPEAT_WINDOW, **form.cleaned_data,
             ).exists()
+            if not repeated and not spend(request.user, "booking-request", REQUESTS_PER_DAY):
+                messages.warning(request, _("Сегодня вы отправили слишком много заявок. Попробуйте завтра."))
+                return redirect("booking:my_requests")
             if not repeated:
                 request_obj = form.save(commit=False)
                 request_obj.booking_object = obj
@@ -228,7 +233,7 @@ def short_link(request, pk):
 def poster(request, pk):
     """Плакат с QR-кодом, который владелец печатает и вешает у себя."""
     obj = get_object_or_404(BookingObject.objects.visible().select_related("region__country"), pk=pk, owner=request.user)
-    short_url = f"{request.scheme}://{settings.SITE_DOMAIN or request.get_host()}{reverse('short_link', args=[pk])}"
+    short_url = site_url(request, reverse('short_link', args=[pk]))
     # error="m": код читается, даже если плакат потёрся.
     qr = segno.make(short_url, error="m", micro=False).svg_inline(scale=8, border=2, omitsize=True)
     return render(request, "booking/poster.html", {"object": obj, "short_url": short_url, "qr": mark_safe(qr)})

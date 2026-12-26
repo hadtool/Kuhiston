@@ -1,5 +1,5 @@
 from django.conf import settings
-from django.http import HttpResponseBadRequest
+from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
 from django.utils.dates import MONTHS
@@ -8,11 +8,14 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
+from kuhiston.limits import often
 from places.models import Country, Place
 from routes.models import Route
 
 from .gpx import build_gpx, gpx_response, road_track
 from .service import MAX_DAYS, PlanError, available_interests, make_plan, parse_params
+
+GPX_PER_MINUTE = 10
 
 
 def _language(request):
@@ -110,8 +113,17 @@ def plan_page(request):
     })
 
 
+def _too_often(request):
+    """Файл GPX считает дороги заново, а это десятки запросов к чужому серверу."""
+    if often(request, "gpx", GPX_PER_MINUTE):
+        return HttpResponse(_("Слишком много запросов подряд. Подождите минуту."), status=429, content_type="text/plain; charset=utf-8")
+    return None
+
+
 def plan_gpx(request):
     """Тот же план файлом GPX."""
+    if refusal := _too_often(request):
+        return refusal
     try:
         plan = make_plan(parse_params(request.GET, _language(request)), _language(request))
     except PlanError as error:
@@ -134,6 +146,8 @@ def plan_gpx(request):
 
 def route_gpx(request, pk):
     """Готовый многодневный маршрут файлом GPX."""
+    if refusal := _too_often(request):
+        return refusal
     route = get_object_or_404(Route.objects.published(), pk=pk)
     language = _language(request)
     points = [

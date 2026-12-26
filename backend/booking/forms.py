@@ -9,6 +9,7 @@ from kuhiston.contacts import clean_contact
 from kuhiston.geo import haversine_km
 from kuhiston.moderation import FORBIDDEN_WORDS, find_forbidden_words
 from kuhiston.translated import set_translated
+from places.images import check_upload
 from places.models import Country, Place
 
 from .models import BookingObject, BookingRequest, GuestReview
@@ -102,6 +103,12 @@ class BookingObjectForm(forms.ModelForm):
                 if len(digits) == 9:  # местный номер без кода страны
                     cleaned["phone"] = f"{nearest.region.country.phone_prefix} {digits}"
         return cleaned
+
+    def clean_image(self):
+        image = self.cleaned_data["image"]
+        if "image" in self.changed_data:
+            check_upload(image)
+        return image
 
     def save(self, owner):
         obj = self.instance

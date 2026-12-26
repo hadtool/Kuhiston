@@ -301,3 +301,12 @@ details.notice ul { margin: 8px 0 0; padding-left: 20px; }
 .first-steps li { margin-bottom: 14px; }
 .first-steps li::marker { color: var(--ochre-text); font-weight: 700; }
 .first-steps strong { display: block; }
+
+/* безопасность аккаунта */
+.stack { display: grid; gap: 14px; }
+.stack .form-card h2 { margin: 0 0 6px; font-size: 1.1rem; }
+.stack .form-card form { margin: 0; }
+.qr { width: min(240px, 70vw); padding: 8px; background: #fff; border: 1px solid var(--border); border-radius: var(--radius); }
+.qr svg { display: block; width: 100%; height: auto; }
+.secret { overflow-wrap: anywhere; user-select: all; }
+.codes { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; padding: 0; list-style: none; font-size: 1.15rem; }

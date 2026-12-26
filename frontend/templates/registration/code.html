@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Код из телефона" %} — {{ brand_name }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<h1 class="page-title">{% trans "Код из телефона" %}</h1>
+<p class="page-meta">{% trans "Откройте приложение с кодами и введите шесть цифр. Нет телефона под рукой? Подойдёт запасной код." %}</p>
+<form method="post" class="form-card">
+  {% csrf_token %}
+  {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+  {% include "_form_fields.html" %}
+  <button class="btn ochre" type="submit">{% trans "Войти" %}</button>
+</form>
+{% endblock %}

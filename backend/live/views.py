@@ -14,6 +14,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from chat.service import is_muted
 from kuhiston.limits import spend
+from kuhiston.security import site_url
 from places.models import City, Country, Place
 from users.models import User
 
@@ -74,7 +75,7 @@ def live_map(request):
             "my_answer": Responder.objects.active().filter(user=request.user).select_related("place__region").first(),
             "mine": request.user.checkins.fresh().select_related("place"),
             "link": link,
-            "link_url": request.build_absolute_uri(reverse("live:family", args=[link.token])) if link else "",
+            "link_url": site_url(request, reverse("live:family", args=[link.token])) if link else "",
         }
     return render(request, "live/map.html", context)
 

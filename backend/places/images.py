@@ -3,13 +3,38 @@
 from io import BytesIO
 from pathlib import Path
 
+from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
-from PIL import Image, ImageOps
+from django.utils.translation import gettext as _
+from PIL import Image, ImageOps, JpegImagePlugin, MpoImagePlugin, PngImagePlugin, WebPImagePlugin
 
 MAX_SIDE = 1600
 JPEG_QUALITY = 82
 THUMB_SIDE = 640  # карточка в каталоге; в горах каждый лишний килобайт — секунды ожидания
 THUMB_QUALITY = 68
+
+# Pillow умеет десятки редких форматов, и дыры находят именно в них. Люди присылают только эти.
+FORMATS = ["JPEG", "PNG", "WEBP", "MPO"]
+PLUGINS = [JpegImagePlugin, PngImagePlugin, WebPImagePlugin, MpoImagePlugin]
+# Вдвое больший снимок Pillow откажется открывать: распакованный, он занял бы всю память сервера.
+MAX_PIXELS = 25_000_000
+MAX_UPLOAD = 12 * 1024 * 1024
+
+
+def limit_formats():
+    """Оставляет Pillow нужные форматы. Действует на все формы и админку разом."""
+    Image.preinit()
+    Image._initialized = 2  # остальные декодеры больше не подгружаются
+    for name in set(Image.OPEN) - set(FORMATS):
+        del Image.OPEN[name]
+    Image.ID[:] = [name for name in FORMATS if name in Image.OPEN]
+    Image.MAX_IMAGE_PIXELS = MAX_PIXELS
+
+
+def check_upload(photo):
+    """Для форм: слишком тяжёлый файл не принимаем."""
+    if getattr(photo, "size", 0) > MAX_UPLOAD:
+        raise ValidationError(_("Фото слишком большое. Уменьшите его и попробуйте снова."))
 
 
 def shrink_image(field_file, side=MAX_SIDE, quality=JPEG_QUALITY):

@@ -20,6 +20,10 @@ window.Kuh = (() => {
   }
   const strings = readJson("app-strings");
 
+  // Обработчики живут здесь, а не в разметке: политика безопасности запрещает скрипты внутри страниц.
+  document.addEventListener("change", (event) => event.target.closest("[data-autosubmit]")?.form.submit());
+  document.addEventListener("click", (event) => { if (event.target.closest("[data-print]")) print(); });
+
   /* ---------- хранилище: id места → дата отметки ---------- */
   function read(key) {
     try {

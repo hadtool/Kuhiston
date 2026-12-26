@@ -4,7 +4,7 @@
 {% block description %}{{ country_names }}: {% trans "что посмотреть, как доехать и где ночевать. План поездки по дням, погода, состояние дорог. Работает и без интернета." %}{% endblock %}
 {% block body_class %}map-body{% endblock %}
 {% block extra_head %}
-<link rel="stylesheet" href="https://cdn.maptiler.com/maptiler-sdk-js/v2.5.1/maptiler-sdk.css">
+<link rel="stylesheet" href="https://cdn.maptiler.com/maptiler-sdk-js/v2.5.1/maptiler-sdk.css" integrity="sha384-IK4pg74d5oG565vESDJR7L19533eaxGQSBvGstBGwwyrwa3GbVFRWfsFDuiONzhy" crossorigin="anonymous">
 <link rel="stylesheet" href="{% static 'css/map.css' %}">
 {% endblock %}
 {% block footer %}{% endblock %}
@@ -54,6 +54,6 @@
 {{ js_strings|json_script:"page-strings" }}
 {% endblock %}
 {% block scripts %}
-<script src="https://cdn.maptiler.com/maptiler-sdk-js/v2.5.1/maptiler-sdk.umd.min.js"></script>
+<script src="https://cdn.maptiler.com/maptiler-sdk-js/v2.5.1/maptiler-sdk.umd.min.js" integrity="sha384-z+bSsHa91lbp6Yil1cCWf5P5vfj3wuXiMNxmO3ktJll+v+K1TdPtRdkfMdaN4Q6A" crossorigin="anonymous"></script>
 <script src="{% static 'js/map.js' %}"></script>
 {% endblock %}

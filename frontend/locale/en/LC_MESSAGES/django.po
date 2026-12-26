@@ -3552,3 +3552,138 @@ msgstr "The driver has changed their details. Choose another offer."
 
 msgid "Вы везёте пассажира. Удалить аккаунт можно, когда он доедет, или через сутки."
 msgstr "You are carrying a passenger. You can delete the account once they arrive, or in a day."
+
+msgid "Безопасность аккаунта"
+msgstr "Account security"
+
+msgid "Пароль, вход с кодом, выход на всех устройствах."
+msgstr "Password, sign-in codes, signing out everywhere."
+
+msgid "Вход с кодом из телефона"
+msgstr "Sign-in with a code from your phone"
+
+msgid "Включён"
+msgstr "On"
+
+msgid "Чтобы войти, нужны и пароль, и телефон."
+msgstr "Signing in takes both the password and the phone."
+
+msgid "Даже если пароль узнают, без вашего телефона в аккаунт не войдут."
+msgstr "Even if someone learns your password, they cannot sign in without your phone."
+
+msgid "Пароль"
+msgstr "Password"
+
+msgid "Нигде больше его не используйте: пароли с других сайтов воруют чаще всего."
+msgstr "Do not use it anywhere else: passwords are most often stolen from other sites."
+
+msgid "Сменить пароль"
+msgstr "Change password"
+
+msgid "Почта"
+msgstr "Email"
+
+msgid "Не указана. Без неё забытый пароль не восстановить."
+msgstr "Not set. Without it a forgotten password cannot be recovered."
+
+msgid "Сменить почту"
+msgstr "Change email"
+
+msgid "Указать почту"
+msgstr "Add email"
+
+msgid "Потеряли телефон или входили с чужого?"
+msgstr "Lost your phone or used someone else's?"
+
+msgid "Закроем аккаунт везде, кроме этого устройства."
+msgstr "We will close your account everywhere except on this device."
+
+msgid "Выйти на всех других устройствах"
+msgstr "Sign out on all other devices"
+
+msgid "Запасные коды"
+msgstr "Backup codes"
+
+msgid "Запишите их на бумаге или распечатайте. Больше мы их не покажем. Каждый код сработает один раз, если телефона нет под рукой."
+msgstr "Write them down or print them. We will not show them again. Each code works once, when your phone is not at hand."
+
+msgid "Я сохранил(а) коды"
+msgstr "I have saved the codes"
+
+msgid "В админке телефоны и адреса людей, поэтому без кода она не откроется. Это нужно настроить один раз."
+msgstr "The admin area holds people's phone numbers and addresses, so it does not open without a code. You set this up once."
+
+msgid "Установите приложение с кодами: Google Authenticator, Aegis или 2FAS."
+msgstr "Install an authenticator app: Google Authenticator, Aegis or 2FAS."
+
+msgid "Нажмите в нём «плюс» и наведите камеру на этот рисунок."
+msgstr "Tap the plus sign in it and point the camera at this picture."
+
+msgid "Камера не читает? Введите ключ руками:"
+msgstr "Camera not reading it? Type the key in:"
+
+msgid "Введите шесть цифр, которые показало приложение."
+msgstr "Enter the six digits the app shows."
+
+msgid "Выключить вход с кодом"
+msgstr "Turn off sign-in codes"
+
+msgid "После этого войти сможет любой, кто узнает ваш пароль."
+msgstr "After that anyone who learns your password can sign in."
+
+msgid "На остальных устройствах нужно будет войти заново."
+msgstr "You will need to sign in again on your other devices."
+
+msgid "Код из телефона"
+msgstr "Code from your phone"
+
+msgid "Откройте приложение с кодами и введите шесть цифр. Нет телефона под рукой? Подойдёт запасной код."
+msgstr "Open your authenticator app and enter the six digits. No phone at hand? A backup code works too."
+
+#, python-format
+msgid "Пароль вашего аккаунта «%s» изменён."
+msgstr "The password of your account “%s” was changed."
+
+#, python-format
+msgid "В вашем аккаунте «%s» указали другую почту."
+msgstr "A different email was set in your account “%s”."
+
+#, python-format
+msgid "В аккаунте «%s» включён вход с кодом из телефона."
+msgstr "Sign-in codes were turned on for the account “%s”."
+
+#, python-format
+msgid "В аккаунте «%s» выключен вход с кодом из телефона."
+msgstr "Sign-in codes were turned off for the account “%s”."
+
+#, python-format
+msgid "В аккаунт «%s» вошли по запасному коду."
+msgstr "Someone signed in to the account “%s” with a backup code."
+
+msgid "Если это были не вы, сразу смените пароль и нажмите «Выйти на всех устройствах»."
+msgstr "If this was not you, change your password right away and sign out on all other devices."
+
+#, python-format
+msgid "%s: безопасность аккаунта"
+msgstr "%s: account security"
+
+msgid "С вашего адреса создали слишком много аккаунтов. Попробуйте через час."
+msgstr "Too many accounts were created from your address. Try again in an hour."
+
+msgid "Слишком много попыток. Подождите 10 минут."
+msgstr "Too many attempts. Wait 10 minutes."
+
+msgid "Код не подошёл. Дождитесь следующего или проверьте часы телефона."
+msgstr "The code did not match. Wait for the next one or check your phone's clock."
+
+msgid "Вход с кодом выключен."
+msgstr "Sign-in codes are off."
+
+msgid "Готово. На остальных устройствах нужно войти заново."
+msgstr "Done. Your other devices need to sign in again."
+
+msgid "Пароль изменён. На остальных устройствах нужно войти заново."
+msgstr "Password changed. Your other devices need to sign in again."
+
+msgid "Код"
+msgstr "Code"

@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.contrib.auth.models import AbstractUser
 from django.db import models
+from django.utils.crypto import salted_hmac
 from django.utils.translation import get_language
 from django.utils.translation import gettext as _
 
@@ -31,10 +32,19 @@ class User(AbstractUser):
     language = models.CharField(
         max_length=5, choices=settings.LANGUAGES, default=settings.LANGUAGE_CODE, verbose_name="язык писем",
     )
+    # Растёт, когда человек нажал «Выйти на всех устройствах».
+    session_epoch = models.PositiveIntegerField(default=0, editable=False)
 
     class Meta:
         verbose_name = "пользователь"
         verbose_name_plural = "пользователи"
+
+    def _get_session_auth_hash(self, secret=None):
+        """Django сверяет эту строку в каждом запросе: сменилась — сессия закрыта."""
+        value = super()._get_session_auth_hash(secret)
+        if not self.session_epoch:
+            return value  # у остальных вход не сбросится
+        return salted_hmac("users.session_epoch", f"{value}:{self.session_epoch}", secret=secret, algorithm="sha256").hexdigest()
 
     @property
     def public_name(self):
@@ -65,3 +75,20 @@ class User(AbstractUser):
 
     def is_admin(self):
         return self.role == self.Role.ADMIN or self.is_superuser
+
+
+class SecondFactor(models.Model):
+    """Второй шаг входа. Как из salt получается секрет — см. second_factor.py."""
+
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="second_factor", verbose_name="человек")
+    salt = models.CharField(max_length=64, editable=False)
+    last_step = models.BigIntegerField(default=0, editable=False)
+    backup_codes = models.JSONField(default=list, editable=False)
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="включён")
+
+    class Meta:
+        verbose_name = "второй шаг входа"
+        verbose_name_plural = "второй шаг входа"
+
+    def __str__(self):
+        return self.user.get_username()

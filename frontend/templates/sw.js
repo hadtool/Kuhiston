@@ -75,7 +75,8 @@ async function networkFirst(request, cacheName, key) {
 async function cacheFirst(request, cacheName, key) {
   const cache = await caches.open(cacheName);
   const cached = (await cache.match(key)) || (await caches.match(key));
-  if (cached) return cached;
+  // Копия из старой версии сайта без права на чтение: браузер не сможет сверить её подпись.
+  if (cached && (cached.type !== "opaque" || request.mode === "no-cors")) return cached;
   const response = await fetch(request);
   if (response.ok) cache.put(key, response.clone());
   return response;

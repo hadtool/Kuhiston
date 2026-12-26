@@ -11,15 +11,22 @@ services:
       cd backend
       python manage.py collectstatic --noinput
       python manage.py migrate --noinput
+      python manage.py clearsessions
       # Диск бесплатного тарифа стирается при каждой сборке: возвращаем фото из репозитория.
       python manage.py seed_photos
-    startCommand: gunicorn kuhiston.wsgi --chdir backend --bind 0.0.0.0:$PORT
+    # Потоки: пока один запрос ждёт погоду или дорогу, остальные открываются.
+    startCommand: gunicorn kuhiston.wsgi --chdir backend --bind 0.0.0.0:$PORT --threads 8 --timeout 60
     healthCheckPath: /api/categories/
     envVars:
       - key: DJANGO_DEBUG
         value: "0"
-      - key: DJANGO_ALLOWED_HOSTS
-        value: "*"
+      # Свой домен впишите сюда (example.com). Адрес *.onrender.com разрешён и так,
+      # а чужие домены сайт не принимает: иначе их подставляли бы в ссылки.
+      - key: SITE_DOMAIN
+        sync: false
+      # Вход в админку с кодом из телефона. Выключать ("0") только в крайнем случае.
+      - key: ADMIN_SECOND_FACTOR
+        value: "1"
       - key: DJANGO_SECRET_KEY
         sync: false
       - key: MAPTILER_API_KEY

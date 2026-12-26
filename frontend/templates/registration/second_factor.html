@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Вход с кодом из телефона" %} — {{ brand_name }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<h1 class="page-title">{% trans "Вход с кодом из телефона" %}</h1>
+<p class="page-meta">{% if is_required %}{% trans "В админке телефоны и адреса людей, поэтому без кода она не откроется. Это нужно настроить один раз." %}{% else %}{% trans "Даже если пароль узнают, без вашего телефона в аккаунт не войдут." %}{% endif %}</p>
+<ol class="steps">
+  <li>{% trans "Установите приложение с кодами: Google Authenticator, Aegis или 2FAS." %}</li>
+  <li>{% trans "Нажмите в нём «плюс» и наведите камеру на этот рисунок." %}
+    <div class="qr">{{ qr }}</div>
+    <p class="muted">{% trans "Камера не читает? Введите ключ руками:" %} <code class="secret">{{ secret }}</code></p></li>
+  <li>{% trans "Введите шесть цифр, которые показало приложение." %}</li>
+</ol>
+<form method="post" class="form-card">
+  {% csrf_token %}
+  {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+  {% include "_form_fields.html" %}
+  <button class="btn ochre" type="submit">{% trans "Включить" %}</button>
+</form>
+{% endblock %}

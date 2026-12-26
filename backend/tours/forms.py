@@ -7,6 +7,7 @@ from django.utils.translation import gettext_lazy as _
 from kuhiston.contacts import clean_contact
 from kuhiston.moderation import FORBIDDEN_WORDS, find_forbidden_words
 from kuhiston.translated import set_translated
+from places.images import check_upload
 from places.models import City, Place
 
 from .models import Agency, ModerationStatus, Tour, TourDeparture, TourRequest
@@ -114,6 +115,12 @@ class TourForm(forms.ModelForm):
         if self.instance.pk and self.instance.departures.filter(start_date__gte=timezone.localdate(), seats__gt=group).exists():
             raise forms.ValidationError(_("Есть выезды, где мест больше. Сначала удалите эти даты."))
         return group
+
+    def clean_image(self):
+        image = self.cleaned_data["image"]
+        if "image" in self.changed_data:
+            check_upload(image)
+        return image
 
     def save(self):
         tour = self.instance

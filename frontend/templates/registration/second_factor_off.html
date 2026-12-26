@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Выключить вход с кодом" %} — {{ brand_name }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<h1 class="page-title">{% trans "Выключить вход с кодом" %}</h1>
+<p class="notice">{% trans "После этого войти сможет любой, кто узнает ваш пароль." %}</p>
+<form method="post" class="form-card">
+  {% csrf_token %}
+  {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+  {% include "_form_fields.html" %}
+  <button class="btn danger" type="submit">{% trans "Выключить" %}</button>
+</form>
+{% endblock %}

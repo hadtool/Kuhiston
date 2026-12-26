@@ -13,12 +13,8 @@ from routes import api as routes_api
 
 from booking.views import short_link
 from live.views import api_live
-from users.forms import LimitedAdminAuthenticationForm
 
-from . import brand, pwa
-
-admin.site.site_header = admin.site.site_title = brand.APP_NAME
-admin.site.login_form = LimitedAdminAuthenticationForm
+from . import pwa
 
 # Не зависят от языка.
 urlpatterns = [

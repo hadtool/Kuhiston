@@ -22,6 +22,13 @@ from .management.commands import seed_photos
 from .management.commands.seed_tajikistan import NEAR_BORDER
 from .models import City, Country, Place, PlaceCategory, PlacePhoto, Region, Review
 
+def _pixel():
+    buffer = BytesIO()
+    Image.new("RGB", (1, 1)).save(buffer, "PNG")
+    return buffer.getvalue()
+
+
+PIXEL = _pixel()
 MEDIA = tempfile.mkdtemp(prefix="test-media-")
 
 
@@ -67,9 +74,9 @@ class VolunteerPlaceAddTests(TestCase):
     def test_volunteer_submission_creates_pending_place_with_photo(self):
         self.client.login(username="test-volunteer", password="safe-pass-123")
         photo = SimpleUploadedFile(
-            "fortress.gif",
-            b"GIF87a\x01\x00\x01\x00\x80\x00\x00\x00\x00\x00\xff\xff\xff!\xf9\x04\x01\x00\x00\x00\x00,\x00\x00\x00\x00\x01\x00\x01\x00\x00\x02\x02D\x01\x00;",
-            content_type="image/gif",
+            "fortress.png",
+            PIXEL,
+            content_type="image/png",
         )
         response = self.client.post(reverse("places:volunteer_place_add"), {**self.payload(), "photos": photo})
         self.assertRedirects(response, reverse("places:volunteer_place_add"))

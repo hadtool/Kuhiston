@@ -6,6 +6,7 @@ from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from kuhiston.geo import haversine_km, parse_pair, parse_point
+from kuhiston.limits import spend
 from kuhiston.routing import osrm_route, route_path
 from kuhiston.weather import forecast
 
@@ -21,6 +22,7 @@ from .serializers import (
 
 
 MAX_REVIEW_LENGTH = 2000
+REVIEWS_PER_DAY = 40
 
 
 def bad_request(message):
@@ -182,6 +184,8 @@ class PlaceReviewsView(APIView):
             return Response({"detail": "Invalid rating"}, status=400)
         if rating < 1 or rating > 5:
             return Response({"detail": "Rating must be 1–5"}, status=400)
+        if not spend(request.user, "place-review", REVIEWS_PER_DAY):
+            return Response({"detail": "Too many reviews today"}, status=status.HTTP_429_TOO_MANY_REQUESTS)
         obj, _ = Review.objects.update_or_create(
             place=place,
             author=request.user,

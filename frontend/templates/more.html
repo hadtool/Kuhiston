@@ -19,7 +19,8 @@
   <a class="card" href="{% url 'before' %}"><h3>{% trans "Виза и правила" %}</h3><p>{% trans "Что оформить до поездки." %}</p></a>
   {% if user.is_authenticated %}<a class="card" href="{% url 'chat:list' %}"><h3>{% trans "Сообщения" %}</h3><p>{% trans "Разговоры с путешественниками, водителями и хозяевами." %}</p></a>
   <a class="card" href="{% url 'booking:my_requests' %}"><h3>{% trans "Мои заявки" %}</h3><p>{% trans "Ответы хозяев и агентств." %}</p></a>
-  <a class="card" href="{% url 'hosting:requests' %}"><h3>{% trans "Мои встречи" %}</h3><p>{% trans "К кому вы едете и кто едет к вам." %}</p></a>{% endif %}
+  <a class="card" href="{% url 'hosting:requests' %}"><h3>{% trans "Мои встречи" %}</h3><p>{% trans "К кому вы едете и кто едет к вам." %}</p></a>
+  <a class="card" href="{% url 'users:security' %}"><h3>{% trans "Безопасность аккаунта" %}</h3><p>{% trans "Пароль, вход с кодом, выход на всех устройствах." %}</p></a>{% endif %}
 </div>
 <h2 class="section-title" id="join">{% trans "Местным жителям и бизнесу" %}</h2>
 <p class="page-meta">{% trans "Всё бесплатно и без комиссии. Один аккаунт подходит для всего сразу." %}</p>

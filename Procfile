@@ -1,1 +1,1 @@
-web: backend/.venv/bin/gunicorn kuhiston.wsgi --chdir backend --bind 0.0.0.0:$PORT
+web: backend/.venv/bin/gunicorn kuhiston.wsgi --chdir backend --bind 0.0.0.0:$PORT --threads 8 --timeout 60

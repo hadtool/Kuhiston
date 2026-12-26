@@ -54,22 +54,47 @@ if DEBUG:
 # Адрес для ссылок в письмах. Заголовку Host тут верить нельзя: подменив его, можно
 # увести ссылку восстановления пароля на чужой сайт.
 SITE_DOMAIN = os.environ.get('SITE_DOMAIN') or os.environ.get('RENDER_EXTERNAL_HOSTNAME', '')
+if SITE_DOMAIN and SITE_DOMAIN not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS += [SITE_DOMAIN]
 
 # Render завершает HTTPS на своём прокси. Без этих настроек Django считает
 # соединение незащищённым и отклоняет все формы (вход, заявки) с ошибкой CSRF.
 CSRF_TRUSTED_ORIGINS = [o.strip() for o in os.environ.get('DJANGO_CSRF_TRUSTED_ORIGINS', '').split(',') if o.strip()]
-if os.environ.get('RENDER_EXTERNAL_HOSTNAME'):
-    CSRF_TRUSTED_ORIGINS += [f"https://{os.environ['RENDER_EXTERNAL_HOSTNAME']}"]
+for _host in {SITE_DOMAIN, os.environ.get('RENDER_EXTERNAL_HOSTNAME', '')} - {''}:
+    CSRF_TRUSTED_ORIGINS += [f"https://{_host}"]
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
+    # Браузер месяц ходит на сайт только по HTTPS, даже если набрали http://.
+    SECURE_HSTS_SECONDS = 30 * 24 * 3600
+
+# Render сам ставит переменную RENDER и пропускает весь трафик через Cloudflare.
+BEHIND_CLOUDFLARE = bool(os.environ.get('RENDER'))
+
+# В админке телефоны, жалобы и адреса людей: одного пароля мало. При разработке не мешаем.
+ADMIN_SECOND_FACTOR = os.environ.get('ADMIN_SECOND_FACTOR', '0' if DEBUG else '1') == '1'
+
+# Что браузеру разрешено загружать. Чужой скрипт не запустится, даже если просочится в текст отзыва.
+# Стили в атрибутах нужны карте и цветным меткам, поэтому 'unsafe-inline' остаётся только у стилей.
+SECURE_CSP = {
+    'default-src': ["'self'"],
+    'script-src': ["'self'", 'https://cdn.maptiler.com'],
+    'style-src': ["'self'", "'unsafe-inline'", 'https://cdn.maptiler.com'],
+    'img-src': ["'self'", 'data:', 'blob:', 'https://api.maptiler.com', 'https://cdn.maptiler.com'],
+    'connect-src': ["'self'", 'https://api.maptiler.com', 'https://cdn.maptiler.com'],
+    'worker-src': ["'self'", 'blob:'],
+    'object-src': ["'none'"],
+    'base-uri': ["'self'"],
+    'form-action': ["'self'"],
+    'frame-ancestors': ["'none'"],
+}
 
 
 # Application definition
 
 INSTALLED_APPS = [
-    'django.contrib.admin',
+    'kuhiston.apps.KuhistonAdminConfig',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
@@ -94,6 +119,10 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'django.middleware.csp.ContentSecurityPolicyMiddleware',
+    'kuhiston.security.ClientAddressMiddleware',
+    'kuhiston.security.BodyLimitMiddleware',
+    'kuhiston.security.PermissionsPolicyMiddleware',
     # WhiteNoise — раздача статики в проде (Render и т.п.), после SecurityMiddleware.
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -190,8 +219,8 @@ REST_FRAMEWORK = {
         'routing': '40/min',
         'weather': '60/min',
     },
-    # За прокси Render адрес клиента приходит в X-Forwarded-For.
-    'NUM_PROXIES': None if DEBUG else 1,
+    # Настоящий адрес уже лежит в REMOTE_ADDR: см. kuhiston.security.ClientAddressMiddleware.
+    'NUM_PROXIES': 0,
 }
 
 

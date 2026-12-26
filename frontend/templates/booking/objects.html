@@ -7,7 +7,7 @@
 {% if regions|length > 1 and not place %}
 <form class="filters" method="get">
   {% if current_category %}<input type="hidden" name="category" value="{{ current_category }}">{% endif %}
-  <select name="region" aria-label="{% trans 'Регион' %}" onchange="this.form.submit()">
+  <select name="region" aria-label="{% trans 'Регион' %}" data-autosubmit>
     <option value="">{% trans "Все регионы" %}</option>
     {% for r in regions %}<option value="{{ r.code }}"{% if r == region %} selected{% endif %}>{{ r|get_name:LANGUAGE_CODE }}</option>{% endfor %}
   </select>

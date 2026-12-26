@@ -4,12 +4,14 @@ from django.db.models import Prefetch
 from django.shortcuts import redirect, render
 from django.utils.translation import gettext as _
 
+from kuhiston.limits import spend
 from kuhiston.moderation import FORBIDDEN_WORDS, find_forbidden_words
 
 from .forms import RoadReportForm
 from .models import RoadReport, RoadSegment
 
 REPORTS_SHOWN = 3
+REPORTS_PER_DAY = 20
 
 
 def road_list(request):
@@ -27,6 +29,9 @@ def road_list(request):
             initial={"segment": request.GET.get("road")},
         )
         if request.method == "POST" and form.is_valid():
+            if not spend(request.user, "road-report", REPORTS_PER_DAY):
+                messages.warning(request, _("На сегодня рассказов достаточно. Продолжите завтра."))
+                return redirect("roads:list")
             data = form.cleaned_data
             rude = any(find_forbidden_words(data["comment"], code) for code in FORBIDDEN_WORDS)
             same_day = {"segment": data["segment"], "author": request.user, "travelled_on": data["travelled_on"]}

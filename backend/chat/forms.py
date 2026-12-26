@@ -2,11 +2,9 @@ from django import forms
 from django.utils.translation import gettext_lazy as _
 
 from kuhiston.geo import parse_pair
+from places.images import check_upload
 
 from .service import check_public_text
-
-MAX_UPLOAD = 12 * 1024 * 1024
-MAX_PIXELS = 50_000_000  # обычно фото уменьшает сам телефон; больший файл занял бы всю память сервера
 
 
 class FirstMessageForm(forms.Form):
@@ -28,9 +26,7 @@ class MessageForm(forms.Form):
     def clean_photo(self):
         photo = self.cleaned_data["photo"]
         if photo:
-            width, height = photo.image.size
-            if photo.size > MAX_UPLOAD or width * height > MAX_PIXELS:
-                raise forms.ValidationError(_("Фото слишком большое. Уменьшите его и попробуйте снова."))
+            check_upload(photo)
         return photo
 
     def clean_point(self):

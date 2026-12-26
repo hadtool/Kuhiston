@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Безопасность аккаунта" %} — {{ brand_name }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<h1 class="page-title">{% trans "Безопасность аккаунта" %}</h1>
+<div class="stack">
+<section class="form-card"><h2>{% trans "Вход с кодом из телефона" %}</h2>
+  {% if factor %}<p><span class="badge status-confirmed">{% trans "Включён" %}</span> {% trans "Чтобы войти, нужны и пароль, и телефон." %}</p>
+  <a class="btn ghost" href="{% url 'users:second_factor_off' %}">{% trans "Выключить" %}</a>
+  {% else %}<p>{% trans "Даже если пароль узнают, без вашего телефона в аккаунт не войдут." %}</p>
+  <a class="btn ochre" href="{% url 'users:second_factor' %}">{% trans "Включить" %}</a>{% endif %}</section>
+<section class="form-card"><h2>{% trans "Пароль" %}</h2>
+  <p>{% trans "Нигде больше его не используйте: пароли с других сайтов воруют чаще всего." %}</p>
+  <a class="btn ghost" href="{% url 'users:password' %}">{% trans "Сменить пароль" %}</a></section>
+<section class="form-card"><h2>{% trans "Почта" %}</h2>
+  <p>{% if user.email %}{{ user.email }}{% else %}{% trans "Не указана. Без неё забытый пароль не восстановить." %}{% endif %}</p>
+  <a class="btn ghost" href="{% url 'users:email' %}?next={{ request.path|urlencode }}">{% if user.email %}{% trans "Сменить почту" %}{% else %}{% trans "Указать почту" %}{% endif %}</a></section>
+<section class="form-card"><h2>{% trans "Потеряли телефон или входили с чужого?" %}</h2>
+  <p>{% trans "Закроем аккаунт везде, кроме этого устройства." %}</p>
+  <form method="post" action="{% url 'users:logout_others' %}">{% csrf_token %}<button class="btn ghost" type="submit">{% trans "Выйти на всех других устройствах" %}</button></form></section>
+<p><a href="{% url 'users:delete' %}">{% trans "Удалить аккаунт" %}</a></p>
+</div>
+{% endblock %}

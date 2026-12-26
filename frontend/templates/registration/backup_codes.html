@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Запасные коды" %} — {{ brand_name }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<h1 class="page-title">{% trans "Запасные коды" %}</h1>
+<p class="notice">{% trans "Запишите их на бумаге или распечатайте. Больше мы их не покажем. Каждый код сработает один раз, если телефона нет под рукой." %}</p>
+<ul class="codes">{% for code in codes %}<li><code>{{ code }}</code></li>{% endfor %}</ul>
+<div class="actions no-print"><button class="btn ghost" type="button" data-print>{% trans "Распечатать" %}</button>
+<a class="btn ochre" href="{% if next %}{{ next }}{% else %}{% url 'users:security' %}{% endif %}">{% trans "Я сохранил(а) коды" %}</a></div>
+{% endblock %}

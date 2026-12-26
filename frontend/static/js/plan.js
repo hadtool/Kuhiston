@@ -348,7 +348,7 @@
         ${"caches" in window ? `<button class="btn ghost" type="button" id="plan-save">${Kuh.icon("offline")}${esc(T.save_trip)}</button>` : ""}
         <a class="btn ghost" id="plan-gpx" href="${esc(url(form.dataset.gpx))}" download>${Kuh.icon("offline")}GPX</a>
         <a class="btn ghost" href="${esc(form.dataset.companions)}?plan=${encodeURIComponent(publicQuery())}">${esc(T.companions)}</a>
-        <button class="btn ghost" type="button" onclick="print()">${esc(form.dataset.printLabel)}</button>
+        <button class="btn ghost" type="button" data-print>${esc(form.dataset.printLabel)}</button>
       </div>
       ${plan.days.map((day) => `
         <section class="day" style="--day-color:${dayColor(day.day)}">
